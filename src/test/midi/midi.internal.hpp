@@ -30,3 +30,11 @@ auto split() -> Flag;
 
 auto heard() -> Flag;
 auto spoken() -> Flag;
+auto named() -> Flag;
+
+auto matches(
+  const MIDI::Message &message, Whole kind, Whole channel, Whole first,
+  Whole second) -> Flag;
+auto sent(Integer port, const Vector<Whole> &tape, Vector<MIDI::Message> &into)
+  -> Whole;
+auto nest(String &home, String &first, String &other) -> Flag;

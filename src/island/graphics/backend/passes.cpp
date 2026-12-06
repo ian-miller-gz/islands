@@ -46,8 +46,9 @@ auto GFX::DISPATCHES::list() -> const Vector<GFX::Dispatch>& {
 }
 
 auto GFX::PASSES::last() -> GFX::Pass& {
-  if (submitted.empty() || submitted.back().target != GFX::NONE) {
-    submitted.push_back({});
-  }
+  Whole at = submitted.size();
+  while (at > 0 && submitted[at - 1].window != 0) at -= 1;
+  if (at > 0 && submitted[at - 1].target == GFX::NONE) return submitted[at - 1];
+  submitted.push_back({});
   return submitted.back();
 }

@@ -1,6 +1,6 @@
 name: neutral
 entry: libdemo.so
-version: 4
+version: 5
 engine:
   platform: [posix, web]
 platforms:

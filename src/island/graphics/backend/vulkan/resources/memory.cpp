@@ -24,8 +24,8 @@
 #if SR_GFX_BACKEND == SR_VULKAN
 
 auto GFX::BACKEND::VULKAN::GET::memory(
-  const vk::MemoryRequirements &needs,
-  vk::MemoryPropertyFlags wanted) -> uint32_t {
+  const vk::MemoryRequirements &needs, vk::MemoryPropertyFlags wanted)
+  -> uint32_t {
   auto properties = GFX::STATE::gpu.physical.getMemoryProperties();
   for (uint32_t i = 0; i < properties.memoryTypeCount; i += 1) {
     if (

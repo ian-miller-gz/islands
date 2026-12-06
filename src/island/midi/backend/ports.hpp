@@ -31,6 +31,8 @@ auto take(Whole port, Byte *into, Whole size) -> Whole;
 
 void close();
 
+auto named(Whole port) -> String;
+
 auto devices() -> Vector<Device>;
 
 auto outlet(const String &node, Whole &outlet) -> Flag;

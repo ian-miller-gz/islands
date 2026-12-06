@@ -26,9 +26,10 @@ static void peek(SHELL::Session &session) {
   const String &name = session.arguments[2];
   Whole subscribers = TOPICS::GET::subscribers(name.c_str());
   if (subscribers == 0) return session.print("No such topic: " + name);
-  session.print(std::format(
-    "topic {}: {} subscribers, {} pending", name, subscribers,
-    TOPICS::GET::pending(name.c_str())));
+  session.print(
+    std::format(
+      "topic {}: {} subscribers, {} pending", name, subscribers,
+      TOPICS::GET::pending(name.c_str())));
 }
 
 static void list(SHELL::Session &session) {

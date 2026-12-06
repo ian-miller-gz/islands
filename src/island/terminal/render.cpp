@@ -34,8 +34,8 @@ auto TERMINAL::band(const CONSOLES::Console &console, const GFX::Pass &pass)
 }
 
 auto TERMINAL::rows(
-  const CONSOLES::Console &console, const GFX::Pass &pass,
-  Float line) -> Whole {
+  const CONSOLES::Console &console, const GFX::Pass &pass, Float line)
+  -> Whole {
   const Float room = band(console, pass) - 2 * console.margin - line;
   const auto fits = room > 0 ? static_cast<Whole>(room / line) : 0;
   return std::min<Whole>(console.lines.size(), fits);

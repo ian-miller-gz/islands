@@ -82,9 +82,14 @@ static auto steers(INPUT::KEYS::Action action) -> Flag {
   return false;
 }
 
+static auto leaps(INPUT::KEYS::Action action) -> Flag {
+  return action == INPUT::KEYS::HOME || action == INPUT::KEYS::END ||
+         action == INPUT::KEYS::ENTER;
+}
+
 static auto landed(
-  const INPUT::KEYS::Event &event, Whole cursor, Whole rows,
-  Whole page) -> Whole {
+  const INPUT::KEYS::Event &event, Whole cursor, Whole rows, Whole page)
+  -> Whole {
   if (cursor == GUI::Cursor::NONE) {
     const Flag rising = event.action == INPUT::KEYS::UP ||
                         event.action == INPUT::KEYS::PRIOR ||
@@ -108,6 +113,7 @@ static auto steer(
   const auto &node = entry.nodes[index];
   const auto rows = node.properties.rows;
   if (rows == 0) return false;
+  if (node.properties.yield && ::leaps(event.action)) return false;
   if (event.action == INPUT::KEYS::ENTER) {
     if (node.properties.cursor == GUI::Cursor::NONE) return true;
     GUI::record(entry, index, GUI::Event::ACTIVATED);
@@ -213,17 +219,23 @@ void GUI::select(Handle document, Document &entry, Whole hit) {
   entry.pointer.activations.push_back(list.id);
 }
 
+static auto listed(const GUI::Document &entry, Whole from) -> Whole {
+  if (from == GUI::PARENTLESS || !entry.nodes[from].live)
+    return GUI::PARENTLESS;
+  for (Whole at = entry.nodes[from].parent; at != GUI::PARENTLESS;
+       at = entry.nodes[at].parent)
+    if (entry.nodes[at].row == ::LIST) return at;
+  return GUI::PARENTLESS;
+}
+
 constexpr Float NOTCH = 3.0f;
 
 auto GUI::spin(Handle document, Float wheel) -> Flag {
   if (wheel == 0.0f) return false;
   auto &entry = STATE::documents[document];
-  const auto hovered = entry.pointer.hovered;
-  if (hovered == PARENTLESS || !entry.nodes[hovered].live) return false;
-  const auto &node = entry.nodes[hovered];
-  if (node.row != ::ITEM || node.parent == PARENTLESS) return false;
-  const auto &list = entry.nodes[node.parent];
-  if (list.row != ::LIST) return false;
+  const auto index = ::listed(entry, entry.pointer.hovered);
+  if (index == PARENTLESS) return false;
+  const auto &list = entry.nodes[index];
   const auto moved = static_cast<Float>(list.properties.first) - wheel * NOTCH;
   const auto first = moved <= 0.0f ? 0 : static_cast<Whole>(moved);
   GUI::set(document, list.id.c_str(), GUI::Scroll{first});

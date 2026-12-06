@@ -64,6 +64,8 @@ auto claimed() -> Status {
     GUI::load("cover", Vector<Byte>(layout.begin(), layout.end()));
   Status status = check("claim", GUI::claim(cover, true) == 0);
   ::look("claimed away");
+  status |= check("rest under claim", GUI::hover(::bench, "osc") == 0);
+  ::look("claimed away, rested");
   status |= check("unclaim", GUI::claim(cover, false) == 0);
   ::look("unclaimed");
   return status;

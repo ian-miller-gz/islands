@@ -27,13 +27,16 @@ using namespace GFX::BACKEND::VULKAN;
 
 void GFX::BACKEND::VULKAN::Swapchain::initialize() {
   auto &gpu = GFX::STATE::gpu;
-  auto capabilities = gpu.physical.getSurfaceCapabilitiesKHR(*instance.surface);
-  format = select(gpu.physical.getSurfaceFormatsKHR(*instance.surface));
-  extent = measure(capabilities);
-  mode = select(gpu.physical.getSurfacePresentModesKHR(*instance.surface));
-  vsync = GFX::VSYNC::on;
-  handle = vk::raii::SwapchainKHR(
-    gpu.logical, describe(capabilities, format, extent, mode));
+  auto capabilities = gpu.physical.getSurfaceCapabilitiesKHR(surface());
+  format = select(gpu.physical.getSurfaceFormatsKHR(surface()));
+  extent = measure(capabilities, snapshot());
+  mode = select(
+    gpu.physical.getSurfacePresentModesKHR(surface()),
+    GFX::VSYNC::throttled() && window == 0);
+  vsync = GFX::VSYNC::throttled();
+  auto described = describe(capabilities, format, extent, mode);
+  described.surface = surface();
+  handle = vk::raii::SwapchainKHR(gpu.logical, described);
   images = handle.getImages();
   for (auto &image : images) {
     vk::ImageViewCreateInfo info{
@@ -50,6 +53,16 @@ void GFX::BACKEND::VULKAN::Swapchain::initialize() {
     semaphores.emplace_back(gpu.logical, vk::SemaphoreCreateInfo{});
   }
   depth = VULKAN::DEPTH::create(extent.width, extent.height);
+}
+
+auto GFX::BACKEND::VULKAN::Swapchain::surface() const -> vk::SurfaceKHR {
+  return window == 0 ? *instance.surface : onto;
+}
+
+auto GFX::BACKEND::VULKAN::Swapchain::snapshot() const -> vk::Extent2D {
+  int width = GFX::WINDOWS::MAIN::width, height = GFX::WINDOWS::MAIN::height;
+  if (window != 0) GFX::WINDOWS::STAGES::extent(window, &width, &height);
+  return {static_cast<uint32_t>(width), static_cast<uint32_t>(height)};
 }
 
 void GFX::BACKEND::VULKAN::Swapchain::attach() {

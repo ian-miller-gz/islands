@@ -24,6 +24,7 @@
 namespace CARTRIDGE::MANIFEST {
 constexpr STRING::Hot SECTION = "engine";
 constexpr STRING::Hot FOLDS = "platforms";
+constexpr STRING::Hot PIN = "islands";
 
 auto parse(IO::STREAMS::Input &file, Manifest &manifest, Flag folded) -> Status;
 
@@ -43,4 +44,5 @@ auto window(const String &line, Manifest &manifest) -> Status;
 auto designate(const String &line, Manifest &manifest) -> Status;
 auto demand(const String &line, Manifest &manifest) -> Status;
 auto vet(const Manifest &manifest, LOGGER::Category &logger) -> Status;
+auto hold(const Manifest &manifest, LOGGER::Category &logger) -> Status;
 }  // namespace CARTRIDGE::MANIFEST

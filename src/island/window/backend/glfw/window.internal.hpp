@@ -22,8 +22,8 @@
 
 namespace WINDOW::BACKEND::GLFW {
 extern GLFWwindow *window;
-void wire();
-void track();
+void wire(GLFWwindow *held);
+void track(GLFWwindow *held);
 void follow();
 void keep();
 void forget();
@@ -33,4 +33,12 @@ using Key = int;
 auto chordable(Key key) -> Flag;
 
 void watch();
+
+auto number(GLFWwindow *held) -> Whole;
+
+void stand(GLFWwindow *held);
+
+auto reporting() -> GLFWwindow *;
+
+void dress(GLFWcursor *cursor);
 }  // namespace WINDOW::BACKEND::GLFW

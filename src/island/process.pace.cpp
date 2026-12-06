@@ -41,7 +41,7 @@ auto budgeted() -> Float {
 }
 
 auto period() -> Float {
-  if (!GFX::VSYNC::on) return 0;
+  if (!GFX::VSYNC::throttled()) return 0;
   const auto fold = METRICS::GET::fold("frame.period");
   if (!fold.samples || fold.mean > SLOWEST) return 0;
   return fold.mean;

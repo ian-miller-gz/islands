@@ -19,3 +19,4 @@
 #include <island/graphics/vsync.hpp>
 
 Flag GFX::VSYNC::on = GFX::VSYNC::STANDING;
+Flag GFX::VSYNC::displayed = true;

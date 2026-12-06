@@ -31,23 +31,23 @@ namespace {
 constexpr Integer SHUT = -1;
 Vector<Integer> outlets;
 
-auto spelled(const String &node) -> String {
-  const String stem(MIDI::BACKEND::NODE);
+}  // namespace
+
+auto MIDI::BACKEND::spelled(const String &node) -> String {
+  const String stem(NODE);
   const auto d = node.find('D', stem.size());
   if (node.rfind(stem, 0) != 0 || d == String::npos) return node;
   const String card = node.substr(stem.size(), d - stem.size());
   const String device = node.substr(d + 1);
-  std::ifstream file(MIDI::BACKEND::cards + "/card" + card + "/midi" + device);
+  std::ifstream file(cards + "/card" + card + "/midi" + device);
   String name;
   if (!std::getline(file, name) || name.empty()) return node;
   return name;
 }
 
-}  // namespace
-
 auto MIDI::BACKEND::devices() -> Vector<Device> {
   Vector<Device> found;
-  for (const String &node : nodes()) found.push_back({::spelled(node), node});
+  for (const String &node : nodes()) found.push_back({spelled(node), node});
   return found;
 }
 

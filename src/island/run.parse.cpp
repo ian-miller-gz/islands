@@ -56,12 +56,14 @@ static constexpr STRING::Hot LOGGED = "ISLANDS_LOG";
 static void inherit() {
   const char *pin = std::getenv(UNMAPPED);
   if (pin && *pin) WINDOW::visible = String(pin) != "0";
+  GFX::VSYNC::displayed = WINDOW::visible;
   const char *spec = std::getenv(LOGGED);
   if (spec && *spec) LOGGER::FILTERS::add(spec);
 }
 
 static void visible(Flag on) {
   WINDOW::visible = on;
+  GFX::VSYNC::displayed = on;
   COMMON::PLATFORM::assign(UNMAPPED, on ? "1" : "0");
 }
 

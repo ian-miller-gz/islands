@@ -55,8 +55,8 @@ void free();
 
 namespace IMAGE {
 auto create(
-  Whole width, Whole height,
-  vk::Format format = vk::Format::eR8G8B8A8Unorm) -> GFX::Texture;
+  Whole width, Whole height, vk::Format format = vk::Format::eR8G8B8A8Unorm)
+  -> GFX::Texture;
 }  // namespace IMAGE
 namespace DEPTH {
 auto create(Whole width, Whole height) -> GFX::Texture;
@@ -76,8 +76,8 @@ struct Target {
 };
 
 auto adopt(
-  GFX::Texture texture, Whole width, Whole height,
-  Flag storage = false) -> GFX::Handle;
+  GFX::Texture texture, Whole width, Whole height, Flag storage = false)
+  -> GFX::Handle;
 
 void back(GFX::Texture &texture);
 void upload(

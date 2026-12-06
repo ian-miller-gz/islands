@@ -22,12 +22,18 @@
 
 namespace STATE = GUI::STATE;
 
-auto GUI::place(Handle document, GFX::Viewport viewport) -> Status {
+auto GUI::place(Handle document, GFX::Viewport viewport, Whole window)
+  -> Status {
   if (!live(document)) return 1;
   auto &pointer = STATE::documents[document].pointer;
   pointer.placed = true;
   pointer.placement = viewport;
+  pointer.window = window;
   return 0;
+}
+
+auto GUI::place(Handle document, GFX::Viewport viewport) -> Status {
+  return place(document, viewport, 0);
 }
 
 auto GUI::claim(Handle document, Flag on) -> Status {
@@ -55,7 +61,7 @@ auto GUI::GET::under(Float x, Float y, Handle behind) -> Flag {
   for (Handle document = 0; document < STATE::documents.size(); document += 1) {
     if (document == behind || !live(document)) continue;
     const auto &entry = STATE::documents[document];
-    if (!entry.pointer.placed) continue;
+    if (!entry.pointer.placed || entry.pointer.window != 0) continue;
     const auto &rect = entry.pointer.placement;
     const auto extent = BACKEND::extent(document);
     if (
@@ -140,6 +146,7 @@ void GUI::poll() {
     entry.pointer.lift = {};
     entry.pointer.lifting = PARENTLESS;
     entry.keyed = {};
+    entry.passed = {};
   }
   navigate();
   for (Handle document = 0; document < STATE::documents.size(); document += 1) {
@@ -150,7 +157,8 @@ void GUI::poll() {
       GUI::point(
         document, entry.pointer.hold.x, entry.pointer.hold.y,
         entry.pointer.holdin, true);
-    } else if (entry.pointer.placed && owned) {
+    } else if (
+      entry.pointer.placed && owned && entry.pointer.window == pointer.window) {
       ::sample(document, pointer);
       roll(document, pointer.wheel, pointer.control, pointer.shift);
     } else if (

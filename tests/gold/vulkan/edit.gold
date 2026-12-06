@@ -24,14 +24,15 @@ gui reseat for the chords: PASS
 edit copied: name='th' note='two' caret=1,0 seat=name marks=name cursor=2 events=[] rewrites=14
 gui the selection reached the clipboard: PASS
 edit pasted: name='seed/h' note='two' caret=5,5 seat=name marks=name cursor=2 events=[name edited] rewrites=7
-edit claimed: name='seed/h' note='two' caret=5,5 seat=name marks=name cursor=2 events=[] rewrites=0
+edit all: name='seed/h' note='two' caret=6,0 seat=name marks=name cursor=2 events=[] rewrites=7
+edit claimed: name='seed/h' note='two' caret=6,0 seat=name marks=name cursor=2 events=[] rewrites=0
 gui refocus: PASS
 gui release the seat: PASS
-edit returns: name='seed/h' note='two' caret=5,5 seat=- marks=- cursor=3 events=[menu selected] rewrites=50
+edit returns: name='seed/h' note='two' caret=6,0 seat=- marks=- cursor=3 events=[menu selected] rewrites=50
 gui place: PASS
 gui a measured run: PASS
-edit measured: name='cartridges/' note='two' caret=5,5 seat=- marks=- cursor=3 events=[] rewrites=7
-edit aims: name='cartridges/' note='two' caret=5,5 seat=- marks=- cursor=3 events=[name entered, name pressed] rewrites=7
+edit measured: name='cartridges/' note='two' caret=6,0 seat=- marks=- cursor=3 events=[] rewrites=7
+edit aims: name='cartridges/' note='two' caret=6,0 seat=- marks=- cursor=3 events=[name entered, name pressed] rewrites=7
 edit places: name='cartridges/' note='two' caret=4,4 seat=name marks=name cursor=3 events=[name clicked] rewrites=7
 edit reaches: name='cartridges/' note='two' caret=4,4 seat=name marks=name cursor=3 events=[name pressed] rewrites=7
 edit beyond: name='cartridges/' note='two' caret=11,11 seat=name marks=name cursor=3 events=[name clicked] rewrites=7

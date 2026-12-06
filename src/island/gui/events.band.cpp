@@ -58,8 +58,8 @@ auto GUI::decked(Handle document, const Document &entry, Float x, Float y)
 }
 
 auto GUI::boxed(
-  Handle document, const Document &entry, Whole deck, Float x,
-  Float y) -> Whole {
+  Handle document, const Document &entry, Whole deck, Float x, Float y)
+  -> Whole {
   return ::innermost(document, entry, "node", deck, x, y);
 }
 

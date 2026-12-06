@@ -80,9 +80,9 @@ static void key(GLFWwindow *, int key, int, int action, int mods) {
   special(key, mods);
 }
 
-void WINDOW::BACKEND::GLFW::wire() {
-  glfwSetCharCallback(window, &character);
-  glfwSetKeyCallback(window, &key);
+void WINDOW::BACKEND::GLFW::wire(GLFWwindow *held) {
+  glfwSetCharCallback(held, &character);
+  glfwSetKeyCallback(held, &key);
 }
 
 #endif

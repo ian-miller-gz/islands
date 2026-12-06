@@ -1,4 +1,5 @@
 import os
+import re
 import signal
 import subprocess
 import sys
@@ -94,12 +95,24 @@ def absent(binary, flags):
   driver.reap(home)
 
 
+def ahead(binary, flags):
+  run = engine(binary, flags, driver.home(), 'ahead', frames=1)
+  output, _ = run.communicate(timeout=driver.DEADLINE)
+  refusals = re.findall(r'needs engine 9\.9\.9, this is \d+\.\d+\.\d+$',
+                        output, re.MULTILINE)
+  print('ahead:', 'refused before the entry'
+        if run.returncode == 1 and len(refusals) == 1
+        and 'Cartridge bound.' not in output
+        else f'unexpected exit {run.returncode}\n' + output)
+
+
 def main():
   binary, flags = sys.argv[1], sys.argv[2:]
   lenient(binary, flags)
   vital(binary, flags)
   policy(binary, flags)
   absent(binary, flags)
+  ahead(binary, flags)
   return 0
 
 

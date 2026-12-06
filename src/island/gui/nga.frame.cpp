@@ -62,7 +62,8 @@ auto GUI::NGA::GET::hovered(Handle document, STRING::Hot board) -> Ask {
   if (find(document, board, deck) != 0) return {};
   const auto &entry = STATE::documents[document];
   const auto &pointer = entry.pointer;
-  const Flag away = STATE::claimed != NONE && STATE::claimed != document;
+  const Flag away =
+    STATE::claimed != NONE && STATE::claimed != document && !pointer.resting;
   if (away || !pointer.inside || pointer.down || pointer.pressed != PARENTLESS)
     return {};
   const auto [x, y] = pointer.spot;

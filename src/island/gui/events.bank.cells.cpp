@@ -17,6 +17,7 @@
  ============================================================================*/
 #pragma endregion
 #include <island/gui/events.internal.hpp>
+#include <island/gui/tip.hpp>
 #include <logger.hpp>
 static const String category = "~/island/gui::";
 
@@ -36,6 +37,12 @@ static auto children(GUI::Handle document, Whole parent) -> Vector<Whole> {
   return found;
 }
 
+static auto hinted(const String &id) -> Flag {
+  const String hint = GUI::TIP::HINT;
+  return id.size() >= hint.size() &&
+         id.compare(id.size() - hint.size(), hint.size(), hint) == 0;
+}
+
 static void graft(GUI::Handle document, Whole cell, const String &host) {
   const auto &entry = STATE::documents[document];
   const String name = host + "." + ::leaf(String(entry.nodes[cell].id));
@@ -48,7 +55,7 @@ static void graft(GUI::Handle document, Whole cell, const String &host) {
   if (GUI::find(document, name.c_str(), seat) != 0) return;
   auto &born = STATE::documents[document].nodes[seat].properties;
   born = properties;
-  born.visible = true;
+  born.visible = properties.visible || !::hinted(name);
   for (const Whole seedling : seedlings) ::graft(document, seedling, name);
 }
 

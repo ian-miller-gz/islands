@@ -33,6 +33,7 @@ constexpr Binding TABLE[] = {
   {"WINDOW::fullscreen", 11},
   {"GUI::paste", 'V'},
   {"GUI::copy", 'C'},
+  {"GUI::all", 'A'},
 };
 
 constexpr auto match(STRING::Hot a, STRING::Hot b) -> Flag {

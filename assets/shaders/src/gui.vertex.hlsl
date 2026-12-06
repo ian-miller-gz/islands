@@ -8,6 +8,9 @@ struct Element
     float2 Axis;
     float Fringe;
     float Caps;
+    float Near;
+    float Far;
+    float2 Padding;
 };
 
 struct Output
@@ -16,6 +19,7 @@ struct Output
     float4 Color : TEXCOORD1;
     float3 Ramp : TEXCOORD2;
     float2 Ends : TEXCOORD3;
+    float4 Disc : TEXCOORD4;
     float4 Position : SV_Position;
 };
 
@@ -23,6 +27,7 @@ static const float HALF = 0.5f;
 static const float OPEN = 65536.0f;
 static const uint NEAR = 1u;
 static const uint FAR = 2u;
+static const uint ROUND = 4u;
 
 StructuredBuffer<Element> elements : register(t0, space0);
 
@@ -52,6 +57,8 @@ Output main(uint id : SV_VertexID)
     float tail = (caps & FAR) != 0u ? grown : 0.0f;
     float along = unit.x * (element.Extent.x + head + tail) - head;
     float across = unit.y * (element.Extent.y + 2.0f * grown) - grown;
+    float edge = element.Extent.y * HALF;
+    along += (across - edge) * lerp(-element.Near, element.Far, unit.x);
     float2 normal = float2(-element.Axis.y, element.Axis.x);
     float2 coord = element.Position + element.Axis * along + normal * across;
 
@@ -59,10 +66,13 @@ Output main(uint id : SV_VertexID)
     output.Position = mul(ViewProjectionMatrix, float4(coord, 0.0f, 1.0f));
     output.Texcoord = element.Frame.xy + unit * element.Frame.zw;
     output.Color = element.Color;
-    float edge = element.Extent.y * HALF;
     output.Ramp = float3(across - edge, edge, element.Fringe);
     output.Ends = float2(
         head > 0.0f ? along : OPEN,
         tail > 0.0f ? element.Extent.x - along : OPEN);
+    float2 halves = element.Extent * HALF;
+    output.Disc = (caps & ROUND) != 0u
+        ? float4(along - halves.x, across - halves.y, halves.x, halves.y)
+        : float4(0.0f, 0.0f, 0.0f, 0.0f);
     return output;
 }

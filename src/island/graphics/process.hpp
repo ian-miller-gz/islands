@@ -19,8 +19,13 @@
 #pragma once
 
 #include <island/graphics/backend/process.hpp>
+#include <island/graphics/windows.hpp>
 #include <common.hpp>
 
 namespace GFX {
-inline auto poll() -> Flag { return GFX::BACKEND::poll(); }
+inline auto poll() -> Flag {
+  const Flag up = GFX::BACKEND::poll();
+  GFX::WINDOWS::pump();
+  return up;
+}
 }  // namespace GFX

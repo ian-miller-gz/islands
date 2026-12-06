@@ -35,8 +35,8 @@ auto shown(const GUI::Document &entry, Whole index) -> Flag {
 }
 
 auto click(
-  GUI::Handle document, GUI::Document &entry, Whole index,
-  const Event &event) -> Flag {
+  GUI::Handle document, GUI::Document &entry, Whole index, const Event &event)
+  -> Flag {
   if (event.action == ENTER) {
     GUI::record(entry, index, GUI::Event::CLICKED);
     entry.pointer.clicks.push_back(entry.nodes[index].id);

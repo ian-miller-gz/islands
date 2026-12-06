@@ -6,3 +6,4 @@ vital: refused while unreachable
 vital: the death ended the run
 policy: the typo was refused
 absent: skipped without a start
+ahead: refused before the entry

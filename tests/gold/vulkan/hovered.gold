@@ -10,6 +10,8 @@ hovered pressed: board='' target='' at=0.0,0.0 hover=osc
 hovered released: board='deck' target='osc' at=50.0,30.0 hover=osc
 gui claim: PASS
 hovered claimed away: board='' target='' at=0.0,0.0 hover=-
+gui rest under claim: PASS
+hovered claimed away, rested: board='deck' target='osc' at=50.0,30.0 hover=osc
 gui unclaim: PASS
 hovered unclaimed: board='deck' target='osc' at=50.0,30.0 hover=osc
 gui hover: PASS

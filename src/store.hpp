@@ -60,8 +60,8 @@ auto query(
 auto query(Handle store, STRING::Hot sql, const Visitor &visit) -> Status;
 
 auto query(
-  Handle store, STRING::Hot sql,
-  const Vector<FIELDS::Value> &parameters) -> Vector<FIELDS::Map>;
+  Handle store, STRING::Hot sql, const Vector<FIELDS::Value> &parameters)
+  -> Vector<FIELDS::Map>;
 auto query(Handle store, STRING::Hot sql) -> Vector<FIELDS::Map>;
 
 }  // namespace STORE

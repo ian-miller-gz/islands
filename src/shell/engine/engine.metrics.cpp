@@ -46,9 +46,10 @@ void SHELL::ENGINE::ACTIONS::metrics(Session &session) {
   if (names.empty()) return session.print("No metrics recorded.");
   for (const auto &name : names) {
     auto fold = METRICS::GET::fold(name.c_str());
-    session.print(std::format(
-      "{}: last={:.3f} min={:.3f} avg={:.3f} p99={:.3f} max={:.3f} n={}", name,
-      METRICS::GET::last(name.c_str()), fold.min, fold.mean, fold.p99, fold.max,
-      fold.samples));
+    session.print(
+      std::format(
+        "{}: last={:.3f} min={:.3f} avg={:.3f} p99={:.3f} max={:.3f} n={}",
+        name, METRICS::GET::last(name.c_str()), fold.min, fold.mean, fold.p99,
+        fold.max, fold.samples));
   }
 }

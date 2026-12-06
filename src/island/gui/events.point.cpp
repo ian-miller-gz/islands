@@ -42,6 +42,7 @@ void GUI::grab(Document &entry, Whole hit, Float x, Float y) {
   auto &pointer = entry.pointer;
   pointer.grab = {x, y};
   pointer.dragged = false;
+  pointer.regrab = GUI::PARENTLESS;
   const auto &properties = entry.nodes[hit].properties;
   pointer.grabbed = properties.value;
   pointer.standing = properties.position;
@@ -53,6 +54,7 @@ static void squeeze(
   auto &pointer = entry.pointer;
   if (down && !pointer.down) {
     pointer.landed = true;
+    GUI::leave(document, entry, hit);
     if (hit != GUI::PARENTLESS) {
       pointer.pressed = hit;
       GUI::grab(entry, hit, x, y);
@@ -134,5 +136,6 @@ void GUI::point(Handle document, Float x, Float y, Flag inside, Flag down) {
   if (hit != PARENTLESS)
     ::restyle(document, hit, down && pointer.pressed == hit ? PRESS : HOVER);
   pointer.hovered = hit;
+  dwell(pointer, hit);
   pointer.down = down;
 }

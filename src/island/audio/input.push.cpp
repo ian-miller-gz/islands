@@ -43,8 +43,8 @@ auto AUDIO::INPUT::create(Whole rate, Whole channels, Push push, void *listener)
 }
 
 auto AUDIO::INPUT::create(
-  Whole rate, Whole channels, const String &device, Push push,
-  void *listener) -> Handle {
+  Whole rate, Whole channels, const String &device, Push push, void *listener)
+  -> Handle {
   if (!push || refused(rate, channels)) return NONE;
   const auto onto = opened(device);
   if (onto == BACKEND::SILENT) return NONE;

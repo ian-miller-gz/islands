@@ -1,5 +1,5 @@
 name: replace
 entry: libdemo.so
 assets: assets
-version: 4
+version: 5
 requires: cartridges/.test/roster acquire: replace

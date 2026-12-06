@@ -1,0 +1,32 @@
+gui discs load: PASS
+discs dot: rect=8.00,8.00 12.00x12.00
+  0 8.00,8.00 12.00x12.00 caps=7.00 ink=#8898a8ff
+  1 10.00,10.00 8.00x8.00 caps=7.00 ink=#182028e0
+  2 0.00,0.00 0.00x0.00 caps=0.00 ink=#ffffffff
+  3 0.00,0.00 0.00x0.00 caps=0.00 ink=#ffffffff
+  4 0.00,0.00 0.00x0.00 caps=0.00 ink=#ffffffff
+discs point: rect=50.00,18.00 24.00x24.00
+  0 50.00,18.00 24.00x24.00 caps=7.00 ink=#8898a8ff
+  1 51.00,19.00 22.00x22.00 caps=7.00 ink=#283038f0
+  2 0.00,0.00 0.00x0.00 caps=0.00 ink=#ffffffff
+  3 0.00,0.00 0.00x0.00 caps=0.00 ink=#ffffffff
+  4 0.00,0.00 0.00x0.00 caps=0.00 ink=#ffffffff
+discs flat: rect=8.00,40.00 12.00x12.00
+  0 8.00,40.00 12.00x12.00 caps=0.00 ink=#182028e0
+  1 8.00,40.00 12.00x2.00 caps=0.00 ink=#8898a8ff
+  2 8.00,50.00 12.00x2.00 caps=0.00 ink=#8898a8ff
+  3 8.00,42.00 2.00x8.00 caps=0.00 ink=#8898a8ff
+  4 18.00,42.00 2.00x8.00 caps=0.00 ink=#8898a8ff
+gui discs restyle: PASS
+discs point: rect=50.00,18.00 24.00x24.00
+  0 50.00,18.00 24.00x24.00 caps=0.00 ink=#283038f0
+  1 50.00,18.00 24.00x1.00 caps=0.00 ink=#8898a8ff
+  2 50.00,41.00 24.00x1.00 caps=0.00 ink=#8898a8ff
+  3 50.00,19.00 1.00x22.00 caps=0.00 ink=#8898a8ff
+  4 73.00,19.00 1.00x22.00 caps=0.00 ink=#8898a8ff
+gui discs emit: PASS
+discs emit dot: round=true
+discs emit point: square
+discs emit flat: square
+gui discs reread: PASS
+gui discs trip: PASS

@@ -40,6 +40,7 @@ constexpr Whole CASED = 'a' - 'A';
 constexpr Whole LETTER = 1;
 constexpr char FUNCTION = 'f';
 constexpr Whole FUNCTIONS = 12;
+constexpr Whole SPACE = ' ';
 
 constexpr Stroke STROKES[] = {
   {"enter", INPUT::KEYS::ENTER},
@@ -54,7 +55,8 @@ constexpr Stroke STROKES[] = {
   {"prior", INPUT::KEYS::PRIOR},
   {"next", INPUT::KEYS::NEXT},
   {"tab", INPUT::KEYS::TEXT, INPUT::KEYS::TAB},
-  {"escape", INPUT::KEYS::TEXT, INPUT::KEYS::ESCAPE}};
+  {"escape", INPUT::KEYS::TEXT, INPUT::KEYS::ESCAPE},
+  {"space", INPUT::KEYS::TEXT, SPACE}};
 
 auto functioned(const String &name, INPUT::KEYS::Event &event) -> Flag {
   if (name.size() <= LETTER || name[0] != FUNCTION) return false;
@@ -82,6 +84,15 @@ auto composed(const String &name, INPUT::KEYS::Event &event) -> Flag {
   event = {
     INPUT::KEYS::TEXT,
     letter >= 'a' && letter <= 'z' ? letter - CASED : letter};
+  return true;
+}
+
+auto held(const String &said, const INPUT::KEYS::Event &event, Flag &lifted)
+  -> Flag {
+  if (said != "down" && said != "up") return false;
+  if (event.action != INPUT::KEYS::TEXT || event.codepoint == 0) return false;
+  lifted = said == "up";
+  INPUT::KEYS::press(event.codepoint, !lifted);
   return true;
 }
 

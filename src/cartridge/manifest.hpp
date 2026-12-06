@@ -74,6 +74,7 @@ struct Manifest {
   Vector<WindowSpec> windows;
   Vector<Demand> demands;
   Vector<String> components;
+  String engine;
 };
 
 namespace MANIFEST {

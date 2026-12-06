@@ -28,16 +28,23 @@
 using namespace GFX::BACKEND::VULKAN;
 
 static void submit(Frame &frame, Whole image) {
-  vk::PipelineStageFlags stage(
-    vk::PipelineStageFlagBits::eColorAttachmentOutput);
+  Vector<vk::Semaphore> waits = {*frame.ready};
+  Vector<vk::Semaphore> signals = {*swapchain.semaphores[image]};
+  for (auto &extra : EXTRAS::list()) {
+    if (extra.image == UNHELD) continue;
+    waits.push_back(*extra.ready[frames.index]);
+    signals.push_back(*extra.chain.semaphores[extra.image]);
+  }
+  const Vector<vk::PipelineStageFlags> stages(
+    waits.size(), vk::PipelineStageFlagBits::eColorAttachmentOutput);
   vk::SubmitInfo info{
-    .waitSemaphoreCount = 1,
-    .pWaitSemaphores = &(*frame.ready),
-    .pWaitDstStageMask = &stage,
+    .waitSemaphoreCount = static_cast<uint32_t>(waits.size()),
+    .pWaitSemaphores = waits.data(),
+    .pWaitDstStageMask = stages.data(),
     .commandBufferCount = 1,
     .pCommandBuffers = &(*frame.commands),
-    .signalSemaphoreCount = 1,
-    .pSignalSemaphores = &(*swapchain.semaphores[image])};
+    .signalSemaphoreCount = static_cast<uint32_t>(signals.size()),
+    .pSignalSemaphores = signals.data()};
   GFX::STATE::gpu.queue.submit(info, *frame.busy);
 }
 
@@ -65,6 +72,8 @@ void GFX::BACKEND::render() {
   auto &frame = VULKAN::frames.ring[VULKAN::frames.index];
   if (frame.image == VULKAN::UNHELD) return;
   const auto image = static_cast<Whole>(frame.image);
+  VULKAN::EXTRAS::tend();
+  VULKAN::EXTRAS::acquire();
   GFX::STATE::gpu.logical.resetFences(*frame.busy);
   frame.commands.reset();
   {
@@ -75,6 +84,7 @@ void GFX::BACKEND::render() {
   VULKAN::capture(image);
   VULKAN::viewports();
   present(image);
+  VULKAN::EXTRAS::present();
   frame.image = VULKAN::UNHELD;
   VULKAN::frames.index = (VULKAN::frames.index + 1) % VULKAN::FRAMES;
 }

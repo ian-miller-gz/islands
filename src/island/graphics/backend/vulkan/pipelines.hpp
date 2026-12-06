@@ -68,8 +68,8 @@ struct Pipeline {
 auto load(const GFX::Stage &stage) -> GFX::Shader;
 auto build(
   const GFX::Shader &vertex, const GFX::Shader &fragment,
-  const vk::raii::PipelineLayout &layout,
-  const GFX::Pipeline &description) -> vk::raii::Pipeline;
+  const vk::raii::PipelineLayout &layout, const GFX::Pipeline &description)
+  -> vk::raii::Pipeline;
 namespace UNIFORM {
 auto create(Whole size) -> GFX::Buffer<Byte>;
 }  // namespace UNIFORM

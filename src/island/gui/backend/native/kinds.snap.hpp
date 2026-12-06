@@ -27,6 +27,8 @@ auto snapped(Float edge) -> Float;
 
 auto snapped(Float weight, Float floor) -> Float;
 
+auto covered(Float weight) -> Float;
+
 auto snapped(const Slot &slot) -> Slot;
 
 namespace GET {

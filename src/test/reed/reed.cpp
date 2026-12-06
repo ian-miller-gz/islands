@@ -75,5 +75,6 @@ int main() {
 
   status |=
     BOUNCE::check("instances render concurrently (R2)", REED::concurrent());
+  status |= BOUNCE::check("channel", REED::channelled(surface, proof));
   return status ? 1 : 0;
 }

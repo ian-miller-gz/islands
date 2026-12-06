@@ -46,14 +46,19 @@ struct Swapchain {
   vk::PresentModeKHR mode = vk::PresentModeKHR::eFifo;
   Flag vsync = false;
   Integer presented = UNHELD;
+  Whole window = 0;
+  vk::SurfaceKHR onto;
 
   static auto select(const Vector<vk::SurfaceFormatKHR> &formats)
     -> vk::SurfaceFormatKHR;
-  static auto select(const Vector<vk::PresentModeKHR> &modes)
+  static auto select(const Vector<vk::PresentModeKHR> &modes, Flag throttled)
     -> vk::PresentModeKHR;
   static auto name(vk::PresentModeKHR mode) -> STRING::Hot;
-  static auto measure(const vk::SurfaceCapabilitiesKHR &capabilities)
+  static auto measure(
+    const vk::SurfaceCapabilitiesKHR &capabilities, vk::Extent2D snapshot)
     -> vk::Extent2D;
+  auto surface() const -> vk::SurfaceKHR;
+  auto snapshot() const -> vk::Extent2D;
   static auto describe(
     const vk::SurfaceCapabilitiesKHR &capabilities,
     const vk::SurfaceFormatKHR &format, const vk::Extent2D &extent,
@@ -86,6 +91,22 @@ extern Instance instance;
 extern Swapchain swapchain;
 extern Frames frames;
 extern vk::raii::RenderPass pass;
+
+struct Extra {
+  vk::raii::SurfaceKHR surface{nullptr};
+  Swapchain chain;
+  Vector<vk::raii::Semaphore> ready;
+  Integer image = UNHELD;
+};
+
+namespace EXTRAS {
+auto list() -> Vector<Extra> &;
+void tend();
+void drop(Whole window);
+void acquire();
+void present();
+void close();
+}  // namespace EXTRAS
 
 namespace INSTANCE {
 constexpr STRING::Hot VALIDATION = "VK_LAYER_KHRONOS_validation";

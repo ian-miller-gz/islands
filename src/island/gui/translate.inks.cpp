@@ -18,10 +18,12 @@
 #pragma endregion
 #include <island/gui/translate.internal.hpp>
 #include <island/gui/parse.inks.hpp>
+#include <island/gui/parse.internal.hpp>
 
 auto GUI::TRANSLATE::inks(const Properties &properties) -> String {
   String tokens;
   for (const auto &[key, field] : PARSE::INKS)
     tokens += " " + String(key) + "=" + shade(properties.*field);
+  if (properties.round) tokens += " " + String(PARSE::ROUND) + "=true";
   return tokens;
 }

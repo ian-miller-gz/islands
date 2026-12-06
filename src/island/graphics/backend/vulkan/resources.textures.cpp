@@ -86,8 +86,8 @@ auto GFX::BACKEND::VULKAN::GET::storage(GFX::Handle handle) -> Flag {
 }
 
 auto GFX::BACKEND::VULKAN::adopt(
-  GFX::Texture texture, Whole width, Whole height,
-  Flag storage) -> GFX::Handle {
+  GFX::Texture texture, Whole width, Whole height, Flag storage)
+  -> GFX::Handle {
   images.push_back({std::move(texture), width, height, storage});
   return images.size() - 1;
 }

@@ -30,4 +30,6 @@ extern String cards;
 
 auto nodes() -> Vector<String>;
 
+auto spelled(const String &node) -> String;
+
 }  // namespace MIDI::BACKEND

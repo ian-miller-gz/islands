@@ -35,8 +35,8 @@ void initialize();
 auto play(const String &path, Flag loop = false) -> Handle;
 
 auto play(
-  const Vector<Sample> &samples, Whole rate, Whole channels,
-  Flag loop = false) -> Handle;
+  const Vector<Sample> &samples, Whole rate, Whole channels, Flag loop = false)
+  -> Handle;
 
 void volume(Handle clip, Float gain);
 
@@ -63,8 +63,8 @@ using Pull = auto (*)(Sample *into, Whole frames, void *listener) -> Whole;
 auto create(Whole rate, Whole channels, Pull pull, void *listener) -> Handle;
 
 auto create(
-  Whole rate, Whole channels, const String &device, Pull pull,
-  void *listener) -> Handle;
+  Whole rate, Whole channels, const String &device, Pull pull, void *listener)
+  -> Handle;
 
 void feed(Handle stream, const Vector<Sample> &samples);
 
@@ -103,8 +103,8 @@ using Push = void (*)(const Sample *from, Whole frames, void *listener);
 auto create(Whole rate, Whole channels, Push push, void *listener) -> Handle;
 
 auto create(
-  Whole rate, Whole channels, const String &device, Push push,
-  void *listener) -> Handle;
+  Whole rate, Whole channels, const String &device, Push push, void *listener)
+  -> Handle;
 
 auto read(Handle stream, Vector<Sample> &into) -> Whole;
 

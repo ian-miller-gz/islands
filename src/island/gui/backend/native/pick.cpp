@@ -23,8 +23,8 @@ namespace NATIVE = GUI::BACKEND::NATIVE;
 namespace STATE = GUI::STATE;
 
 static auto cropped(
-  const GUI::Chrome &chrome, const GUI::Slot &slot,
-  GUI::Position local) -> Flag {
+  const GUI::Chrome &chrome, const GUI::Slot &slot, GUI::Position local)
+  -> Flag {
   for (auto above = slot.clipper; above != GUI::PARENTLESS;
        above = chrome.slots[above].clipper) {
     const auto &frame = chrome.slots[above];

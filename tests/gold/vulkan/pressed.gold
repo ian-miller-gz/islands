@@ -22,3 +22,14 @@ gui stage again: PASS
 gui driven ground: PASS
 pressed driven ground: box='' board='deck' target='' at=140.0,90.0
 gui click refuses a stranger: PASS
+gui stretched load: PASS
+gui place: PASS
+stretched rest: measured=300.0x220.0 board='' at=0.0,0.0
+stretched whole: measured=300.0x220.0 board='sheet' at=120.0,140.0
+gui inset: PASS
+stretched inset: measured=300.0x160.0 board='' at=0.0,0.0
+stretched inset pressed: measured=300.0x160.0 board='sheet' at=120.0,140.0
+gui pan: PASS
+gui zoom: PASS
+stretched viewed: measured=300.0x160.0 board='' at=0.0,0.0
+stretched viewed inset pressed: measured=300.0x160.0 board='sheet' at=80.0,80.0

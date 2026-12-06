@@ -104,8 +104,8 @@ auto GUI::doubleclick(Handle document, STRING::Hot id) -> Status {
 }
 
 auto GUI::press(
-  Handle document, STRING::Hot id, Float x, Float y,
-  const INPUT::Chord &chord) -> Status {
+  Handle document, STRING::Hot id, Float x, Float y, const INPUT::Chord &chord)
+  -> Status {
   Aim aim;
   if (::landed(document, id, aim) != 0) return 1;
   const auto extent = GUI::BACKEND::extent(document);
@@ -174,8 +174,8 @@ auto GUI::travel(Handle document, Float x, Float y) -> Status {
 }
 
 auto GUI::drag(
-  Handle document, STRING::Hot from, STRING::Hot to,
-  const INPUT::Chord &chord) -> Status {
+  Handle document, STRING::Hot from, STRING::Hot to, const INPUT::Chord &chord)
+  -> Status {
   Aim start, end;
   if (::landed(document, from, start) != 0) return 1;
   if (::landed(document, to, end) != 0) return 1;
@@ -184,8 +184,8 @@ auto GUI::drag(
 }
 
 auto GUI::wheel(
-  Handle document, STRING::Hot id, Float turns, Flag control,
-  Flag shift) -> Status {
+  Handle document, STRING::Hot id, Float turns, Flag control, Flag shift)
+  -> Status {
   Aim aim;
   if (::landed(document, id, aim) != 0) return 1;
   STATE::documents[document].pointer.fed = true;

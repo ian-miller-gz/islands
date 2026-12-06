@@ -31,9 +31,13 @@ struct Pointer {
   Position hold;
   Flag holdin = false;
   GFX::Viewport placement;
+  Whole window = 0;
   Whole hovered = PARENTLESS;
   Whole pressed = PARENTLESS;
+  Whole dwelt = PARENTLESS;
+  Float dwell = 0.0f;
   INPUT::Chord chord;
+  Whole worn = PARENTLESS;
   Flag down = false;
   Flag landed = false;
   Vector<Event> events;
@@ -54,6 +58,7 @@ struct Pointer {
   Float grabbed = 0.0f;
   Position standing;
   Flag dragged = false;
+  Whole regrab = PARENTLESS;
   Whole wiring = PARENTLESS;
   Whole cutting = PARENTLESS;
   Whole banding = PARENTLESS;

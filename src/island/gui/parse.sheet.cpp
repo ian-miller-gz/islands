@@ -20,8 +20,8 @@
 #include <island/gui/parse.internal.hpp>
 
 static auto imported(
-  GUI::PARSE::Cursor &cursor, const String &text,
-  const String &site) -> Status {
+  GUI::PARSE::Cursor &cursor, const String &text, const String &site)
+  -> Status {
   using namespace GUI::PARSE;
   if (text.empty()) return 0;
   Whole level = 0;
@@ -51,8 +51,8 @@ static auto dressed(const String &path) -> String {
 }
 
 auto GUI::PARSE::include(
-  Cursor &cursor, const Vector<String> &fields, Whole level,
-  const String &site) -> Status {
+  Cursor &cursor, const Vector<String> &fields, Whole level, const String &site)
+  -> Status {
   if (level != 0) return refuse(site + ": the include is top-level");
   if (fields.size() != 1)
     return refuse(site + ": the include stands alone on its line");

@@ -23,7 +23,7 @@
 #if SR_GFX_BACKEND == SR_VULKAN
 
 Flag GFX::BACKEND::poll() {
-  if (!WINDOW::poll()) {
+  if (!WINDOW::poll() && GFX::WINDOWS::MAIN::asked()) {
     ISLAND::STATE::terminate = true;
     return false;
   }

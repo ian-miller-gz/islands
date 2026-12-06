@@ -2,4 +2,4 @@ name: box
 entry: libbox.so
 assets: assets
 cache: cache
-version: 4
+version: 5

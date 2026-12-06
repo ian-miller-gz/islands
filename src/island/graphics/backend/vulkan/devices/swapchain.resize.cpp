@@ -25,14 +25,11 @@
 #if SR_GFX_BACKEND == SR_VULKAN
 
 auto GFX::BACKEND::VULKAN::Swapchain::resize() -> Flag {
-  const auto width = GFX::WINDOWS::MAIN::width;
-  const auto height = GFX::WINDOWS::MAIN::height;
+  const auto [width, height] = snapshot();
   if (width == 0 || height == 0) return false;
-  if (vsync != GFX::VSYNC::on) {
+  if (vsync != GFX::VSYNC::throttled()) {
     recreate("vsync toggled");
-  } else if (
-    static_cast<uint32_t>(width) != extent.width ||
-    static_cast<uint32_t>(height) != extent.height) {
+  } else if (width != extent.width || height != extent.height) {
     recreate("window size changed");
   }
   return true;
@@ -44,7 +41,10 @@ void GFX::BACKEND::VULKAN::Swapchain::recreate(STRING::Hot reason) {
   close();
   initialize();
   attach();
-  VULKAN::drop();
+  if (window == 0)
+    VULKAN::drop();
+  else
+    EXTRAS::drop(window);
   LOGGER::get(LOGGER_CATEGORY)
     .info(
       "Swap chain recreated (%s): %u x %u -> %u x %u (%s, %zu images)", reason,

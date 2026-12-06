@@ -43,6 +43,10 @@ auto GUI::BACKEND::NATIVE::snapped(Float weight, Float floor) -> Float {
   return std::max(std::round(weight * device), floor) / device;
 }
 
+auto GUI::BACKEND::NATIVE::covered(Float weight) -> Float {
+  return std::clamp(weight * ::scale(), 0.0f, UNSCALED);
+}
+
 auto GUI::BACKEND::NATIVE::snapped(const Slot &slot) -> Slot {
   Slot seat = slot;
   seat.x = snapped(slot.x);

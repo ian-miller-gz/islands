@@ -53,7 +53,9 @@ void GUI::drag(Handle document, Document &entry, Float x, Float y) {
   const auto index = pointer.pressed;
   if (index == PARENTLESS || !entry.nodes[index].live) return;
   if (entry.nodes[index].kind != "dial") return;
-  if (entry.nodes[index].properties.seated) return;
+  if (entry.nodes[index].properties.seated)
+    return accept(document, entry, index, x, y);
+  if (!regrabbed(entry, index, x, y)) return;
   const auto &properties = entry.nodes[index].properties;
   const Float pull = x - pointer.grab.x;
   if (spin(document, entry, index, x, y)) return;

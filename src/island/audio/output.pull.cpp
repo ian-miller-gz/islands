@@ -45,8 +45,8 @@ auto AUDIO::OUTPUT::create(
 }
 
 auto AUDIO::OUTPUT::create(
-  Whole rate, Whole channels, const String &device, Pull pull,
-  void *listener) -> Handle {
+  Whole rate, Whole channels, const String &device, Pull pull, void *listener)
+  -> Handle {
   if (refused(rate, channels) || !pull) return NONE;
   const auto onto = BACKEND::sounding(device);
   if (onto == BACKEND::SILENT) return NONE;

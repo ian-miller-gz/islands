@@ -24,7 +24,7 @@
 
 namespace CARTRIDGE {
 
-constexpr Whole VERSION = 4;
+constexpr Whole VERSION = 5;
 
 struct Window {
   STRING::Hot title;

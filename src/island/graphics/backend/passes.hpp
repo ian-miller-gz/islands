@@ -62,6 +62,7 @@ struct Pass {
   GFX::Viewport viewport = {};
   Vector<Draw> draws;
   GFX::Handle target = GFX::NONE;
+  Whole window = 0;
 };
 
 }  // namespace GFX

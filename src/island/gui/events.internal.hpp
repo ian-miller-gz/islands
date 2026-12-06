@@ -58,6 +58,10 @@ auto typeable(const Node &node) -> Flag;
 void land(Handle document, Document &entry, Whole index, Float x);
 void trace(Handle document, Document &entry, Float x);
 
+void accept(Handle document, Document &entry, Whole index, Float x, Float y);
+auto regrabbed(Document &entry, Whole index, Float x, Float y) -> Flag;
+void leave(Handle document, Document &entry, Whole hit);
+
 auto ring(const Document &entry, Whole index) -> Whole;
 
 auto reach(Handle document, Whole index, const INPUT::KEYS::Event &event)
@@ -78,8 +82,8 @@ auto spin(Handle document, Document &entry, Whole index, Float x, Float y)
   -> Flag;
 
 auto quantize(
-  const Properties &properties, const INPUT::Chord &chord,
-  Float value) -> Float;
+  const Properties &properties, const INPUT::Chord &chord, Float value)
+  -> Float;
 
 void fill(Handle document, Document &entry, Whole index, Float x);
 
@@ -97,7 +101,9 @@ auto turn(
 
 auto step(const Properties &properties) -> Float;
 
-auto nudge(Handle document, Float wheel, Flag shift) -> Flag;
+auto nudge(Handle document, Float wheel, Flag control, Flag shift) -> Flag;
+
+void dwell(Pointer &pointer, Whole hit);
 
 void roll(Handle document, Float wheel, Flag control, Flag shift);
 
@@ -116,8 +122,8 @@ void stamp(Handle document, Document &entry, Whole hit, Float x, Float y);
 
 void stroke(Handle document, Document &entry, Float x, Float y);
 auto aboard(
-  Handle document, const Document &entry, Whole deck, Float x,
-  Float y) -> Position;
+  Handle document, const Document &entry, Whole deck, Float x, Float y)
+  -> Position;
 auto rest(Handle document, const INPUT::Pointer &hand) -> Flag;
 
 namespace NGA {

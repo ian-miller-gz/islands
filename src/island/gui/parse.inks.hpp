@@ -30,8 +30,8 @@ struct Ink {
 extern const std::span<const Ink> INKS;
 
 auto ink(
-  Handle document, STRING::Hot id, const String &key,
-  const String &value) -> Status;
+  Handle document, STRING::Hot id, const String &key, const String &value)
+  -> Status;
 
 auto ink(Properties &properties, const String &key, const String &value)
   -> Status;

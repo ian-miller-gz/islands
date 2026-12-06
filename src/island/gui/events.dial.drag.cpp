@@ -27,8 +27,8 @@ constexpr Float COARSE = 24.0f;
 }  // namespace
 
 auto GUI::quantize(
-  const Properties &properties, const INPUT::Chord &chord,
-  Float value) -> Float {
+  const Properties &properties, const INPUT::Chord &chord, Float value)
+  -> Float {
   if (!chord.control || properties.steps > 0) return value;
   if (properties.most <= properties.least) return value;
   const Float step = (properties.most - properties.least) / ::COARSE;

@@ -91,8 +91,8 @@ inline auto follow(
 }
 
 inline auto window(
-  const Grid &grid, Float camX, Float camY, Whole viewWidth,
-  Whole viewHeight) -> Window {
+  const Grid &grid, Float camX, Float camY, Whole viewWidth, Whole viewHeight)
+  -> Window {
   const Integer left = static_cast<Integer>(camX) / Integer(grid.width);
   const Integer top = static_cast<Integer>(camY) / Integer(grid.height);
   const Whole right =

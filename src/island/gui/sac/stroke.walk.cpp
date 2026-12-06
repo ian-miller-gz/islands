@@ -35,9 +35,7 @@ auto marked(const GUI::Extent &cell, Float x, Float y) -> STROKE::Mark {
 }
 
 void lay(STROKE::Drawing &entry, const STROKE::Cell &cell) {
-  for (const STROKE::Cell &crossed : entry.ledger)
-    if (crossed == cell) return;
-  entry.ledger.push_back(cell);
+  if (!entry.ledger.insert(cell).second) return;
   entry.laid.push_back(cell);
 }
 

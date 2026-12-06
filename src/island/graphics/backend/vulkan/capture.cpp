@@ -54,11 +54,12 @@ auto held(const Rect &wanted) -> Rect {
 
 }  // namespace
 
-static void copy(Whole image, const Rect &rect, const GFX::Buffer<Byte> &out) {
+static void copy(
+  vk::Image source, const Rect &rect, const GFX::Buffer<Byte> &out) {
   auto recording = COMMANDS::create();
   auto &recorder = recording.front();
   barrier(
-    recorder, swapchain.images[image], vk::ImageLayout::ePresentSrcKHR,
+    recorder, source, vk::ImageLayout::ePresentSrcKHR,
     vk::ImageLayout::eTransferSrcOptimal);
   vk::BufferImageCopy region{
     .imageSubresource = {vk::ImageAspectFlagBits::eColor, 0, 0, 1},
@@ -67,21 +68,35 @@ static void copy(Whole image, const Rect &rect, const GFX::Buffer<Byte> &out) {
     .imageExtent = {
       static_cast<uint32_t>(rect.w), static_cast<uint32_t>(rect.h), 1}};
   recorder.copyImageToBuffer(
-    swapchain.images[image], vk::ImageLayout::eTransferSrcOptimal, *out.handle,
-    region);
+    source, vk::ImageLayout::eTransferSrcOptimal, *out.handle, region);
   barrier(
-    recorder, swapchain.images[image], vk::ImageLayout::eTransferSrcOptimal,
+    recorder, source, vk::ImageLayout::eTransferSrcOptimal,
     vk::ImageLayout::ePresentSrcKHR);
   flush(recorder);
 }
 
+struct Shot {
+  vk::Image source;
+  vk::Extent2D extent;
+};
+
+static auto shot(Whole image) -> Shot {
+  const Whole window = GFX::CAPTURE::window;
+  if (window == 0) return {swapchain.images[image], swapchain.extent};
+  auto &extras = EXTRAS::list();
+  if (window > extras.size() || extras[window - 1].image == UNHELD) return {};
+  const auto &chain = extras[window - 1].chain;
+  return {chain.images[extras[window - 1].image], chain.extent};
+}
+
 void GFX::BACKEND::VULKAN::capture(Whole image) {
   if (!GFX::CAPTURE::armed) return;
+  const auto [source, extent] = ::shot(image);
+  if (!source) return;
   GFX::STATE::gpu.queue.waitIdle();
-  auto extent = swapchain.extent;
   auto out =
     READBACK::create(extent.width * extent.height * GFX::CAPTURE::CHANNELS);
-  copy(image, {0, 0, extent.width, extent.height}, out);
+  copy(source, {0, 0, extent.width, extent.height}, out);
   GFX::CAPTURE::write(extent.width, extent.height, out.data, swapped());
   out.close();
 }
@@ -91,7 +106,7 @@ auto GFX::CAPTURE::read(Whole x, Whole y, Whole w, Whole h) -> WINDOW::Image {
   const Rect rect = held({x, y, w, h});
   if (!rect.w || !rect.h) return {};
   auto out = READBACK::create(rect.w * rect.h * CHANNELS);
-  copy(static_cast<Whole>(swapchain.presented), rect, out);
+  copy(swapchain.images[swapchain.presented], rect, out);
   WINDOW::Image picture{
     rect.w, rect.h,
     Vector<Byte>(out.data, out.data + rect.w * rect.h * CHANNELS)};

@@ -90,6 +90,20 @@ Status beside();
 
 Status laid();
 
+Status inscribed();
+
+namespace STROKES {
+
+auto joined(GUI::Handle document) -> Status;
+
+}  // namespace STROKES
+
+namespace DISCS {
+
+auto emit(GUI::Handle document) -> Status;
+
+}  // namespace DISCS
+
 void wheeled(Float amount, Flag control);
 
 void clipped(const String &text);
@@ -109,6 +123,7 @@ Status phantom();
 Status spun();
 
 Status pressed();
+Status stretched();
 Status hovered();
 
 Status veiling();

@@ -29,8 +29,8 @@ turn first: gain=1.000 free=442.200 mode=0.000 slide=0.500 run='' caret=0,0 seat
 turn once: gain=1.000 free=442.200 mode=0.000 slide=0.500 run='' caret=0,0 seat=gain marks=gain cursor=0 events=[gain clicked] rewrites=57
 turn again: gain=1.000 free=442.200 mode=0.000 slide=0.500 run='' caret=0,0 seat=gain marks=gain cursor=0 events=[gain pressed] rewrites=57
 turn restored: gain=0.300 free=442.200 mode=0.000 slide=0.500 run='' caret=0,0 seat=gain marks=gain cursor=0 events=[gain clicked, gain dialled] rewrites=57
-turn throw: gain=0.300 free=442.200 mode=0.000 slide=0.500 run='' caret=0,0 seat=gain marks=gain cursor=0 events=[gain exited, mode entered, mode pressed] rewrites=114
-turn thrown: gain=0.300 free=442.200 mode=1.000 slide=0.500 run='' caret=0,0 seat=- marks=- cursor=0 events=[mode clicked, mode dialled] rewrites=114
+turn throw: gain=0.300 free=442.200 mode=0.000 slide=0.500 run='' caret=0,0 seat=- marks=- cursor=0 events=[gain exited, mode entered, gain committed, mode pressed] rewrites=114
+turn thrown: gain=0.300 free=442.200 mode=1.000 slide=0.500 run='' caret=0,0 seat=- marks=- cursor=0 events=[mode clicked, mode dialled] rewrites=57
 turn again thrown: gain=0.300 free=442.200 mode=1.000 slide=0.500 run='' caret=0,0 seat=- marks=- cursor=0 events=[mode pressed] rewrites=57
 turn returned: gain=0.300 free=442.200 mode=0.000 slide=0.500 run='' caret=0,0 seat=- marks=- cursor=0 events=[mode clicked, mode dialled] rewrites=57
 turn lands: gain=0.300 free=442.200 mode=0.000 slide=0.040 run='' caret=0,0 seat=- marks=- cursor=0 events=[mode exited, slide entered, slide pressed, slide dialled] rewrites=114
@@ -76,9 +76,14 @@ turn measured: gain=0.010 free=446.200 mode=1.000 slide=0.750 run='0.5' caret=3,
 turn presses: gain=0.010 free=446.200 mode=1.000 slide=0.750 run='0.5' caret=3,3 seat=- marks=- cursor=1 events=[gain entered, gain pressed] rewrites=57
 turn opens: gain=0.010 free=446.200 mode=1.000 slide=0.750 run='0.5' caret=3,0 seat=gain marks=gain cursor=1 events=[gain clicked] rewrites=57
 turn anchors: gain=0.010 free=446.200 mode=1.000 slide=0.750 run='0.5' caret=3,0 seat=gain marks=gain cursor=1 events=[gain pressed] rewrites=57
-turn marks: gain=0.010 free=446.200 mode=1.000 slide=0.750 run='0.5' caret=3,1 seat=gain marks=gain cursor=1 events=[] rewrites=57
-turn holds: gain=0.010 free=446.200 mode=1.000 slide=0.750 run='0.5' caret=3,1 seat=gain marks=gain cursor=1 events=[] rewrites=57
+turn commits: gain=0.010 free=446.200 mode=1.000 slide=0.750 run='0.5' caret=3,0 seat=gain marks=- cursor=1 events=[gain committed] rewrites=57
+turn turns: gain=0.140 free=446.200 mode=1.000 slide=0.750 run='0.5' caret=3,0 seat=gain marks=- cursor=1 events=[gain dialled] rewrites=57
+turn holds: gain=0.140 free=446.200 mode=1.000 slide=0.750 run='0.5' caret=3,0 seat=gain marks=- cursor=1 events=[] rewrites=57
 gui release the seat again: PASS
-turn regrabs: gain=0.010 free=446.200 mode=1.000 slide=0.750 run='0.5' caret=3,1 seat=- marks=- cursor=1 events=[gain pressed] rewrites=57
-turn scrubs: gain=0.140 free=446.200 mode=1.000 slide=0.750 run='0.5' caret=3,1 seat=- marks=- cursor=1 events=[gain dialled] rewrites=57
-turn dropped: gain=0.140 free=446.200 mode=1.000 slide=0.750 run='0.5' caret=3,1 seat=- marks=- cursor=1 events=[] rewrites=57
+turn regrabs: gain=0.140 free=446.200 mode=1.000 slide=0.750 run='0.5' caret=3,0 seat=- marks=- cursor=1 events=[gain pressed] rewrites=57
+turn scrubs: gain=0.220 free=446.200 mode=1.000 slide=0.750 run='0.5' caret=3,0 seat=- marks=- cursor=1 events=[gain dialled] rewrites=57
+turn dropped: gain=0.220 free=446.200 mode=1.000 slide=0.750 run='0.5' caret=3,0 seat=- marks=- cursor=1 events=[] rewrites=57
+gui open for the press elsewhere: PASS
+turn opened: gain=0.220 free=446.200 mode=1.000 slide=0.750 run='0.5' caret=3,0 seat=gain marks=gain cursor=1 events=[] rewrites=57
+turn elsewhere: gain=0.220 free=446.200 mode=1.000 slide=0.750 run='0.5' caret=3,0 seat=- marks=- cursor=1 events=[gain exited, menu.1 entered, gain committed, menu.1 pressed] rewrites=68
+turn settles: gain=0.220 free=446.200 mode=1.000 slide=0.750 run='0.5' caret=3,0 seat=- marks=- cursor=1 events=[menu.1 clicked, menu selected] rewrites=11

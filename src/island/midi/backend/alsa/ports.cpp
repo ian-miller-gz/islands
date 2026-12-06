@@ -29,6 +29,7 @@ static const String category = "~/island/midi::";
 namespace {
 constexpr Integer SHUT = -1;
 Vector<Integer> descriptors;
+Vector<String> names;
 Flag opened = false;
 
 auto claim(const String &node) -> Integer {
@@ -38,6 +39,13 @@ auto claim(const String &node) -> Integer {
     LOGGER::get(category + "listening")
       .error("MIDI input refused: %s", path.c_str());
   return descriptor;
+}
+
+void seat(const String &node) {
+  const Integer descriptor = claim(node);
+  if (descriptor == SHUT) return;
+  descriptors.push_back(descriptor);
+  names.push_back(MIDI::BACKEND::spelled(node));
 }
 }  // namespace
 
@@ -59,10 +67,7 @@ auto MIDI::BACKEND::nodes() -> Vector<String> {
 auto MIDI::BACKEND::listening() -> Whole {
   if (opened) return ports();
   opened = true;
-  for (const auto &node : nodes()) {
-    const Integer descriptor = claim(node);
-    if (descriptor != SHUT) descriptors.push_back(descriptor);
-  }
+  for (const auto &node : nodes()) ::seat(node);
   LOGGER::get(category + "listening")
     .info("MIDI inputs opened: %zu", descriptors.size());
   return ports();
@@ -83,7 +88,12 @@ auto MIDI::BACKEND::take(Whole port, Byte *into, Whole size) -> Whole {
 void MIDI::BACKEND::close() {
   for (const Integer descriptor : descriptors) ::close(descriptor);
   descriptors.clear();
+  names.clear();
   opened = false;
+}
+
+auto MIDI::BACKEND::named(Whole port) -> String {
+  return port < ::names.size() ? ::names[port] : String{};
 }
 
 void MIDI::BACKEND::rehome(const String &path) { home = path; }

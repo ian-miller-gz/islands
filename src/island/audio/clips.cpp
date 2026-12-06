@@ -80,8 +80,8 @@ static auto arm(
 }
 
 static auto submit(
-  const SDL_AudioSpec &spec, const void *data, int bytes,
-  Flag loop) -> AUDIO::Handle {
+  const SDL_AudioSpec &spec, const void *data, int bytes, Flag loop)
+  -> AUDIO::Handle {
   const AUDIO::Handle id = ++latest;
   if (AUDIO::BACKEND::playback == AUDIO::BACKEND::SILENT) {
     const auto *bytes_at = static_cast<const Uint8 *>(data);
@@ -120,8 +120,8 @@ auto AUDIO::play(const String &path, Flag loop) -> Handle {
 }
 
 auto AUDIO::play(
-  const Vector<Sample> &samples, Whole rate, Whole channels,
-  Flag loop) -> Handle {
+  const Vector<Sample> &samples, Whole rate, Whole channels, Flag loop)
+  -> Handle {
   auto &logger = LOGGER::get(category + "play");
   if (!rate || !channels || samples.empty()) {
     logger.error(

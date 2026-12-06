@@ -45,8 +45,8 @@ auto GUI::PARSE::inked(const String &key) -> Flag {
 }
 
 auto GUI::PARSE::ink(
-  Handle document, STRING::Hot id, const String &key,
-  const String &value) -> Status {
+  Handle document, STRING::Hot id, const String &key, const String &value)
+  -> Status {
   Whole node = PARENTLESS;
   auto color = GFX::COLORS::WHITE;
   const auto found = ::take(key, value, color);

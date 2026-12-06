@@ -45,8 +45,8 @@ static void wire(Fixed &fixed, const GFX::Pipeline &description) {
 
 auto GFX::BACKEND::VULKAN::build(
   const GFX::Shader &vertex, const GFX::Shader &fragment,
-  const vk::raii::PipelineLayout &layout,
-  const GFX::Pipeline &description) -> vk::raii::Pipeline {
+  const vk::raii::PipelineLayout &layout, const GFX::Pipeline &description)
+  -> vk::raii::Pipeline {
   vk::PipelineShaderStageCreateInfo stages[] = {
     stage(vertex, vk::ShaderStageFlagBits::eVertex),
     stage(fragment, vk::ShaderStageFlagBits::eFragment)};

@@ -20,8 +20,8 @@
 #include <island/gui/parse.internal.hpp>
 
 static auto shape(
-  GUI::Handle document, STRING::Hot id, const String &key,
-  const String &value) -> Status {
+  GUI::Handle document, STRING::Hot id, const String &key, const String &value)
+  -> Status {
   Float number = 0.0f;
   if (GUI::PARSE::read(value, number) != 0) return 1;
   if (key == "x" || key == "y") {
@@ -35,8 +35,8 @@ static auto shape(
 }
 
 static auto gauge(
-  GUI::Handle document, STRING::Hot id, const String &key,
-  const String &value) -> Status {
+  GUI::Handle document, STRING::Hot id, const String &key, const String &value)
+  -> Status {
   Float number = 0.0f;
   if (GUI::PARSE::read(value, number) != 0) return 1;
   if (key == "fraction") return GUI::set(document, id, GUI::Fraction{number});
@@ -47,8 +47,8 @@ static auto gauge(
 }
 
 static auto count(
-  GUI::Handle document, STRING::Hot id, const String &key,
-  const String &value) -> Status {
+  GUI::Handle document, STRING::Hot id, const String &key, const String &value)
+  -> Status {
   Whole number = 0;
   if (GUI::PARSE::read(value, number) != 0) return 1;
   if (key == "rows") return GUI::set(document, id, GUI::Rows{number});
@@ -57,8 +57,8 @@ static auto count(
 }
 
 static auto dialled(
-  GUI::Handle document, STRING::Hot id, const String &key,
-  const String &value) -> Status {
+  GUI::Handle document, STRING::Hot id, const String &key, const String &value)
+  -> Status {
   if (key == "steps") {
     auto dial = GUI::GET::dial(document, id);
     if (GUI::PARSE::read(value, dial.steps) != 0) return 1;
@@ -80,8 +80,8 @@ static auto dialled(
 }
 
 auto GUI::PARSE::apply(
-  Handle document, STRING::Hot id, const String &key,
-  const String &value) -> Status {
+  Handle document, STRING::Hot id, const String &key, const String &value)
+  -> Status {
   if (
     key == "value" || key == "least" || key == "most" || key == "resting" ||
     key == "steps" || key == "graphic")
@@ -119,13 +119,7 @@ auto GUI::PARSE::apply(
     Clipping clipping;
     return read(value, clipping.clip) != 0 ? 1 : set(document, id, clipping);
   }
-  if (key == "modal") {
-    Flag modal = false;
-    Whole node = PARENTLESS;
-    if (read(value, modal) != 0 || GUI::find(document, id, node) != 0) return 1;
-    GUI::STATE::documents[document].nodes[node].properties.modal = modal;
-    return GUI::mark(document, node);
-  }
+  if (flagged(key)) return flag(document, id, key, value);
   if (key == "axis") {
     Axis axis;
     return read(value, axis) != 0 ? 1 : set(document, id, axis);
@@ -137,6 +131,10 @@ auto GUI::PARSE::apply(
   if (key == "quick") {
     Quick quick;
     return read(value, quick.quick) != 0 ? 1 : set(document, id, quick);
+  }
+  if (key == "yield") {
+    Yield yield;
+    return read(value, yield.yield) != 0 ? 1 : set(document, id, yield);
   }
   if (key == "scroll") {
     Scrolling scrolling;

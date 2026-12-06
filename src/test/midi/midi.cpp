@@ -40,5 +40,6 @@ int main() {
   status |= check("split", split());
   status |= check("heard", heard());
   status |= check("spoken", spoken());
+  status |= check("named", named());
   return status;
 }

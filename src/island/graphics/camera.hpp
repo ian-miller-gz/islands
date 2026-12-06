@@ -30,8 +30,8 @@ constexpr Float NEAR = 0.0f;
 constexpr Float FAR = -1.0f;
 
 inline auto orthographic(
-  Float left, Float right, Float bottom, Float top, Float near,
-  Float far) -> SHADERS::Camera {
+  Float left, Float right, Float bottom, Float top, Float near, Float far)
+  -> SHADERS::Camera {
   return {{
     2.0f / (right - left),
     0.0f,

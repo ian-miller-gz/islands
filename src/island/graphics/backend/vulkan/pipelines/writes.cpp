@@ -59,8 +59,9 @@ void GFX::BACKEND::VULKAN::Descriptors::write(
       slot < count ? vertex[slot] : description.fragment.uniforms[slot - count];
     infos.push_back({*uniforms[slot].handle, 0, size});
     auto &set = slot < count ? sets[1] : sets[3];
-    writes.push_back(VULKAN::write(
-      set, slot < count ? slot : slot - count, UNIFORM, infos.back()));
+    writes.push_back(
+      VULKAN::write(
+        set, slot < count ? slot : slot - count, UNIFORM, infos.back()));
   }
   GFX::STATE::gpu.logical.updateDescriptorSets(writes, {});
 }

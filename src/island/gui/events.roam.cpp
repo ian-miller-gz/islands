@@ -96,6 +96,8 @@ auto GUI::roam(Handle document, const INPUT::KEYS::Event &event) -> Flag {
     if (!entry.nodes[deck].properties.roaming)
       return record(entry, event), true;
     const Flag jump = step.across == 0.0f && step.down == 0.0f;
+    if (jump && entry.nodes[deck].properties.yield)
+      return record(entry, event), true;
     const auto landed =
       jump ? ::edging(entry, deck, event.action == INPUT::KEYS::END)
            : ::nearest(document, entry, from, step);

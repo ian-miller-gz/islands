@@ -26,10 +26,13 @@ using Sample = Float;
 
 struct Event {
   enum Kind : Whole { NOTE_ON, NOTE_OFF, CONTROLLER, BEND, TRANSPORT, PROGRAM };
+  static constexpr Whole NONE = ~Whole{0};
+  static constexpr Whole CHANNELS = 16;
   Whole kind = NOTE_ON;
   Whole offset = 0;
   Whole index = 0;
   Float value = 0;
+  Whole channel = NONE;
 };
 
 struct Control {

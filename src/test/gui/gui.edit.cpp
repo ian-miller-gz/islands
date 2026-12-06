@@ -140,6 +140,8 @@ Status edit() {
   clipped("seed/");
   typed({{INPUT::KEYS::TEXT, INPUT::BINDINGS::keys["GUI::paste"], true}});
   ::look("pasted");
+  typed({{INPUT::KEYS::TEXT, INPUT::BINDINGS::keys["GUI::all"], true}});
+  ::look("all");
   INPUT::TEXT::claim(true);
   write("lost");
   ::look("claimed");

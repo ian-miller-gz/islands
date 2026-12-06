@@ -20,8 +20,8 @@
 #include <island/gui/nga.hpp>
 
 auto GUI::PARSE::link(
-  Cursor &cursor, const Vector<String> &fields, Whole level,
-  const String &site) -> Status {
+  Cursor &cursor, const Vector<String> &fields, Whole level, const String &site)
+  -> Status {
   constexpr Whole FROM = 1;
   constexpr Whole TO = 2;
   constexpr Whole LABEL = 3;

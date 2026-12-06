@@ -129,6 +129,7 @@ auto tokens(GUI::Handle document, const GUI::Node &node) -> String {
          " plain=" + String(node.properties.plain) +
          " pattern=" + String(node.properties.pattern) +
          " quick=" + (GUI::GET::quick(document, id) ? "true" : "false") +
+         (node.properties.yield ? String(" yield=true") : String()) +
          " scroll=" + (GUI::GET::scrolling(document, id) ? "true" : "false") +
          " axis=" + ::travelled(GUI::GET::axis(document, id)) +
          (node.properties.carried ? String(" carry=pointer") : String()) +

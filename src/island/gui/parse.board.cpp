@@ -81,8 +81,8 @@ static auto chosen(const String &value, GUI::NGA::Choosing &choosing)
 }
 
 auto GUI::PARSE::board(
-  Handle document, STRING::Hot id, const String &key,
-  const String &value) -> Status {
+  Handle document, STRING::Hot id, const String &key, const String &value)
+  -> Status {
   if (key == "port") {
     NGA::Port port;
     return ::ported(value, port) != 0 ? 1 : NGA::set(document, id, port);

@@ -55,8 +55,8 @@ auto touched(
 }  // namespace
 
 auto GUI::spanned(
-  Handle document, const Document &entry, Whole deck, Float x,
-  Float y) -> Flag {
+  Handle document, const Document &entry, Whole deck, Float x, Float y)
+  -> Flag {
   const Position at = {x, y};
   for (const auto &link : entry.links)
     if (::touched(document, entry, deck, link, at, at)) return true;

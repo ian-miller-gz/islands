@@ -21,8 +21,8 @@
 #include <iterator>
 
 auto GFX::MODEL::find(
-  const cgltf_primitive &primitive,
-  cgltf_attribute_type type) -> const cgltf_accessor * {
+  const cgltf_primitive &primitive, cgltf_attribute_type type)
+  -> const cgltf_accessor * {
   for (cgltf_size i = 0; i < primitive.attributes_count; i += 1)
     if (
       primitive.attributes[i].type == type &&

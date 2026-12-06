@@ -17,6 +17,14 @@
  ============================================================================*/
 #pragma endregion
 #include <island/graphics/windows.hpp>
+#include <island/state.hpp>
+#include <island/window/backend.hpp>
+#include <threads/shared.hpp>
+
+namespace {
+THREADS::Shared<Flag> held = false;
+THREADS::Shared<Flag> latched = false;
+}  // namespace
 
 GFX::WINDOWS::Mode GFX::WINDOWS::MAIN::mode = GFX::WINDOWS::Mode::FULL;
 int GFX::WINDOWS::MAIN::width = 0;
@@ -24,4 +32,24 @@ int GFX::WINDOWS::MAIN::height = 0;
 
 auto GFX::WINDOWS::MAIN::viewport() -> GFX::Viewport {
   return {0.0f, 0.0f, static_cast<Float>(width), static_cast<Float>(height)};
+}
+
+void GFX::WINDOWS::MAIN::hold(Flag on) {
+  held = on;
+  if (!on) latched = false;
+}
+
+auto GFX::WINDOWS::MAIN::closing() -> Flag {
+  const Flag asked = latched;
+  if (asked) latched = false;
+  return asked;
+}
+
+void GFX::WINDOWS::MAIN::shut() { ISLAND::STATE::terminate = true; }
+
+auto GFX::WINDOWS::MAIN::asked() -> Flag {
+  if (!held) return true;
+  latched = true;
+  WINDOW::stay();
+  return false;
 }

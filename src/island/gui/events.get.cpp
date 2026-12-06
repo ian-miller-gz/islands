@@ -46,6 +46,11 @@ auto GUI::GET::pressed(Handle document) -> Flag {
   return STATE::documents[document].pointer.landed;
 }
 
+auto GUI::GET::held(Handle document) -> Flag {
+  if (!live(document)) return false;
+  return STATE::documents[document].pointer.down;
+}
+
 auto GUI::GET::clicked(Handle document, STRING::Hot id) -> Flag {
   if (!live(document)) return false;
   return ::consume(STATE::documents[document].pointer.clicks, id);

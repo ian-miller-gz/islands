@@ -37,13 +37,26 @@ struct Placement {
   vk::Extent2D extent;
 };
 
+static auto extra(Whole window) -> const Extra * {
+  auto &extras = EXTRAS::list();
+  if (window > extras.size() || extras[window - 1].image == UNHELD)
+    return nullptr;
+  return &extras[window - 1];
+}
+
 static auto place(const GFX::Pass &pass, Whole image) -> Placement {
-  if (pass.target == GFX::NONE) {
+  if (pass.target != GFX::NONE) {
+    auto &target = GET::target(pass.target);
+    return {GET::offscreen(), *target.framebuffer, target.extent};
+  }
+  if (pass.window == 0)
     return {
       *GFX::BACKEND::VULKAN::pass, *swapchain.targets[image], swapchain.extent};
-  }
-  auto &target = GET::target(pass.target);
-  return {GET::offscreen(), *target.framebuffer, target.extent};
+  const Extra *held = ::extra(pass.window);
+  if (held == nullptr) return {};
+  return {
+    *GFX::BACKEND::VULKAN::pass, *held->chain.targets[held->image],
+    held->chain.extent};
 }
 
 static void view(
@@ -101,6 +114,7 @@ static void execute(
   const vk::raii::CommandBuffer &commands, const GFX::Pass &pass, Whole image,
   Flag last) {
   auto where = place(pass, image);
+  if (!where.target) return;
   vk::ClearValue values[] = {
     vk::ClearValue{
       .color = vk::ClearColorValue{std::array<Float, 4>{
@@ -136,9 +150,11 @@ void GFX::BACKEND::VULKAN::record(Whole image) {
   if (!dispatches.empty()) VULKAN::boundary(commands);
   auto &passes = GFX::PASSES::list();
   static const GFX::Pass EMPTY = {};
-  Flag hosted = passes.empty() || passes.back().target != GFX::NONE;
+  Whole host = passes.size();
+  while (host > 0 && passes[host - 1].window != 0) host -= 1;
+  Flag hosted = host == 0 || passes[host - 1].target != GFX::NONE;
   for (Whole i = 0; i < passes.size(); i += 1) {
-    execute(commands, passes[i], image, !hosted && i + 1 == passes.size());
+    execute(commands, passes[i], image, !hosted && i + 1 == host);
   }
   if (hosted) execute(commands, EMPTY, image, true);
   commands.end();

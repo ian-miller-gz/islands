@@ -27,14 +27,17 @@
 
 static String buffer;
 
+static Flag mute = false;
+
 void TERMINAL::BACKEND::LISTEN::send(const String &text) {
-  if (session == NETWORK::NONE) return;
+  if (session == NETWORK::NONE || mute) return;
   if (NETWORK::SESSIONS::send(session, text)) return;
   LOGGER::get(LOGGER_CATEGORY)
     .warn(
-      "Session dropped: a send of %zu bytes failed (errno %d).", text.size(),
-      errno);
-  drop();
+      "Session muted: a send of %zu bytes failed (errno %d); the lines the "
+      "peer left are run unanswered.",
+      text.size(), errno);
+  mute = true;
 }
 
 namespace {
@@ -83,6 +86,7 @@ void TERMINAL::BACKEND::LISTEN::drop() {
   if (session == NETWORK::NONE) return;
   NETWORK::SESSIONS::destroy(session);
   session = NETWORK::NONE;
+  mute = false;
   buffer.clear();
 }
 

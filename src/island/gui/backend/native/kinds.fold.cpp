@@ -31,9 +31,10 @@ void GUI::KINDS::fold(
   const auto &ink = properties.edge;
   const Flag worn = properties.fold != Fold::NONE;
   const Flag closed = properties.fold == Fold::CLOSED;
-  const Float side = worn ? std::round(GFX::TEXT::GET::advance(
-                              BACKEND::NATIVE::lettered(node, slot)))
-                          : 0.0f;
+  const Float side =
+    worn ? std::round(
+             GFX::TEXT::GET::advance(BACKEND::NATIVE::lettered(node, slot)))
+         : 0.0f;
   const Float rim = worn ? STROKE : 0.0f;
   const Float thick = worn ? THICK : 0.0f;
   const Float bar = std::round(side * SHARE);

@@ -21,14 +21,17 @@
 #include <island/graphics/windows.hpp>
 #include <island/shell/engine.internal.hpp>
 #include <island/window/backend.hpp>
+#include <cstdlib>
 #include <format>
 
 namespace {
 
 void report(::SHELL::Session &session) {
-  session.print(std::format(
-    "Window {}x{}, {}.", GFX::WINDOWS::MAIN::width, GFX::WINDOWS::MAIN::height,
-    CARTRIDGE::decorated ? "decorated" : "borderless"));
+  session.print(
+    std::format(
+      "Window {}x{}, {}.", GFX::WINDOWS::MAIN::width,
+      GFX::WINDOWS::MAIN::height,
+      CARTRIDGE::decorated ? "decorated" : "borderless"));
 }
 
 void fullscreen(::SHELL::Session &session) {
@@ -56,8 +59,12 @@ void window(::SHELL::Session &session) {
 
 void screenshot(::SHELL::Session &session) {
   const auto &arguments = session.arguments;
-  if (arguments.size() < 2) return session.print("usage: screenshot <path>");
+  if (arguments.size() < 2)
+    return session.print("usage: screenshot <path> [window]");
   GFX::CAPTURE::path = arguments[1];
+  GFX::CAPTURE::window = arguments.size() > 2
+                           ? static_cast<Whole>(std::atoi(arguments[2].c_str()))
+                           : 0;
   GFX::CAPTURE::armed = true;
   session.print("Capturing the next frame to " + arguments[1] + ".");
 }

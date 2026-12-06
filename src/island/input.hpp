@@ -92,6 +92,7 @@ struct Pointer {
   Chord chord;
   Flag middle = false;
   Flag right = false;
+  Whole window = 0;
 };
 
 using Stamp = int64_t;
@@ -101,6 +102,8 @@ namespace INPUT::POINTER {
 enum Button { LEFT, MIDDLE, RIGHT };
 
 void move(Float x, Float y);
+
+void stand(Whole window);
 
 void drag(Float dx, Float dy);
 

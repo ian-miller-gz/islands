@@ -86,8 +86,8 @@ static void anchor(
 }
 
 static auto sided(
-  Flag after, Float corner, Float span, Float air, Float mine,
-  Float page) -> Float {
+  Flag after, Float corner, Float span, Float air, Float mine, Float page)
+  -> Float {
   const Float beyond = corner + span + air;
   const Float before = corner - air - mine;
   const Float wanted = after ? beyond : before;

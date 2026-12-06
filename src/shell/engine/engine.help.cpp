@@ -50,8 +50,9 @@ auto width() -> Whole {
 }
 
 void row(Session &session, Whole width, const Command &command) {
-  session.print(std::format(
-    "        {:{}} | {}", command.name, width, command.description));
+  session.print(
+    std::format(
+      "        {:{}} | {}", command.name, width, command.description));
 }
 
 auto locate(STRING::Hot name) -> const Command * {

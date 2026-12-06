@@ -68,8 +68,9 @@ inline auto unblocked(Descriptor descriptor) -> Descriptor {
 inline auto opened(Integer family, Integer kind, Integer protocol)
   -> Descriptor {
   if (!startup()) return CLOSED;
-  return unblocked(::WSASocketW(
-    family, kind, protocol, nullptr, 0, WSA_FLAG_NO_HANDLE_INHERIT));
+  return unblocked(
+    ::WSASocketW(
+      family, kind, protocol, nullptr, 0, WSA_FLAG_NO_HANDLE_INHERIT));
 }
 
 inline auto accepted(Descriptor listener) -> Descriptor {

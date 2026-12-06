@@ -80,8 +80,8 @@ Flag started(
 }  // namespace RELATIONS::SPAWN
 
 auto RELATIONS::SPAWN::launch(
-  const String &host, const String &bundle, void *input,
-  Flag owned) -> Instance {
+  const String &host, const String &bundle, void *input, Flag owned)
+  -> Instance {
   Handle job = owned ? bound() : nullptr;
   PROCESS_INFORMATION child = {};
   if (!started(

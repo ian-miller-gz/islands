@@ -32,8 +32,8 @@ static auto picture(
 }
 
 auto GUI::PARSE::adorn(
-  Handle document, STRING::Hot id, const String &key,
-  const String &value) -> Status {
+  Handle document, STRING::Hot id, const String &key, const String &value)
+  -> Status {
   if (key == "anchor") {
     auto anchor = GUI::NORTHWEST;
     if (read(value, anchor) == 0) return set(document, id, anchor);

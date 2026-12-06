@@ -74,8 +74,8 @@ void STORE::put(
 }
 
 auto STORE::get(
-  Handle store, STRING::Hot table, STRING::Hot key,
-  FIELDS::Map &record) -> Flag {
+  Handle store, STRING::Hot table, STRING::Hot key, FIELDS::Map &record)
+  -> Flag {
   sqlite3 *connection = CONNECTION::GET::connection(store);
   const String identifier = RECORDS::quote(table);
   if (!connection || identifier.empty()) return false;

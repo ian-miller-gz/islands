@@ -23,18 +23,11 @@ namespace {
 constexpr Whole SEATS = 8;
 
 auto through(
-  MIDI::Parser &parser, const Vector<Whole> &tape,
-  MIDI::Message *into) -> Whole {
+  MIDI::Parser &parser, const Vector<Whole> &tape, MIDI::Message *into)
+  -> Whole {
   Vector<Byte> raw;
   for (const Whole byte : tape) raw.push_back(static_cast<Byte>(byte));
   return MIDI::parse(parser, raw.data(), raw.size(), into);
-}
-
-auto matches(
-  const MIDI::Message &message, Whole kind, Whole channel, Whole first,
-  Whole second) -> Flag {
-  return message.kind == kind && message.channel == channel &&
-         message.first == first && message.second == second;
 }
 }  // namespace
 

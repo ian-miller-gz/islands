@@ -102,6 +102,13 @@ auto GUI::set(Handle document, STRING::Hot id, Quick quick) -> Status {
   return 0;
 }
 
+auto GUI::set(Handle document, STRING::Hot id, Yield yield) -> Status {
+  Whole node = PARENTLESS;
+  if (find(document, id, node) != 0) return 1;
+  STATE::documents[document].nodes[node].properties.yield = yield.yield;
+  return 0;
+}
+
 auto GUI::set(Handle document, STRING::Hot id, Scrolling scrolling) -> Status {
   Whole node = PARENTLESS;
   if (find(document, id, node) != 0) return 1;

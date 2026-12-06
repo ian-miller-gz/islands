@@ -19,15 +19,25 @@
 #pragma once
 #include <island/gui/nga.hpp>
 #include <island/gui/stroke.hpp>
+#include <functional>
+#include <unordered_set>
 
 namespace GUI::SAC::STROKE {
+
+struct Crossed {
+  auto operator()(const Cell &cell) const -> std::size_t {
+    constexpr std::size_t SPREAD = 1000003;
+    return std::hash<Integer>{}(cell.across) * SPREAD ^
+           std::hash<Integer>{}(cell.down);
+  }
+};
 
 struct Drawing {
   Whole generation = 0;
   Mode mode;
   Gesture gesture;
   Cell last;
-  Vector<Cell> ledger;
+  std::unordered_set<Cell, Crossed> ledger;
   Vector<Cell> laid;
 };
 

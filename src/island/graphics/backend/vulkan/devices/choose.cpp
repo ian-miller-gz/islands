@@ -36,9 +36,9 @@ auto Swapchain::select(const Vector<vk::SurfaceFormatKHR> &formats)
   return formats[0];
 }
 
-auto Swapchain::select(const Vector<vk::PresentModeKHR> &modes)
+auto Swapchain::select(const Vector<vk::PresentModeKHR> &modes, Flag throttled)
   -> vk::PresentModeKHR {
-  if (GFX::VSYNC::on) return vk::PresentModeKHR::eFifo;
+  if (throttled) return vk::PresentModeKHR::eFifo;
   for (const auto &mode : modes) {
     if (mode == vk::PresentModeKHR::eMailbox) return mode;
   }
@@ -63,7 +63,8 @@ auto Swapchain::name(const vk::PresentModeKHR mode) -> STRING::Hot {
   }
 }
 
-auto Swapchain::measure(const vk::SurfaceCapabilitiesKHR &capabilities)
+auto Swapchain::measure(
+  const vk::SurfaceCapabilitiesKHR &capabilities, vk::Extent2D snapshot)
   -> vk::Extent2D {
   if (
     capabilities.currentExtent.width != std::numeric_limits<uint32_t>::max()) {
@@ -71,10 +72,10 @@ auto Swapchain::measure(const vk::SurfaceCapabilitiesKHR &capabilities)
   }
   return {
     std::clamp<uint32_t>(
-      GFX::WINDOWS::MAIN::width, capabilities.minImageExtent.width,
+      snapshot.width, capabilities.minImageExtent.width,
       capabilities.maxImageExtent.width),
     std::clamp<uint32_t>(
-      GFX::WINDOWS::MAIN::height, capabilities.minImageExtent.height,
+      snapshot.height, capabilities.minImageExtent.height,
       capabilities.maxImageExtent.height)};
 }
 
@@ -84,8 +85,8 @@ constexpr Whole QUEUED = 2;
 constexpr Whole SPARED = 3;
 
 auto count(
-  const vk::SurfaceCapabilitiesKHR &capabilities,
-  const vk::PresentModeKHR mode) -> Whole {
+  const vk::SurfaceCapabilitiesKHR &capabilities, const vk::PresentModeKHR mode)
+  -> Whole {
   Whole minimum = std::max<Whole>(
     mode == vk::PresentModeKHR::eFifo ? QUEUED : SPARED,
     capabilities.minImageCount);

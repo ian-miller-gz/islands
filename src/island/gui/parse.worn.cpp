@@ -21,8 +21,8 @@
 #include <island/gui/parse.inks.hpp>
 
 static auto gauge(
-  GUI::Properties &properties, const String &key,
-  const String &value) -> Status {
+  GUI::Properties &properties, const String &key, const String &value)
+  -> Status {
   Float number = 0.0f;
   if (GUI::PARSE::read(value, number) != 0) return 1;
   if (key == "x") properties.position.x = number;
@@ -42,8 +42,8 @@ static auto gauge(
 }
 
 static auto picture(
-  GUI::Properties &properties, const String &value,
-  String::size_type colon) -> Status {
+  GUI::Properties &properties, const String &value, String::size_type colon)
+  -> Status {
   const String name = value.substr(0, colon);
   const auto found = GUI::STATE::bindings.find(name);
   if (found == GUI::STATE::bindings.end()) return 1;
@@ -60,8 +60,8 @@ static auto picture(
 }
 
 static auto count(
-  GUI::Properties &properties, const String &key,
-  const String &value) -> Status {
+  GUI::Properties &properties, const String &key, const String &value)
+  -> Status {
   Whole number = 0;
   if (GUI::PARSE::read(value, number) != 0) return 1;
   if (key == "rows") properties.rows = number;
@@ -86,14 +86,11 @@ auto GUI::PARSE::apply(
     properties.pitch = number;
     return 0;
   }
-  if (key == "mark") {
-    properties.mark = value;
+  if (key == "mark" || key == "plain") {
+    (key == "mark" ? properties.mark : properties.plain) = value;
     return 0;
   }
-  if (key == "plain") {
-    properties.plain = value;
-    return 0;
-  }
+  if (flagged(key)) return flag(properties, key, value);
   if (key == "text") {
     properties.text = value;
     return 0;
@@ -107,13 +104,14 @@ auto GUI::PARSE::apply(
   if (key == "graphic") return read(value, properties.graphic);
   if (
     key == "visible" || key == "open" || key == "clip" || key == "quick" ||
-    key == "scroll") {
+    key == "yield" || key == "scroll") {
     Flag flag = false;
     if (read(value, flag) != 0) return 1;
     (key == "visible" ? properties.visible
      : key == "open"  ? properties.open
      : key == "clip"  ? properties.clip
      : key == "quick" ? properties.quick
+     : key == "yield" ? properties.yield
                       : properties.scroll) = flag;
     return 0;
   }

@@ -24,4 +24,8 @@ namespace GFX::VSYNC {
 constexpr Flag STANDING = true;
 
 extern Flag on;
+
+extern Flag displayed;
+
+inline auto throttled() -> Flag { return on && displayed; }
 }  // namespace GFX::VSYNC

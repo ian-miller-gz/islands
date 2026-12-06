@@ -23,8 +23,8 @@
 #define LOGGER_CATEGORY "~/network::listeners"
 
 static auto bound(
-  NETWORK::Descriptor descriptor, const NETWORK::Tunnel &tunnel,
-  Whole backlog) -> Flag {
+  NETWORK::Descriptor descriptor, const NETWORK::Tunnel &tunnel, Whole backlog)
+  -> Flag {
   int yes = 1;
   setsockopt(
     descriptor, SOL_SOCKET, SO_REUSEADDR, reinterpret_cast<const char *>(&yes),

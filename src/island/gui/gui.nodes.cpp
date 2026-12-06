@@ -29,8 +29,8 @@ static auto locate(GUI::Handle document, STRING::Hot parent, Whole &index)
 }
 
 auto GUI::NODES::create(
-  Handle document, STRING::Hot parent, STRING::Hot kind,
-  STRING::Hot id) -> Status {
+  Handle document, STRING::Hot parent, STRING::Hot kind, STRING::Hot id)
+  -> Status {
   auto &logger = LOGGER::get(category + "nodes");
   if (!live(document)) return 1;
   auto &entry = STATE::documents[document];

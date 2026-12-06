@@ -60,8 +60,8 @@ auto STORE::query(Handle store, STRING::Hot sql, const Visitor &visit)
 }
 
 auto STORE::query(
-  Handle store, STRING::Hot sql,
-  const Vector<FIELDS::Value> &parameters) -> Vector<FIELDS::Map> {
+  Handle store, STRING::Hot sql, const Vector<FIELDS::Value> &parameters)
+  -> Vector<FIELDS::Map> {
   Vector<FIELDS::Map> rows;
   run(store, sql, parameters, [&rows](const FIELDS::Map &fields) {
     rows.push_back(fields);

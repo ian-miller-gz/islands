@@ -45,7 +45,9 @@ int main() {
   gauge("test.gauge", 42);
   status |= check("gauge records the set value", GET::last("test.gauge") == 42);
 
-  { Scope span("test.scope"); }
+  {
+    Scope span("test.scope");
+  }
   status |=
     check("scope records one sample", GET::series("test.scope").size() == 1);
 
@@ -82,7 +84,9 @@ int main() {
   for (const auto &name : GET::names()) std::cout << "  " << name << std::endl;
 
   arm(true);
-  { Scope span("test.scope"); }
+  {
+    Scope span("test.scope");
+  }
   arm(false);
   status |= check("hardware disarms to unarmed", !GET::armed());
 #else
@@ -90,7 +94,9 @@ int main() {
   count("test.count", 2);
   frame();
   gauge("test.gauge", 42);
-  { Scope span("test.scope"); }
+  {
+    Scope span("test.scope");
+  }
   memory();
   status |= check("counter records nothing", GET::last("test.count") == 0);
   status |= check("gauge records nothing", GET::last("test.gauge") == 0);

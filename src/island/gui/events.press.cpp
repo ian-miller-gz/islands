@@ -21,8 +21,8 @@
 #include <island/gui/backend.hpp>
 
 auto GUI::aboard(
-  Handle document, const Document &entry, Whole deck, Float x,
-  Float y) -> Position {
+  Handle document, const Document &entry, Whole deck, Float x, Float y)
+  -> Position {
   const auto &worn = entry.nodes[deck].properties;
   const auto board = GUI::NGA::scaled(document, deck);
   const Float across = board.w * (worn.zoom.w > 0.0f ? worn.zoom.w : 1.0f);
@@ -84,4 +84,9 @@ auto GUI::NGA::GET::lifted(Handle document, STRING::Hot id) -> Ask {
   pointer.lift = {};
   pointer.lifting = PARENTLESS;
   return lift;
+}
+
+auto GUI::GET::chorded(Handle document) -> INPUT::Chord {
+  if (!live(document)) return {};
+  return STATE::documents[document].pointer.chord;
 }

@@ -31,4 +31,58 @@ extern int width;
 extern int height;
 
 auto viewport() -> GFX::Viewport;
+
+void hold(Flag on);
+
+auto closing() -> Flag;
+
+void shut();
+
+auto asked() -> Flag;
 }  // namespace GFX::WINDOWS::MAIN
+
+namespace GFX::WINDOWS {
+
+constexpr Whole FIRST = 0;
+
+auto open(STRING::Hot title, Whole width, Whole height) -> Whole;
+
+void shut(Whole window);
+
+void raise(Whole window);
+
+void resize(Whole window, Whole width, Whole height);
+
+void pump();
+
+void sweep();
+
+}  // namespace GFX::WINDOWS
+
+namespace GFX::WINDOWS::GET {
+
+auto asked(Whole window) -> Flag;
+
+auto standing(Whole window) -> Flag;
+
+auto viewport(Whole window) -> GFX::Viewport;
+
+auto closing(Whole window) -> Flag;
+
+auto focused(Whole window) -> Flag;
+
+}  // namespace GFX::WINDOWS::GET
+
+namespace GFX::WINDOWS::STAGES {
+
+enum Stage { NONE, ASKED, OPEN, STANDING, SHUTTING, RELEASED };
+
+auto count() -> Whole;
+
+auto get(Whole window) -> Stage;
+
+void set(Whole window, Stage stage);
+
+void extent(Whole window, int *width, int *height);
+
+}  // namespace GFX::WINDOWS::STAGES

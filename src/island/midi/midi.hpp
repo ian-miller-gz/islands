@@ -22,6 +22,10 @@
 
 namespace MIDI {
 
+namespace INPUT {
+constexpr Whole NONE = ~Whole{0};
+}  // namespace INPUT
+
 struct Message {
   enum Kind : Whole {
     NOTE_OFF = 0x80,
@@ -36,6 +40,7 @@ struct Message {
   Whole channel = 0;
   Whole first = 0;
   Whole second = 0;
+  Whole port = INPUT::NONE;
 };
 
 auto read(Vector<Message> &into) -> Whole;
@@ -62,6 +67,7 @@ void remove();
 namespace GET {
 auto ports() -> Whole;
 auto devices() -> Vector<Device>;
+auto named(Whole port) -> String;
 }  // namespace GET
 
 }  // namespace MIDI

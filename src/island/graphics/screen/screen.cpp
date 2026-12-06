@@ -28,8 +28,8 @@ auto GFX::SCREEN::create(Whole width, Whole height) -> Screen {
 }
 
 auto GFX::SCREEN::offscreen(
-  const Screen &screen, GFX::Color clear,
-  Vector<GFX::Draw> draws) -> GFX::Pass {
+  const Screen &screen, GFX::Color clear, Vector<GFX::Draw> draws)
+  -> GFX::Pass {
   return {
     .clear = clear,
     .viewport =

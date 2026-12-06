@@ -49,6 +49,8 @@ void destroy();
 
 void close();
 
+void stay();
+
 void minimize();
 
 void raise();
@@ -68,7 +70,7 @@ void release();
 
 void clipboard(STRING::Hot text);
 
-enum Shape { ARROW, IBEAM, ACROSS, DOWN };
+enum Shape { ARROW, IBEAM, ACROSS, DOWN, MOVE };
 
 struct Image {
   Whole w = 0;

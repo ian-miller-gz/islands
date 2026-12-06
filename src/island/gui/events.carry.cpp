@@ -83,6 +83,7 @@ void GUI::carry(Handle document, Document &entry, Whole index, Flag on) {
     return;
   }
   if (!entry.pointer.placed || !entry.nodes[index].properties.carried) return;
+  if (entry.pointer.window != 0) return;
   const auto &rect = entry.pointer.placement;
   const auto extent = BACKEND::extent(document);
   if (rect.w <= 0.0f || rect.h <= 0.0f || extent.w <= 0.0f || extent.h <= 0.0f)

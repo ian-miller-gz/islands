@@ -33,6 +33,8 @@ double graby = 0;
 
 void WINDOW::BACKEND::close() { glfwSetWindowShouldClose(window, GLFW_TRUE); }
 
+void WINDOW::BACKEND::stay() { glfwSetWindowShouldClose(window, GLFW_FALSE); }
+
 void WINDOW::BACKEND::minimize() { glfwIconifyWindow(window); }
 
 auto WINDOW::BACKEND::GET::maximized() -> Flag {

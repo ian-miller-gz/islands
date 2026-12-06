@@ -60,8 +60,8 @@ void WINDOW::BACKEND::create(STRING::Hot title, int width, int height) {
   }
   glfwSetWindowPos(window, ORIGIN::X, ORIGIN::Y);
   if (visible) glfwShowWindow(window);
-  GLFW::wire();
-  GLFW::track();
+  GLFW::wire(window);
+  GLFW::track(window);
   GLFW::watch();
 }
 
@@ -83,6 +83,7 @@ Float WINDOW::BACKEND::GET::scale() {
 
 void WINDOW::BACKEND::destroy() {
   GLFW::forget();
+  EXTRAS::sweep();
   if (window) {
     glfwDestroyWindow(window);
     window = nullptr;

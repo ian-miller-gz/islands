@@ -36,6 +36,8 @@ void GFX::BACKEND::reset() {
   GFX::FIELDS::close();
   GFX::TEXTURES::close();
   GFX::BUFFERS::close();
+  VULKAN::EXTRAS::close();
+  GFX::WINDOWS::sweep();
 }
 
 void GFX::BACKEND::close() {

@@ -24,6 +24,14 @@ void GUI::record(Document &entry, const INPUT::KEYS::Event &event) {
   entry.keyed = event;
 }
 
+auto GUI::GET::passed(Handle document) -> INPUT::KEYS::Event {
+  if (!live(document)) return {};
+  auto &entry = STATE::documents[document];
+  const auto passed = entry.passed;
+  entry.passed = {};
+  return passed;
+}
+
 auto GUI::GET::keyed(Handle document) -> INPUT::KEYS::Event {
   if (!live(document)) return {};
   auto &entry = STATE::documents[document];

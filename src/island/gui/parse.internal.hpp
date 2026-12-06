@@ -25,6 +25,8 @@ constexpr Whole INDENT = 2;
 
 inline const String STYLE = "style=";
 
+constexpr STRING::Hot ROUND = "round";
+
 struct Cursor {
   Handle document = NONE;
   Vector<String> stack;
@@ -36,26 +38,26 @@ auto interpret(Cursor &cursor, const String &text, const String &site)
   -> Status;
 
 auto define(
-  Cursor &cursor, const Vector<String> &fields, Whole level,
-  const String &site) -> Status;
+  Cursor &cursor, const Vector<String> &fields, Whole level, const String &site)
+  -> Status;
 
 auto include(
-  Cursor &cursor, const Vector<String> &fields, Whole level,
-  const String &site) -> Status;
+  Cursor &cursor, const Vector<String> &fields, Whole level, const String &site)
+  -> Status;
 
 auto link(
-  Cursor &cursor, const Vector<String> &fields, Whole level,
-  const String &site) -> Status;
+  Cursor &cursor, const Vector<String> &fields, Whole level, const String &site)
+  -> Status;
 
 auto dress(Cursor &cursor, const Vector<String> &fields, const String &site)
   -> Status;
 
 auto apply(
-  Handle document, STRING::Hot id, const String &key,
-  const String &value) -> Status;
+  Handle document, STRING::Hot id, const String &key, const String &value)
+  -> Status;
 auto adorn(
-  Handle document, STRING::Hot id, const String &key,
-  const String &value) -> Status;
+  Handle document, STRING::Hot id, const String &key, const String &value)
+  -> Status;
 
 auto apply(Properties &properties, const String &key, const String &value)
   -> Status;
@@ -63,28 +65,37 @@ auto adorn(Properties &properties, const String &key, const String &value)
   -> Status;
 
 auto board(
-  Handle document, STRING::Hot id, const String &key,
-  const String &value) -> Status;
+  Handle document, STRING::Hot id, const String &key, const String &value)
+  -> Status;
 auto board(Properties &properties, const String &key, const String &value)
   -> Status;
 
 auto boarded(const String &key) -> Flag;
 
 auto stroke(
-  Handle document, STRING::Hot id, const String &key,
-  const String &value) -> Status;
+  Handle document, STRING::Hot id, const String &key, const String &value)
+  -> Status;
 auto stroke(Properties &properties, const String &key, const String &value)
   -> Status;
 
 auto stroked(const String &key) -> Flag;
 
 auto seat(
-  Handle document, STRING::Hot id, const String &key,
-  const String &value) -> Status;
+  Handle document, STRING::Hot id, const String &key, const String &value)
+  -> Status;
 auto seat(Properties &properties, const String &key, const String &value)
   -> Status;
 
 auto seated(const String &key) -> Flag;
+
+auto flag(
+  Handle document, STRING::Hot id, const String &key, const String &value)
+  -> Status;
+
+auto flag(Properties &properties, const String &key, const String &value)
+  -> Status;
+
+auto flagged(const String &key) -> Flag;
 
 auto strip(const String &line) -> String;
 

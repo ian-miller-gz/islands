@@ -57,8 +57,8 @@ auto GUI::snap(Handle document, const Document &entry) -> Whole {
 }
 
 auto GUI::aim(
-  Handle document, const Document &entry, Whole hit, Float x,
-  Float y) -> Whole {
+  Handle document, const Document &entry, Whole hit, Float x, Float y)
+  -> Whole {
   if (wires(entry, hit)) return hit;
   if (hit != PARENTLESS) return PARENTLESS;
   const auto deck = decked(document, entry, x, y);

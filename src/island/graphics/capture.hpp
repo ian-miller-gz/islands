@@ -25,6 +25,7 @@ namespace GFX::CAPTURE {
 constexpr Whole CHANNELS = 4;
 extern String path;
 extern Flag armed;
+extern Whole window;
 
 auto write(Whole width, Whole height, const Byte *pixels, Flag swapped)
   -> Status;

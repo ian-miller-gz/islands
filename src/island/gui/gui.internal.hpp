@@ -55,6 +55,7 @@ struct Document {
   Flag echoed = false;
   Whole modal = PARENTLESS;
   INPUT::KEYS::Event keyed;
+  INPUT::KEYS::Event passed;
 };
 
 auto create(STRING::Hot source) -> Handle;

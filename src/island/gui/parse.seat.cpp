@@ -23,8 +23,8 @@ auto GUI::PARSE::seated(const String &key) -> Flag {
 }
 
 auto GUI::PARSE::seat(
-  Handle document, STRING::Hot id, const String &key,
-  const String &value) -> Status {
+  Handle document, STRING::Hot id, const String &key, const String &value)
+  -> Status {
   Seat seat = GET::seat(document, id);
   if (key == "beside") {
     seat.beside = value.c_str();

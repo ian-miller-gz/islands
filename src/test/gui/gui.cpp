@@ -78,6 +78,7 @@ static Status run(int count, char **arguments) {
     if (String(arguments[1]) == "carry") return towed();
     if (String(arguments[1]) == "stroke") return drawn();
     if (String(arguments[1]) == "strokes") return laid();
+    if (String(arguments[1]) == "discs") return inscribed();
     if (String(arguments[1]) == "rows") return stacked();
     if (String(arguments[1]) == "playhead") return bladed();
     if (String(arguments[1]) == "seat") return seated();

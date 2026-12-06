@@ -27,6 +27,7 @@ static INPUT::Pointer parked;
 static Float atX = 0;
 static Float atY = 0;
 static Flag met = false;
+static Whole stood = 0;
 static Float movedX = 0;
 static Float movedY = 0;
 static Float rolled = 0;
@@ -48,6 +49,12 @@ void INPUT::POINTER::move(Float x, Float y) {
   atX = x;
   atY = y;
   met = true;
+}
+
+void INPUT::POINTER::stand(Whole window) {
+  if (window == stood) return;
+  stood = window;
+  met = false;
 }
 
 void INPUT::POINTER::drag(Float dx, Float dy) {
@@ -98,6 +105,7 @@ void INPUT::POINTER::frame() {
   state.chord = chord;
   state.middle = buttons[MIDDLE];
   state.right = buttons[RIGHT];
+  state.window = stood;
   movedX = 0;
   movedY = 0;
   rolled = 0;
@@ -116,5 +124,6 @@ auto INPUT::GET::pointer() -> const INPUT::Pointer& {
   parked = {};
   parked.x = state.x;
   parked.y = state.y;
+  parked.window = state.window;
   return parked;
 }

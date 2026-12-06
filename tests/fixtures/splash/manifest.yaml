@@ -1,6 +1,6 @@
 name: Splash
 entry: libdemo.so
 assets: assets
-version: 4
+version: 5
 splash: true
 size: 640x480

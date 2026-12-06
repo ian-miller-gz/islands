@@ -93,8 +93,8 @@ constexpr Whole ID = 2;
 constexpr Whole PAIR = 3;
 
 auto trailed(
-  const Vector<String> &arguments, Whole floor,
-  INPUT::KEYS::Event &chord) -> Whole {
+  const Vector<String> &arguments, Whole floor, INPUT::KEYS::Event &chord)
+  -> Whole {
   Whole count = arguments.size();
   while (count > floor && chorded(arguments[count - 1], chord)) count -= 1;
   return count;
@@ -259,22 +259,28 @@ void wheel(::SHELL::Session &session) {
       document, id.c_str(), STRING::number<Float>(session.arguments[2]),
       control, shift) != 0)
     return session.print("wheel refused: " + id);
-  session.print(std::format(
-    "wheel {} turns={:g} control={}{} events={}", id,
-    STRING::number<Float>(session.arguments[2]), control ? "true" : "false",
-    shift ? " shift=true" : "", tail(document, from)));
+  session.print(
+    std::format(
+      "wheel {} turns={:g} control={}{} events={}", id,
+      STRING::number<Float>(session.arguments[2]), control ? "true" : "false",
+      shift ? " shift=true" : "", tail(document, from)));
 }
 
 void key(::SHELL::Session &session) {
   if (session.arguments.size() < 2)
-    return session.print("usage: key <name> [ctrl] [shift] [alt]");
+    return session.print("usage: key <name> [ctrl] [shift] [alt] [down|up]");
   const auto &name = session.arguments[1];
   INPUT::KEYS::Event event;
   if (!DRIVE::composed(name, event))
     return session.print("unknown key: " + name);
-  for (Whole index = 2; index < session.arguments.size(); index += 1)
+  Whole count = session.arguments.size();
+  Flag lifted = false;
+  if (count > 2 && DRIVE::held(session.arguments[count - 1], event, lifted))
+    count -= 1;
+  for (Whole index = 2; index < count; index += 1)
     if (!chorded(session.arguments[index], event))
       return session.print("unknown chord: " + session.arguments[index]);
+  if (lifted) return session.print("key " + name + " up");
   if (composing()) {
     fed(GUI::NONE, event);
     return session.print("key " + name + said(event) + LANE);
@@ -296,9 +302,10 @@ void read(::SHELL::Session &session) {
   const auto corner = GUI::GET::origin(document, id.c_str());
   const auto size = GUI::GET::measured(document, id.c_str());
   const auto text = GUI::GET::text(document, id.c_str());
-  session.print(std::format(
-    "read {} rect={:g},{:g} {:g}x{:g} text={}", id, corner.x, corner.y, size.w,
-    size.h, String(text)));
+  session.print(
+    std::format(
+      "read {} rect={:g},{:g} {:g}x{:g} text={}", id, corner.x, corner.y,
+      size.w, size.h, String(text)));
 }
 
 void cursor(::SHELL::Session &session) {
@@ -307,9 +314,10 @@ void cursor(::SHELL::Session &session) {
   if (document == GUI::NONE) return;
   const auto &id = session.arguments[1];
   const auto row = GUI::GET::cursor(document, id.c_str());
-  session.print(std::format(
-    "cursor {} {}", id,
-    row == GUI::Cursor::NONE ? String("none") : std::to_string(row)));
+  session.print(
+    std::format(
+      "cursor {} {}", id,
+      row == GUI::Cursor::NONE ? String("none") : std::to_string(row)));
 }
 
 }  // namespace

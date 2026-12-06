@@ -23,11 +23,13 @@
 #include <island/input.hpp>
 #include <island/window/backend/glfw/window.internal.hpp>
 
-static void motion(GLFWwindow *, double x, double y) {
+static void motion(GLFWwindow *held, double x, double y) {
+  WINDOW::BACKEND::GLFW::stand(held);
   INPUT::POINTER::move(static_cast<Float>(x), static_cast<Float>(y));
 }
 
-static void button(GLFWwindow *, int button, int action, int mods) {
+static void button(GLFWwindow *held, int button, int action, int mods) {
+  WINDOW::BACKEND::GLFW::stand(held);
   const Flag down = action == GLFW_PRESS;
   const INPUT::Chord chord = {
     (mods & GLFW_MOD_CONTROL) != 0, (mods & GLFW_MOD_SHIFT) != 0,
@@ -48,6 +50,7 @@ static void focus(GLFWwindow *, int focused) {
 }
 
 static void wheel(GLFWwindow *held, double, double vertical) {
+  WINDOW::BACKEND::GLFW::stand(held);
   const Flag control = glfwGetKey(held, GLFW_KEY_LEFT_CONTROL) == GLFW_PRESS ||
                        glfwGetKey(held, GLFW_KEY_RIGHT_CONTROL) == GLFW_PRESS;
   const Flag shift = glfwGetKey(held, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS ||
@@ -55,16 +58,17 @@ static void wheel(GLFWwindow *held, double, double vertical) {
   INPUT::POINTER::scroll(static_cast<Float>(vertical), control, shift);
 }
 
-void WINDOW::BACKEND::GLFW::track() {
-  glfwSetCursorPosCallback(window, &motion);
-  glfwSetMouseButtonCallback(window, &button);
-  glfwSetScrollCallback(window, &wheel);
-  glfwSetWindowFocusCallback(window, &focus);
+void WINDOW::BACKEND::GLFW::track(GLFWwindow *held) {
+  glfwSetCursorPosCallback(held, &motion);
+  glfwSetMouseButtonCallback(held, &button);
+  glfwSetScrollCallback(held, &wheel);
+  glfwSetWindowFocusCallback(held, &focus);
 }
 
 void WINDOW::BACKEND::capture(Flag on) {
   glfwSetInputMode(
-    GLFW::window, GLFW_CURSOR, on ? GLFW_CURSOR_DISABLED : GLFW_CURSOR_NORMAL);
+    GLFW::reporting(), GLFW_CURSOR,
+    on ? GLFW_CURSOR_DISABLED : GLFW_CURSOR_NORMAL);
 }
 
 void WINDOW::BACKEND::confine(Whole, Whole, Whole, Whole) {}

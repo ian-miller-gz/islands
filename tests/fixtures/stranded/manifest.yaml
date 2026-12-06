@@ -1,5 +1,5 @@
 name: stranded
 entry: libdemo.so
-version: 4
+version: 5
 engine:
   platform: web

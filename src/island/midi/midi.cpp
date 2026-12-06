@@ -24,6 +24,10 @@
 namespace {
 constexpr Whole BITE = 128;
 Vector<MIDI::Parser> parsers;
+
+void stamp(MIDI::Message *from, Whole count, Whole port) {
+  for (Whole at = 0; at < count; at += 1) from[at].port = port;
+}
 }  // namespace
 
 auto MIDI::read(Vector<Message> &into) -> Whole {
@@ -37,7 +41,10 @@ auto MIDI::read(Vector<Message> &into) -> Whole {
       const Whole room = into.size() - count;
       const Whole ask = room < BITE ? room : BITE;
       const Whole took = BACKEND::take(port, raw, ask);
-      count += parse(parsers[port], raw, took, into.data() + count);
+      Message *from = into.data() + count;
+      const Whole wrote = parse(parsers[port], raw, took, from);
+      ::stamp(from, wrote, port);
+      count += wrote;
       if (took < ask) break;
     }
   return count;
@@ -50,5 +57,7 @@ void MIDI::close() {
 }
 
 auto MIDI::GET::ports() -> Whole { return BACKEND::ports(); }
+
+auto MIDI::GET::named(Whole port) -> String { return BACKEND::named(port); }
 
 void MIDI::home(const String &path) { BACKEND::rehome(path); }

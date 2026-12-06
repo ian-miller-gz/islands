@@ -1,6 +1,6 @@
 name: folded
 entry: libdemo.so
-version: 4
+version: 5
 platforms:
   posix:
     engine:

@@ -22,7 +22,7 @@
 
 namespace {
 
-constexpr STRING::Hot WORDS[] = {"arrow", "ibeam", "across", "down"};
+constexpr STRING::Hot WORDS[] = {"arrow", "ibeam", "across", "down", "move"};
 
 constexpr Float OFF = 60.0f;
 

@@ -27,6 +27,8 @@ const Whole DIAL = GUI::BACKEND::row("dial");
 
 constexpr WINDOW::Shape AXES[] = {WINDOW::DOWN, WINDOW::ACROSS, WINDOW::ARROW};
 
+Flag level = false;
+
 auto axis(const GUI::Properties &properties) -> Whole {
   return static_cast<Whole>(properties.across) +
          static_cast<Whole>(properties.free);
@@ -36,7 +38,8 @@ auto wanted(const GUI::Node &node) -> WINDOW::Shape {
   if (node.row == ::GRIP) return ::AXES[::axis(node.properties)];
   if (node.row == ::DIAL) {
     if (node.properties.seated) return WINDOW::IBEAM;
-    return GUI::flagged(node.properties) ? WINDOW::ARROW : WINDOW::ACROSS;
+    if (::level || GUI::flagged(node.properties)) return WINDOW::ARROW;
+    return WINDOW::ACROSS;
   }
   return GUI::typeable(node) ? WINDOW::IBEAM : WINDOW::ARROW;
 }
@@ -49,6 +52,8 @@ auto pulled(const GUI::Document &entry, Whole index) -> Flag {
 auto wanted(const GUI::Document &entry) -> WINDOW::Shape {
   const auto pressed = entry.pointer.pressed;
   if (::pulled(entry, pressed)) return ::wanted(entry.nodes[pressed]);
+  if (entry.pointer.worn <= WINDOW::MOVE)
+    return static_cast<WINDOW::Shape>(entry.pointer.worn);
   const auto hovered = entry.pointer.hovered;
   if (hovered == GUI::PARENTLESS || !entry.nodes[hovered].live)
     return WINDOW::ARROW;
@@ -60,10 +65,18 @@ auto wanted(const GUI::Document &entry) -> WINDOW::Shape {
 void GUI::shape() {
   if (carried()) return;
   WINDOW::Shape asked = WINDOW::ARROW;
-  for (const auto &entry : STATE::documents) {
+  for (auto &entry : STATE::documents) {
     if (!entry.live || !entry.pointer.placed) continue;
     const auto answer = ::wanted(entry);
+    entry.pointer.worn = GUI::PARENTLESS;
     if (answer != WINDOW::ARROW) asked = answer;
   }
   WINDOW::shape(asked);
 }
+
+void GUI::wear(Handle document, Whole shape) {
+  if (document < STATE::documents.size() && STATE::documents[document].live)
+    STATE::documents[document].pointer.worn = shape;
+}
+
+void GUI::level(Flag on) { ::level = on; }

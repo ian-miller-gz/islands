@@ -89,6 +89,7 @@ static auto choose(
 
 auto CARTRIDGE::MANIFEST::vet(
   const Manifest &manifest, LOGGER::Category &logger) -> Status {
+  if (hold(manifest, logger)) return 1;
   Status status = 0;
   for (const auto &demand : manifest.demands) {
     const AXES::Entry *axis = AXES::find(demand.axis);

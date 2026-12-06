@@ -27,7 +27,7 @@ namespace {
 
 constexpr int STANDARDS[] = {
   GLFW_ARROW_CURSOR, GLFW_IBEAM_CURSOR, GLFW_RESIZE_EW_CURSOR,
-  GLFW_RESIZE_NS_CURSOR};
+  GLFW_RESIZE_NS_CURSOR, GLFW_RESIZE_ALL_CURSOR};
 GLFWcursor *cursors[std::size(STANDARDS)] = {};
 WINDOW::BACKEND::Shape standing = WINDOW::BACKEND::ARROW;
 GLFWcursor *picture = nullptr;
@@ -48,7 +48,7 @@ void WINDOW::BACKEND::shape(Shape wanted) {
   if (!cursors[wanted])
     cursors[wanted] = glfwCreateStandardCursor(STANDARDS[wanted]);
   if (!cursors[wanted]) return;
-  glfwSetCursor(GLFW::window, cursors[wanted]);
+  GLFW::dress(cursors[wanted]);
   drop();
   standing = wanted;
 }
@@ -66,7 +66,7 @@ void WINDOW::BACKEND::wear(const Image &image, Whole hotx, Whole hoty) {
   if (!made) return;
   drop();
   picture = made;
-  glfwSetCursor(GLFW::window, picture);
+  GLFW::dress(picture);
 }
 
 auto WINDOW::BACKEND::GET::worn() -> Flag { return picture != nullptr; }

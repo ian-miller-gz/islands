@@ -21,6 +21,7 @@
 
 String GFX::CAPTURE::path;
 Flag GFX::CAPTURE::armed = false;
+Whole GFX::CAPTURE::window = 0;
 
 auto GFX::CAPTURE::write(
   Whole width, Whole height, const Byte *pixels, Flag swapped) -> Status {
@@ -38,6 +39,7 @@ auto GFX::CAPTURE::write(
     }
   }
   armed = false;
+  window = 0;
   file.close();
   if (file.fail()) {
     logger.error("Cannot write the capture: %s.", path.c_str());

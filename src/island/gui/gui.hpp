@@ -219,6 +219,10 @@ struct Quick {
   Flag quick = false;
 };
 
+struct Yield {
+  Flag yield = false;
+};
+
 struct Scrolling {
   Flag scroll = true;
 };
@@ -285,6 +289,7 @@ struct Properties {
   Flag visible = true;
   Float z = 0.0f;
   Flag modal = false;
+  Flag round = false;
   Float border = 0.0f;
   GFX::Color edge = GFX::COLORS::WHITE;
   GFX::Color hover = GFX::COLORS::WHITE;
@@ -304,6 +309,7 @@ struct Properties {
   STRING::Cold plain;
   STRING::Cold pattern;
   Flag quick = false;
+  Flag yield = false;
   Flag scroll = true;
   Flag across = false;
   Flag free = false;
@@ -415,6 +421,8 @@ auto set(Handle document, STRING::Hot id, Pattern pattern) -> Status;
 
 auto set(Handle document, STRING::Hot id, Quick quick) -> Status;
 
+auto set(Handle document, STRING::Hot id, Yield yield) -> Status;
+
 auto set(Handle document, STRING::Hot id, Scrolling scrolling) -> Status;
 
 auto set(Handle document, STRING::Hot id, Axis axis) -> Status;
@@ -438,6 +446,8 @@ auto set(Handle document, STRING::Hot id, Image image) -> Status;
 auto set(Handle document, STRING::Hot id, Style style) -> Status;
 
 auto place(Handle document, GFX::Viewport viewport) -> Status;
+
+auto place(Handle document, GFX::Viewport viewport, Whole window) -> Status;
 
 struct Echo {
   Float x = 0.0f, y = 0.0f, w = 0.0f, h = 0.0f;
@@ -489,6 +499,12 @@ auto key(Handle document, const INPUT::KEYS::Event &event) -> Status;
 
 auto focus(Handle document, Flag on) -> Status;
 
+void wary(Flag on);
+
+void wear(Handle document, Whole shape);
+
+void level(Flag on);
+
 auto claim(Handle document, Flag on) -> Status;
 
 auto edit(Handle document, STRING::Hot id, Flag typing = true) -> Status;
@@ -510,8 +526,8 @@ namespace GUI::NODES {
 constexpr STRING::Hot ROOT = "";
 
 auto create(
-  Handle document, STRING::Hot parent, STRING::Hot kind,
-  STRING::Hot id) -> Status;
+  Handle document, STRING::Hot parent, STRING::Hot kind, STRING::Hot id)
+  -> Status;
 
 auto remove(Handle document, STRING::Hot id) -> Status;
 
@@ -628,6 +644,10 @@ auto spot(Handle document) -> Position;
 
 auto pressed(Handle document) -> Flag;
 
+auto held(Handle document) -> Flag;
+
+auto chorded(Handle document) -> INPUT::Chord;
+
 auto clicked(Handle document, STRING::Hot id) -> Flag;
 
 auto selected(Handle document, STRING::Hot id) -> Flag;
@@ -643,6 +663,7 @@ auto dialled(Handle document, STRING::Hot id) -> Flag;
 auto moved(Handle document, STRING::Hot id) -> Flag;
 
 auto keyed(Handle document) -> INPUT::KEYS::Event;
+auto passed(Handle document) -> INPUT::KEYS::Event;
 
 auto events(Handle document) -> const Vector<Event> &;
 

@@ -43,6 +43,9 @@ auto set(const String &value) -> Flag;
 
 namespace DRIVE {
 auto composed(const String &name, INPUT::KEYS::Event &event) -> Flag;
+
+auto held(const String &said, const INPUT::KEYS::Event &event, Flag &lifted)
+  -> Flag;
 }  // namespace DRIVE
 
 }  // namespace ISLAND::SHELL

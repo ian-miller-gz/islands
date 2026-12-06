@@ -21,7 +21,28 @@ namespace {
 
 constexpr Float NUDGES = 100.0f;
 
+constexpr Float REST = 0.4f;
+
+Flag wary = false;
+
+auto allowed(GUI::Pointer &pointer, Flag control) -> Flag {
+  if (!::wary || control) return true;
+  const Float now = CLOCK::GET::elapsed();
+  const Float stood = now - pointer.dwell;
+  if (stood >= ::REST) return true;
+  pointer.dwell = now;
+  return false;
+}
+
 }  // namespace
+
+void GUI::wary(Flag on) { ::wary = on; }
+
+void GUI::dwell(Pointer &pointer, Whole hit) {
+  if (hit == pointer.dwelt) return;
+  pointer.dwelt = hit;
+  pointer.dwell = CLOCK::GET::elapsed();
+}
 
 auto GUI::step(const Properties &properties) -> Float {
   if (properties.most <= properties.least) return 1.0f;
@@ -30,7 +51,8 @@ auto GUI::step(const Properties &properties) -> Float {
   return span / static_cast<Float>(properties.steps);
 }
 
-auto GUI::nudge(Handle document, Float wheel, Flag shift) -> Flag {
+auto GUI::nudge(Handle document, Float wheel, Flag control, Flag shift)
+  -> Flag {
   if (wheel == 0.0f) return false;
   auto &entry = STATE::documents[document];
   const auto hovered = entry.pointer.hovered;
@@ -39,6 +61,7 @@ auto GUI::nudge(Handle document, Float wheel, Flag shift) -> Flag {
   if (node.kind != "dial" || node.properties.graphic == Dial::NONE)
     return false;
   if (node.properties.seated) return false;
+  if (!::allowed(entry.pointer, control)) return false;
   Float notch = step(node.properties);
   if (shift) notch /= FINE;
   const Float value = node.properties.value + wheel * notch;
@@ -47,7 +70,7 @@ auto GUI::nudge(Handle document, Float wheel, Flag shift) -> Flag {
 }
 
 void GUI::roll(Handle document, Float wheel, Flag control, Flag shift) {
-  if (nudge(document, wheel, shift)) return;
+  if (nudge(document, wheel, control, shift)) return;
   if (spin(document, wheel)) return;
   crank(document, wheel, control, shift);
 }

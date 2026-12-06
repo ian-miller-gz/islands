@@ -66,8 +66,8 @@ auto CARTRIDGE::MANIFEST::reserved(const String &key) -> Flag {
 }
 
 auto CARTRIDGE::MANIFEST::assign(
-  CARTRIDGE::Manifest &manifest, const String &key,
-  const String &value) -> Status {
+  CARTRIDGE::Manifest &manifest, const String &key, const String &value)
+  -> Status {
   if (key == "name") manifest.name = value;
   if (key == "entry") manifest.entry = value;
   if (key == "host") manifest.host = value;
@@ -102,8 +102,8 @@ auto CARTRIDGE::MANIFEST::assign(
 }
 
 auto CARTRIDGE::MANIFEST::parse(
-  IO::STREAMS::Input &file, CARTRIDGE::Manifest &manifest,
-  Flag folded) -> Status {
+  IO::STREAMS::Input &file, CARTRIDGE::Manifest &manifest, Flag folded)
+  -> Status {
   static auto &logger = LOGGER::get(LOGGER_CATEGORY "manifest");
   String line;
   Status status = 0;
@@ -167,6 +167,8 @@ auto CARTRIDGE::MANIFEST::parse(
     manifest.keys[key] = STRING::trim(line.substr(colon + 1));
     custom = key;
   }
+  const auto pin = manifest.keys.find(PIN);
+  if (pin != manifest.keys.end()) manifest.engine = pin->second;
   return status;
 }
 

@@ -99,5 +99,5 @@ Status pressed() {
   ::look("driven ground");
   status |=
     check("click refuses a stranger", GUI::click(::bench, "ghost") != 0);
-  return status;
+  return status | stretched();
 }

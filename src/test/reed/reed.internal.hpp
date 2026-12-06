@@ -26,4 +26,7 @@ auto instrument() -> const AUDIO::PLUGIN::Plug &;
 
 auto concurrent() -> Flag;
 
+auto channelled(const AUDIO::PLUGIN::Plug &surface, const BOUNCE::Tape &proof)
+  -> Flag;
+
 }  // namespace REED

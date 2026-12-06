@@ -38,6 +38,8 @@ constexpr STRING::Hot LAYOUT =
   "stroke moved x=20 y=40 to=160,160\n"
   "stroke bent to=160,160 shape=rise bend=1\n"
   "stroke still to=0,0\n"
+  "stroke hair to=160,40 shape=rise border=0.25\n"
+  "stroke corner to=160,160 shape=hold\n"
   "graph deck x=0 y=0 w=400 h=400 zoom=2\n"
   "  stroke aboard x=10 y=10 to=80,80 border=3\n";
 
@@ -62,7 +64,8 @@ void pieces(STRING::Hot id) {
     std::cout << "  " << at << " " << elements[at].x << "," << elements[at].y
               << " " << elements[at].w << "x" << elements[at].h << " "
               << elements[at].axis.x << "," << elements[at].axis.y << " "
-              << elements[at].fringe << " " << elements[at].caps << std::endl;
+              << elements[at].fringe << " " << elements[at].caps << " "
+              << elements[at].near << " " << elements[at].far << std::endl;
 }
 
 }  // namespace
@@ -75,8 +78,9 @@ Status laid() {
   GUI::flush(::bench, pass);
   for (STRING::Hot id :
        {"line", "rise", "fall", "ease", "hold", "moved", "bent", "still",
-        "aboard"})
+        "hair", "corner", "aboard"})
     ::pieces(id);
+  status |= STROKES::joined(::bench);
   const String bogus = "stroke odd to=160,160 shape=curl\n";
   status |= check(
     "refuse unknown shape",

@@ -37,16 +37,20 @@ struct Element {
   Position axis = {1.0f, 0.0f};
   Float fringe = 0.0f;
   Float caps = 0.0f;
+  Float near = 0.0f;
+  Float far = 0.0f;
+  Float padding[2] = {};
 };
 
 namespace CAPS {
 constexpr Float NEAR = 1.0f;
 constexpr Float FAR = 2.0f;
+constexpr Float ROUND = 4.0f;
 }  // namespace CAPS
 
 static_assert(
-  sizeof(Element) == 16 * sizeof(Float),
-  "the chrome element is the shader pair's 16-float ABI "
+  sizeof(Element) == 20 * sizeof(Float),
+  "the chrome element is the shader pair's 20-float ABI "
   "(assets/shaders/src/gui.vertex.hlsl)");
 
 struct Slot {

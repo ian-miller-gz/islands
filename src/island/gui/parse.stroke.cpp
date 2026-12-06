@@ -37,8 +37,8 @@ auto GUI::PARSE::stroked(const String &key) -> Flag {
 }
 
 auto GUI::PARSE::stroke(
-  Handle document, STRING::Hot id, const String &key,
-  const String &value) -> Status {
+  Handle document, STRING::Hot id, const String &key, const String &value)
+  -> Status {
   if (key == "to") {
     Ends ends;
     return ::ended(value, ends) != 0 ? 1 : set(document, id, ends);

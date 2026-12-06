@@ -109,8 +109,8 @@ auto stroke(STRING::Hot name, Float x, Float y) -> Vector<GUI::NGA::Link> {
 }
 
 auto parted(
-  const Vector<GUI::NGA::Link> &cuts, STRING::Hot from,
-  STRING::Hot to) -> Flag {
+  const Vector<GUI::NGA::Link> &cuts, STRING::Hot from, STRING::Hot to)
+  -> Flag {
   return cuts.size() == 1 && cuts[0].from == from && cuts[0].to == to;
 }
 

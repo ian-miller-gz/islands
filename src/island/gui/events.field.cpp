@@ -73,6 +73,7 @@ void move(GUI::Handle document, Whole index, Whole landed, Flag shift) {
 
 constexpr Whole PASTE = INPUT::BINDINGS::keys["GUI::paste"];
 constexpr Whole COPY = INPUT::BINDINGS::keys["GUI::copy"];
+constexpr Whole ALL = INPUT::BINDINGS::keys["GUI::all"];
 
 auto chord(Whole codepoint, Whole bound) -> Flag {
   constexpr Whole SHIFT = 'a' - 'A';
@@ -131,10 +132,12 @@ auto GUI::type(Handle document, Whole index, const INPUT::KEYS::Event &event)
   if (event.action == TEXT && event.control) {
     if (::chord(event.codepoint, ::COPY))
       return (::copy(document, index), true);
+    if (::chord(event.codepoint, ::ALL))
+      return (GUI::set(document, id.c_str(), GUI::Caret{end, 0}), true);
     if (::chord(event.codepoint, ::PASTE))
       changed = ::paste(document, index);
     else
-      return true;
+      return (entry.passed = event, true);
   }
   if (event.action == TEXT && !event.control)
     changed = ::insert(document, index, event.codepoint);

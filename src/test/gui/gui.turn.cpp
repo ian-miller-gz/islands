@@ -228,15 +228,24 @@ Status turn() {
   ::at(40.0f, 100.0f, true);
   ::look("anchors");
   ::at(72.0f, 100.0f, true);
-  ::look("marks");
+  ::look("commits");
+  ::at(72.0f, 100.0f, true);
+  ::look("turns");
   ::at(72.0f, 100.0f, false);
   ::look("holds");
   status |= check("release the seat again", GUI::edit(::bench, "") == 0);
   ::at(40.0f, 100.0f, true);
   ::look("regrabs");
-  ::at(72.0f, 100.0f, true);
+  ::at(104.0f, 100.0f, true);
   ::look("scrubs");
-  ::at(72.0f, 100.0f, false);
+  ::at(104.0f, 100.0f, false);
   ::look("dropped");
+  status |=
+    check("open for the press elsewhere", GUI::edit(::bench, "gain") == 0);
+  ::look("opened");
+  ::at(40.0f, 300.0f, true);
+  ::look("elsewhere");
+  ::at(40.0f, 300.0f, false);
+  ::look("settles");
   return status;
 }

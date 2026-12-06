@@ -43,8 +43,8 @@ auto fan(GUI::NGA::End out, GUI::NGA::End in, Float thickness) -> Float {
 }
 
 auto channel(
-  const GUI::NGA::Span &out, const GUI::NGA::Span &in, Float step,
-  Float stub) -> Float {
+  const GUI::NGA::Span &out, const GUI::NGA::Span &in, Float step, Float stub)
+  -> Float {
   if (out.y + out.h <= in.y)
     return std::min((out.y + out.h + in.y) / 2.0f + step, in.y);
   if (in.y + in.h <= out.y)
@@ -84,15 +84,18 @@ auto GUI::NGA::centre(Handle document, Whole index) -> Position {
   return {corner.x + size.w / 2.0f, corner.y + size.h / 2.0f};
 }
 
-static auto ratio(Float authored, Float compiled) -> Float {
-  if (authored <= 0.0f || compiled <= 0.0f) return 1.0f;
+static auto ratio(Float authored, Float compiled, Flag stretched) -> Float {
+  if (stretched || authored <= 0.0f || compiled <= 0.0f) return 1.0f;
   return compiled / authored;
 }
 
 auto GUI::NGA::scaled(Handle document, Whole index) -> Extent {
   const auto &properties = STATE::documents[document].nodes[index].properties;
   const auto compiled = BACKEND::measured(document, index);
+  const auto pins = properties.pins;
+  const Flag across = (pins & EDGE::LEFT) && (pins & EDGE::RIGHT);
+  const Flag down = (pins & EDGE::TOP) && (pins & EDGE::BOTTOM);
   return {
-    ::ratio(properties.extent.w, compiled.w),
-    ::ratio(properties.extent.h, compiled.h)};
+    ::ratio(properties.extent.w, compiled.w, across),
+    ::ratio(properties.extent.h, compiled.h, down)};
 }

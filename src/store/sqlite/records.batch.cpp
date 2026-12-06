@@ -33,8 +33,8 @@ auto run(sqlite3 *connection, const String &sql) -> Flag {
 }
 
 auto write(
-  sqlite3 *connection, const String &identifier,
-  const Vector<STORE::Row> &rows) -> Flag {
+  sqlite3 *connection, const String &identifier, const Vector<STORE::Row> &rows)
+  -> Flag {
   sqlite3_stmt *statement = nullptr;
   String sql = "INSERT INTO " + identifier +
                "(key, fields) VALUES(?, ?) "
