@@ -28,6 +28,8 @@ constexpr STRING::Hot NODE = "midiC";
 
 extern String cards;
 
+extern Vector<Integer> descriptors;
+
 auto nodes() -> Vector<String>;
 
 auto spelled(const String &node) -> String;

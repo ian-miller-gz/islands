@@ -27,6 +27,14 @@ using Device = SDL_AudioDeviceID;
 constexpr Device SILENT = 0;
 extern Device playback;
 
+extern Map<String, Device> sounded;
+
+auto open() -> Status;
+
+auto open(Device want, const char *purpose) -> Device;
+
+auto rebind(Device from, Device to) -> Status;
+
 constexpr Whole CHUNK = 1024;
 
 auto listening() -> Device;
@@ -49,3 +57,7 @@ auto live() -> Whole;
 auto pending() -> Whole;
 auto backlog(Handle clip) -> long;
 }  // namespace AUDIO::BACKEND
+
+namespace AUDIO::OUTPUT {
+auto rebind(BACKEND::Device from, BACKEND::Device to) -> Status;
+}  // namespace AUDIO::OUTPUT

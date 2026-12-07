@@ -107,6 +107,10 @@ void compile(Handle document, Document &entry, Chrome &chrome);
 
 auto rewrite(Handle document, Document &entry, Chrome &chrome) -> Status;
 
+void lift(const Document &entry, Chrome &chrome);
+
+void lift(const Document &entry, Chrome &chrome, Whole index);
+
 void resolve(Document &document, Chrome &chrome, Whole node);
 void emit(Document &document, Chrome &chrome, Whole node);
 

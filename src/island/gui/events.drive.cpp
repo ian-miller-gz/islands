@@ -41,8 +41,15 @@ auto aimed(GUI::Handle document, Whole node, Aim &aim) -> Status {
   return 0;
 }
 
+auto held(GUI::Handle document) -> Flag {
+  const auto claimant = STATE::claimed;
+  return claimant != GUI::NONE && claimant != document && GUI::live(claimant) &&
+         STATE::documents[claimant].modal != GUI::PARENTLESS;
+}
+
 auto landed(GUI::Handle document, STRING::Hot id, Aim &aim) -> Status {
   if (!GUI::live(document)) return 1;
+  if (::held(document)) return 1;
   Whole node = GUI::PARENTLESS;
   if (GUI::find(document, id, node) != 0) return 1;
   if (GUI::veiled(STATE::documents[document], node)) return 1;

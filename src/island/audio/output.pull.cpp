@@ -19,25 +19,9 @@
 #include <island/audio/audio.hpp>
 #include <island/audio/audio.internal.hpp>
 #include <island/audio/output.internal.hpp>
-#include <algorithm>
 #include <common.hpp>
 #include <logger.hpp>
 static const String category = "~/island/audio::";
-
-static void SDLCALL
-sink(void *seat, SDL_AudioStream *sdl, int additional, int) {
-  auto *live = static_cast<AUDIO::OUTPUT::Stream *>(seat);
-  const Whole stride = sizeof(AUDIO::Sample) * live->channels;
-  for (Whole want = static_cast<Whole>(additional) / stride; want > 0;) {
-    const Whole ask = std::min(want, AUDIO::BACKEND::CHUNK);
-    const Whole made =
-      std::min(ask, live->pull(live->scratch.data(), ask, live->listener));
-    if (made == 0) break;
-    SDL_PutAudioStreamData(
-      sdl, live->scratch.data(), static_cast<int>(made * stride));
-    want -= made;
-  }
-}
 
 auto AUDIO::OUTPUT::create(
   Whole rate, Whole channels, Pull pull, void *listener) -> Handle {
@@ -57,7 +41,8 @@ auto AUDIO::OUTPUT::create(
     return NONE;
   }
   const Handle stream = seat(
-    {sdl, channels, pull, listener, Vector<Sample>(BACKEND::CHUNK * channels)});
+    {sdl, onto, channels, pull, listener,
+     Vector<Sample>(BACKEND::CHUNK * channels)});
   SDL_SetAudioStreamGetCallback(sdl, sink, at(stream));
   return stream;
 }

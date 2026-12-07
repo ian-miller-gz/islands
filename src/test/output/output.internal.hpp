@@ -25,6 +25,7 @@ constexpr Whole STEREO = 2;
 constexpr Whole MONO = 1;
 constexpr Whole SECOND = RATE;
 constexpr Float HALF = 0.5f;
+constexpr STRING::Hot DUMMY = "dummy";
 
 auto check(const char *name, Flag ok) -> Status;
 
@@ -36,3 +37,5 @@ auto removed(Whole first, Whole other) -> Flag;
 
 auto pulled() -> Flag;
 auto named() -> Flag;
+auto preferred() -> Flag;
+auto buffered() -> Flag;

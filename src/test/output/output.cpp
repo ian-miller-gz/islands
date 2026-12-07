@@ -35,29 +35,6 @@ static auto refused() -> Flag {
          AUDIO::OUTPUT::create(RATE, 0) == AUDIO::OUTPUT::NONE;
 }
 
-auto named() -> Flag {
-  const Vector<AUDIO::OUTPUT::Device> roster = AUDIO::OUTPUT::GET::devices();
-  const Whole fallback = AUDIO::OUTPUT::create(RATE, STEREO, "");
-  Flag ok =
-    fallback != AUDIO::OUTPUT::NONE &&
-    AUDIO::OUTPUT::create(RATE, STEREO, "nowhere") == AUDIO::OUTPUT::NONE;
-  AUDIO::OUTPUT::remove(fallback);
-  if (roster.empty()) return ok;
-  const Whole fed = AUDIO::OUTPUT::create(RATE, STEREO, roster[0].name);
-  ok = ok && fed != AUDIO::OUTPUT::NONE && !roster[0].name.empty();
-  AUDIO::OUTPUT::remove(fed);
-  return ok;
-}
-
-auto preferred() -> Flag {
-  const Vector<AUDIO::OUTPUT::Device> roster = AUDIO::OUTPUT::GET::devices();
-  const String name = AUDIO::OUTPUT::GET::preferred();
-  if (roster.empty()) return true;
-  for (const AUDIO::OUTPUT::Device &device : roster)
-    if (device.name == name) return !name.empty();
-  return false;
-}
-
 auto monitored() -> Flag {
   const char *hint = SDL_GetHint(SDL_HINT_AUDIO_INCLUDE_MONITORS);
   return hint != nullptr && String(hint) == "1";
@@ -65,7 +42,7 @@ auto monitored() -> Flag {
 
 int main() {
   Status status = check("silent", silent());
-  COMMON::PLATFORM::assign("SDL_AUDIO_DRIVER", "dummy");
+  COMMON::PLATFORM::assign("SDL_AUDIO_DRIVER", DUMMY);
   AUDIO::initialize();
   const Whole first = AUDIO::OUTPUT::create(RATE, STEREO);
   const Whole other = AUDIO::OUTPUT::create(SLOW, MONO);
@@ -81,6 +58,7 @@ int main() {
   status |= check("named", named());
   status |= check("preferred", preferred());
   status |= check("monitored", monitored());
+  status |= check("buffered", buffered());
   status |= check("removed", removed(first, other));
   return status;
 }

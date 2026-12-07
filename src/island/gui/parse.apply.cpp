@@ -40,7 +40,8 @@ static auto gauge(
   Float number = 0.0f;
   if (GUI::PARSE::read(value, number) != 0) return 1;
   if (key == "fraction") return GUI::set(document, id, GUI::Fraction{number});
-  if (key == "z") return GUI::set(document, id, GUI::Depth{number});
+  if (key == "z")
+    return number >= GUI::LIFT ? 1 : GUI::set(document, id, GUI::Depth{number});
   if (key == "border") return GUI::set(document, id, GUI::Border{number});
   if (key == "size") return GUI::set(document, id, GUI::Size{number});
   return GUI::set(document, id, GUI::Pad{number});

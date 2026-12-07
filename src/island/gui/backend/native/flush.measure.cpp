@@ -27,39 +27,6 @@ auto NATIVE::lettered(const Node &node, const Slot &slot) -> Float {
   return (size > 0 ? size / GFX::TEXT::EM : 1.0f) * slot.scale.w;
 }
 
-static void fold(
-  Vector<String> &lines, String &line, const String &word, Whole budget) {
-  if (line.empty()) {
-    line = word;
-    return;
-  }
-  if (UNICODE::columns(line) + 1 + UNICODE::columns(word) <= budget) {
-    line += ' ';
-    line += word;
-    return;
-  }
-  lines.push_back(line);
-  line = word;
-}
-
-static auto folded(const String &text, Whole columns) -> Vector<String> {
-  if (!columns) return {text};
-  Vector<String> lines;
-  String line;
-  String word;
-  for (const Char letter : text) {
-    if (letter != ' ') {
-      word += letter;
-      continue;
-    }
-    if (!word.empty()) ::fold(lines, line, word, columns);
-    word.clear();
-  }
-  if (!word.empty()) ::fold(lines, line, word, columns);
-  if (!line.empty()) lines.push_back(line);
-  return lines;
-}
-
 static auto budget(const GUI::Node &node, const GUI::Slot &slot) -> Whole {
   const auto &properties = node.properties;
   if (properties.wrap || !GUI::KINDS::entry(node).folding)
@@ -72,7 +39,7 @@ static auto budget(const GUI::Node &node, const GUI::Slot &slot) -> Whole {
 
 auto NATIVE::wrap(const Node &node, const Slot &slot) -> Vector<String> {
   const auto columns = ::budget(node, slot);
-  auto lines = ::folded(node.properties.text, columns);
+  auto lines = GUI::fold(node.properties.text, columns);
   const auto &entry = KINDS::entry(node);
   if (!entry.folding || node.properties.open || lines.size() <= 1) return lines;
   constexpr STRING::Hot MARK = " ...";

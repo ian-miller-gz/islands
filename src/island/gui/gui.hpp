@@ -34,6 +34,8 @@ constexpr GFX::SPRITES::Handle UNBOUND = static_cast<GFX::SPRITES::Handle>(-1);
 
 constexpr GFX::SPRITES::Frame FULL = {0.0f, 0.0f, 1.0f, 1.0f};
 
+constexpr Float LIFT = 1000.0f;
+
 enum State { REST, HOVER, PRESS };
 
 struct Event {

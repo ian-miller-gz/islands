@@ -54,6 +54,7 @@ struct Document {
   Echo echo;
   Flag echoed = false;
   Whole modal = PARENTLESS;
+  Float veiling = 0.0f;
   INPUT::KEYS::Event keyed;
   INPUT::KEYS::Event passed;
 };
@@ -73,6 +74,8 @@ auto reachable(const Node &node) -> Flag;
 auto settle(const Properties &properties, Float value) -> Float;
 
 auto fit(Float near, Float span, Float low, Float high) -> Float;
+
+auto fold(const String &text, Whole columns) -> Vector<String>;
 
 auto worn(const Document &entry, STRING::Hot name) -> Properties;
 

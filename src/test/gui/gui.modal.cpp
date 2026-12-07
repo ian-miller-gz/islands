@@ -95,5 +95,5 @@ Status veiling() {
   ::look("under");
   ::roll("deck");
   ::click("under");
-  return status;
+  return status | layered();
 }

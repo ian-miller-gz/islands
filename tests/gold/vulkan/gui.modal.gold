@@ -11,3 +11,26 @@ modal hidden: hover=- turns=0.0
 modal under: hover=under turns=0.0
 modal deck: hover=- turns=1.0
 modal click under: clicked
+layer layer: hover=-
+gui layer load: PASS
+layer sibling: hover=inside
+layer top: hover=top
+layer click sibling: refused
+layer click top: clicked
+layer click inside: clicked
+layer pair: hover=-
+layer lower: hover=-
+layer upper: hover=upper
+layer click lower: refused
+layer click upper: clicked
+layer flicker: hover=-
+layer sibling: hover=inside
+layer hidden: hover=inside
+layer sibling: hover=sibling
+layer shown: hover=sibling
+layer sibling: hover=inside
+layer cover: hover=-
+gui layer claim: PASS
+layer click top: refused
+gui layer unclaim: PASS
+layer click top: clicked

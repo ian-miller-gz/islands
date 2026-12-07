@@ -26,6 +26,8 @@ namespace INPUT {
 constexpr Whole NONE = ~Whole{0};
 }  // namespace INPUT
 
+constexpr Whole UNSTAMPED = 0;
+
 struct Message {
   enum Kind : Whole {
     NOTE_OFF = 0x80,
@@ -41,9 +43,12 @@ struct Message {
   Whole first = 0;
   Whole second = 0;
   Whole port = INPUT::NONE;
+  Whole arrived = UNSTAMPED;
 };
 
 auto read(Vector<Message> &into) -> Whole;
+
+auto drain(Message *into, Whole room) -> Whole;
 
 void home(const String &path);
 
@@ -66,6 +71,7 @@ void remove();
 
 namespace GET {
 auto ports() -> Whole;
+auto dropped() -> Whole;
 auto devices() -> Vector<Device>;
 auto named(Whole port) -> String;
 }  // namespace GET

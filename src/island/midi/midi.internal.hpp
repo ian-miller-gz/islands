@@ -19,6 +19,7 @@
 #pragma once
 
 #include <island/midi/midi.hpp>
+#include <threads/shared.hpp>
 
 namespace MIDI {
 
@@ -32,3 +33,31 @@ auto parse(Parser &parser, const Byte *from, Whole count, Message *into)
   -> Whole;
 
 }  // namespace MIDI
+
+namespace MIDI::RING {
+constexpr Whole ROOM = 256;
+}  // namespace MIDI::RING
+
+namespace MIDI {
+struct Ring {
+  Message slots[RING::ROOM];
+  THREADS::Shared<Whole> head = 0;
+  THREADS::Shared<Whole> tail = 0;
+};
+}  // namespace MIDI
+
+namespace MIDI::RING {
+extern Ring frame;
+extern Ring live;
+extern THREADS::Shared<Flag> armed;
+extern THREADS::Shared<Whole> dropped;
+void push(const Message &message);
+auto pop(Ring &ring, Message *into, Whole room) -> Whole;
+void clear(Ring &ring);
+}  // namespace MIDI::RING
+
+namespace MIDI::READER {
+void start();
+void stop();
+void publish();
+}  // namespace MIDI::READER

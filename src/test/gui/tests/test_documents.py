@@ -253,6 +253,7 @@ REFUSALS = [
   ("button a glow=#1122", 1, "refused property 'glow=#1122'"),
   ("image a frame=ghost:1,2", 1, "refused property 'frame=ghost:1,2'"),
   ("image a frame=icons:1", 1, "refused property 'frame=icons:1'"),
+  ("panel a z=1000", 1, "refused property 'z=1000'"),
 ]
 
 

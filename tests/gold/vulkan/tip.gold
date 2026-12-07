@@ -17,3 +17,19 @@ tip away: plate=0 label='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 gui away hides: PASS
 gui place bare: PASS
 gui no plate never raises: PASS
+gui wrap build: PASS
+tip wrap brief: plate=1 lines=1 box=72x28
+tip wrap brief | one short line
+gui wrap brief: PASS
+tip wrap twice: plate=1 lines=2 box=248x48
+tip wrap twice | a hint that runs past the sixty columns of the wrap and so
+tip wrap twice | folds onto a second line
+gui wrap twice: PASS
+tip wrap thrice: plate=1 lines=2 box=256x48
+tip wrap thrice | a hint so long that two lines of sixty columns cannot hold
+tip wrap thrice | it whole, so the second line keeps what fits and ends in th…
+gui wrap thrice: PASS
+gui wrap cut: PASS
+tip wrap narrow: plate=1 lines=1 box=184x28
+tip wrap narrow | a hint that runs past the sixty columns o…
+gui wrap narrow: PASS

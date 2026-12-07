@@ -41,14 +41,19 @@ auto spelled() -> Flag {
          MIDI::GET::named(MIDI::INPUT::NONE).empty();
 }
 
-auto stamped(Integer near, Integer far) -> Flag {
+auto marked(Integer near, Integer far) -> Flag {
   Vector<MIDI::Message> into(SEATS);
-  return poke(far, {0xB1, 0x07, 0x64}) &&
-         sent(near, {0x90, 0x3C, 0x40}, into) == 2 &&
-         matches(into[0], MIDI::Message::NOTE_ON, 0, 0x3C, 0x40) &&
-         into[0].port == 0 &&
-         matches(into[1], MIDI::Message::CONTROL, 1, 0x07, 0x64) &&
-         into[1].port == 1;
+  if (
+    !poke(far, {0xB1, 0x07, 0x64}) ||
+    sent(near, {0x90, 0x3C, 0x40}, into, 2) != 2)
+    return false;
+  const Flag swapped = into[0].port == 1;
+  const MIDI::Message &note = into[swapped ? 1 : 0];
+  const MIDI::Message &control = into[swapped ? 0 : 1];
+  return matches(note, MIDI::Message::NOTE_ON, 0, 0x3C, 0x40) &&
+         note.port == 0 &&
+         matches(control, MIDI::Message::CONTROL, 1, 0x07, 0x64) &&
+         control.port == 1;
 }
 }  // namespace
 
@@ -61,7 +66,7 @@ auto named() -> Flag {
   Flag ok = MIDI::read(into) == 0 && MIDI::GET::ports() == 2;
   const Integer near = open(first.c_str(), O_WRONLY | O_NONBLOCK);
   const Integer far = open(other.c_str(), O_WRONLY | O_NONBLOCK);
-  ok = ok && near >= 0 && far >= 0 && stamped(near, far) && spelled();
+  ok = ok && near >= 0 && far >= 0 && marked(near, far) && spelled();
   ok = ok && MIDI::Message{}.port == MIDI::INPUT::NONE;
   close(near);
   close(far);

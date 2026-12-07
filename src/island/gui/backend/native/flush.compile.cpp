@@ -245,6 +245,7 @@ static void band(const GUI::Document &entry, GUI::Chrome &chrome) {
 
 void GUI::BACKEND::NATIVE::compile(
   Handle document, Document &entry, Chrome &chrome) {
+  GUI::veil(entry);
   chrome.slots.assign(entry.nodes.size(), {});
   chrome.lines.assign(entry.nodes.size(), {});
   chrome.touched.assign(entry.nodes.size(), 0);
@@ -275,6 +276,7 @@ void GUI::BACKEND::NATIVE::compile(
         (long long)std::chrono::duration_cast<std::chrono::milliseconds>(
           longest)
           .count());
+  lift(entry, chrome);
   ::band(entry, chrome);
   Whole seats = 0;
   for (const auto index : chrome.order) {

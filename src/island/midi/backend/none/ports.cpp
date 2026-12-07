@@ -25,6 +25,8 @@ auto MIDI::BACKEND::ports() -> Whole { return 0; }
 
 auto MIDI::BACKEND::take(Whole, Byte *, Whole) -> Whole { return 0; }
 
+void MIDI::BACKEND::wait(Whole) {}
+
 void MIDI::BACKEND::close() {}
 auto MIDI::BACKEND::named(Whole) -> String { return {}; }
 auto MIDI::BACKEND::devices() -> Vector<Device> { return {}; }

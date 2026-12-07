@@ -127,6 +127,7 @@ Status stretched();
 Status hovered();
 
 Status veiling();
+Status layered();
 
 Status walled();
 
@@ -151,6 +152,8 @@ Status select();
 Status browse();
 
 Status tip();
+
+Status wrapped();
 
 extern GUI::Handle deck;
 extern GUI::Handle spare;

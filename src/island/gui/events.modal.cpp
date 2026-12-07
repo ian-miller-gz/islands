@@ -38,18 +38,19 @@ auto standing(const GUI::Document &entry, Whole index) -> Float {
 
 void GUI::veil(Document &entry) {
   entry.modal = PARENTLESS;
-  Float top = 0.0f;
+  entry.veiling = 0.0f;
   for (Whole index = 0; index < entry.nodes.size(); index += 1) {
     if (!entry.nodes[index].properties.modal || !::shown(entry, index))
       continue;
     const auto z = ::standing(entry, index);
-    if (entry.modal != PARENTLESS && z < top) continue;
+    if (entry.modal != PARENTLESS && z < entry.veiling) continue;
     entry.modal = index;
-    top = z;
+    entry.veiling = z;
   }
 }
 
 auto GUI::veiled(const Document &entry, Whole hit) -> Flag {
   return entry.modal != PARENTLESS && hit != PARENTLESS &&
-         !under(entry, hit, entry.modal);
+         !under(entry, hit, entry.modal) &&
+         ::standing(entry, hit) <= entry.veiling;
 }

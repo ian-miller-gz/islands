@@ -21,11 +21,13 @@
 #include <SDL3/SDL.h>
 
 #include <island/audio/audio.hpp>
+#include <island/audio/audio.internal.hpp>
 
 namespace AUDIO::OUTPUT {
 
 struct Stream {
   SDL_AudioStream *sdl;
+  BACKEND::Device device;
   Whole channels;
   Pull pull = nullptr;
   void *listener = nullptr;
@@ -36,5 +38,7 @@ auto refused(Whole rate, Whole channels) -> Flag;
 
 auto seat(Stream stream) -> Handle;
 auto at(Handle stream) -> Stream *;
+
+void SDLCALL sink(void *seat, SDL_AudioStream *sdl, int additional, int);
 
 }  // namespace AUDIO::OUTPUT

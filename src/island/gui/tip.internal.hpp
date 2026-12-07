@@ -31,6 +31,8 @@ struct Rest {
 
 auto rested(Handle document) -> Rest &;
 
+auto lay(Handle document, const String &line, Float width) -> Extent;
+
 void tend();
 
 }  // namespace GUI::TIP

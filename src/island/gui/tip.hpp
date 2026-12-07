@@ -33,6 +33,8 @@ constexpr STRING::Hot LABEL = "tip.label";
 
 constexpr STRING::Hot HINT = ".hint";
 
+constexpr Whole LINES = 2;
+
 void note(Handle document, STRING::Hot id, const String &line);
 
 namespace GET {

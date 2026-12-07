@@ -69,6 +69,7 @@ auto GUI::BACKEND::NATIVE::rewrite(
       chrome.slots[index].cursor = 0.0f;
     } else {
       resolve(entry, chrome, index);
+      lift(entry, chrome, index);
       if (node.row == KINDS::GRAPH) NGA::settle(document, index);
     }
     if (chrome.slots[index].shown) emit(entry, chrome, index);

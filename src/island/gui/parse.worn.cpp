@@ -25,6 +25,7 @@ static auto gauge(
   -> Status {
   Float number = 0.0f;
   if (GUI::PARSE::read(value, number) != 0) return 1;
+  if (key == "z" && number >= GUI::LIFT) return 1;
   if (key == "x") properties.position.x = number;
   if (key == "y") properties.position.y = number;
   if (key == "w") properties.extent.w = number;

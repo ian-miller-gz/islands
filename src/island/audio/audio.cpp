@@ -37,34 +37,11 @@ void AUDIO::initialize() {
     BACKEND::wake();
     return;
   }
-  BACKEND::playback =
-    SDL_OpenAudioDevice(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, nullptr);
-  if (BACKEND::playback == BACKEND::SILENT)
-    logger.warn("Failed to open audio device: %s", SDL_GetError());
+  BACKEND::open();
   BACKEND::wake();
 }
 
-static Map<String, AUDIO::BACKEND::Device> heard;
-
-static auto resolved(const String &name) -> AUDIO::BACKEND::Device {
-  if (name.empty()) return SDL_AUDIO_DEVICE_DEFAULT_RECORDING;
-  int count = 0;
-  SDL_AudioDeviceID *ids = SDL_GetAudioRecordingDevices(&count);
-  auto found = AUDIO::BACKEND::SILENT;
-  for (int at = 0; ids != nullptr && at < count; at += 1) {
-    const char *spelled = SDL_GetAudioDeviceName(ids[at]);
-    if (spelled != nullptr && name == spelled) {
-      found = ids[at];
-      break;
-    }
-  }
-  SDL_free(ids);
-  return found;
-}
-
-auto AUDIO::BACKEND::listening() -> Device { return listening(""); }
-
-static auto opened(AUDIO::BACKEND::Device want, const char *purpose)
+auto AUDIO::BACKEND::open(Device want, const char *purpose)
   -> AUDIO::BACKEND::Device {
   const auto native = SDL_OpenAudioDevice(want, nullptr);
   if (native != AUDIO::BACKEND::SILENT) return native;
@@ -84,127 +61,6 @@ static auto opened(AUDIO::BACKEND::Device want, const char *purpose)
     return opened;
   }
   return AUDIO::BACKEND::SILENT;
-}
-
-auto AUDIO::BACKEND::listening(const String &name) -> Device {
-  const auto standing = ::heard.find(name);
-  if (standing != ::heard.end()) return standing->second;
-  auto &logger = LOGGER::get(category + "listening");
-  if (!SDL_WasInit(SDL_INIT_AUDIO)) return SILENT;
-  const Device want = ::resolved(name);
-  if (want == SILENT) {
-    logger.warn("No recording device named %s", name.c_str());
-    return SILENT;
-  }
-  const Device stood = ::opened(want, "listening");
-  if (stood == SILENT) {
-    logger.warn("Failed to open recording device: %s", SDL_GetError());
-    return SILENT;
-  }
-  ::heard[name] = stood;
-  return stood;
-}
-
-auto AUDIO::BACKEND::recorders() -> Whole { return ::heard.size(); }
-
-void AUDIO::BACKEND::close(const String &name) {
-  const auto standing = ::heard.find(name);
-  if (standing == ::heard.end()) return;
-  SDL_CloseAudioDevice(standing->second);
-  ::heard.erase(standing);
-}
-
-void AUDIO::BACKEND::close() {
-  for (auto &[name, device] : ::heard) SDL_CloseAudioDevice(device);
-  ::heard.clear();
-}
-
-static Map<String, AUDIO::BACKEND::Device> sounded;
-
-static auto played(const String &name) -> AUDIO::BACKEND::Device {
-  int count = 0;
-  SDL_AudioDeviceID *ids = SDL_GetAudioPlaybackDevices(&count);
-  auto found = AUDIO::BACKEND::SILENT;
-  for (int at = 0; ids != nullptr && at < count; at += 1) {
-    const char *spelled = SDL_GetAudioDeviceName(ids[at]);
-    if (spelled != nullptr && name == spelled) {
-      found = ids[at];
-      break;
-    }
-  }
-  SDL_free(ids);
-  return found;
-}
-
-auto AUDIO::BACKEND::sounding(const String &name) -> Device {
-  if (name.empty()) return playback;
-  const auto standing = ::sounded.find(name);
-  if (standing != ::sounded.end()) return standing->second;
-  auto &logger = LOGGER::get(category + "sounding");
-  if (!SDL_WasInit(SDL_INIT_AUDIO)) return SILENT;
-  const Device want = ::played(name);
-  if (want == SILENT) {
-    logger.warn("No playback device named %s", name.c_str());
-    return SILENT;
-  }
-  const Device stood = ::opened(want, "sounding");
-  if (stood == SILENT) {
-    logger.warn("Failed to open playback device: %s", SDL_GetError());
-    return SILENT;
-  }
-  ::sounded[name] = stood;
-  return stood;
-}
-
-void AUDIO::BACKEND::quiet() {
-  for (auto &[name, device] : ::sounded) SDL_CloseAudioDevice(device);
-  ::sounded.clear();
-}
-
-auto AUDIO::OUTPUT::GET::devices() -> Vector<AUDIO::OUTPUT::Device> {
-  Vector<AUDIO::OUTPUT::Device> found;
-  if (!SDL_WasInit(SDL_INIT_AUDIO)) return found;
-  int count = 0;
-  SDL_AudioDeviceID *ids = SDL_GetAudioPlaybackDevices(&count);
-  if (ids == nullptr) return found;
-  for (int at = 0; at < count; at += 1) {
-    const char *name = SDL_GetAudioDeviceName(ids[at]);
-    SDL_AudioSpec spec = {};
-    int frames = 0;
-    if (name == nullptr || !SDL_GetAudioDeviceFormat(ids[at], &spec, &frames))
-      continue;
-    found.push_back(
-      {String(name), static_cast<Whole>(spec.channels),
-       static_cast<Whole>(spec.freq)});
-  }
-  SDL_free(ids);
-  return found;
-}
-
-auto AUDIO::OUTPUT::GET::preferred() -> String {
-  if (BACKEND::playback == BACKEND::SILENT) return {};
-  const char *name = SDL_GetAudioDeviceName(BACKEND::playback);
-  return name == nullptr ? String() : String(name);
-}
-
-auto AUDIO::INPUT::GET::devices() -> Vector<AUDIO::INPUT::Device> {
-  Vector<AUDIO::INPUT::Device> found;
-  if (!SDL_WasInit(SDL_INIT_AUDIO)) return found;
-  int count = 0;
-  SDL_AudioDeviceID *ids = SDL_GetAudioRecordingDevices(&count);
-  if (ids == nullptr) return found;
-  for (int at = 0; at < count; at += 1) {
-    const char *name = SDL_GetAudioDeviceName(ids[at]);
-    SDL_AudioSpec spec = {};
-    int frames = 0;
-    if (name == nullptr || !SDL_GetAudioDeviceFormat(ids[at], &spec, &frames))
-      continue;
-    found.push_back(
-      {String(name), static_cast<Whole>(spec.channels),
-       static_cast<Whole>(spec.freq)});
-  }
-  SDL_free(ids);
-  return found;
 }
 
 auto AUDIO::BACKEND::bind(Whole rate, Whole channels, Device onto)

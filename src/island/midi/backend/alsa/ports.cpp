@@ -28,7 +28,6 @@ static const String category = "~/island/midi::";
 
 namespace {
 constexpr Integer SHUT = -1;
-Vector<Integer> descriptors;
 Vector<String> names;
 Flag opened = false;
 
@@ -44,13 +43,14 @@ auto claim(const String &node) -> Integer {
 void seat(const String &node) {
   const Integer descriptor = claim(node);
   if (descriptor == SHUT) return;
-  descriptors.push_back(descriptor);
+  MIDI::BACKEND::descriptors.push_back(descriptor);
   names.push_back(MIDI::BACKEND::spelled(node));
 }
 }  // namespace
 
 String MIDI::BACKEND::home = "/dev/snd";
 String MIDI::BACKEND::cards = "/proc/asound";
+Vector<Integer> MIDI::BACKEND::descriptors;
 
 auto MIDI::BACKEND::nodes() -> Vector<String> {
   Vector<String> found;

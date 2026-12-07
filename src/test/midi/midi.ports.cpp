@@ -39,13 +39,14 @@ constexpr mode_t GRANT = S_IRUSR | S_IWUSR;
 constexpr Whole SEATS = 4;
 }  // namespace
 
-auto sent(Integer port, const Vector<Whole> &tape, Vector<MIDI::Message> &into)
-  -> Whole {
+auto sent(
+  Integer port, const Vector<Whole> &tape, Vector<MIDI::Message> &into,
+  Whole count) -> Whole {
   Vector<Byte> raw;
   for (const Whole byte : tape) raw.push_back(static_cast<Byte>(byte));
   if (write(port, raw.data(), raw.size()) != static_cast<ssize_t>(raw.size()))
     return 0;
-  return MIDI::read(into);
+  return settled(into, count);
 }
 
 auto nest(String &home, String &first, String &other) -> Flag {
@@ -66,13 +67,13 @@ auto heard() -> Flag {
   const Integer near = open(first.c_str(), O_WRONLY | O_NONBLOCK);
   const Integer far = open(other.c_str(), O_WRONLY | O_NONBLOCK);
   ok = ok && near >= 0 && far >= 0;
-  ok = ok && sent(near, {0x90, 0x3C, 0x40}, into) == 1 &&
+  ok = ok && sent(near, {0x90, 0x3C, 0x40}, into, 1) == 1 &&
        matches(into[0], MIDI::Message::NOTE_ON, 0, 0x3C, 0x40);
-  ok = ok && sent(far, {0xB1, 0x07, 0x64}, into) == 1 &&
+  ok = ok && sent(far, {0xB1, 0x07, 0x64}, into, 1) == 1 &&
        matches(into[0], MIDI::Message::CONTROL, 1, 0x07, 0x64);
   Vector<MIDI::Message> narrow(1);
-  ok = ok && sent(near, {0x90, 0x3C, 0x40, 0x3E, 0x50}, narrow) == 1 &&
-       MIDI::read(narrow) == 1 &&
+  ok = ok && sent(near, {0x90, 0x3C, 0x40, 0x3E, 0x50}, narrow, 1) == 1 &&
+       settled(narrow, 1) == 1 &&
        matches(narrow[0], MIDI::Message::NOTE_ON, 0, 0x3E, 0x50);
   close(near);
   close(far);

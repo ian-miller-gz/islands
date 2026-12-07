@@ -63,25 +63,7 @@ auto AUDIO::OUTPUT::create(Whole rate, Whole channels, const String &device)
       .error("Stream refused: %s", SDL_GetError());
     return NONE;
   }
-  return seat({sdl, channels});
-}
-
-void AUDIO::OUTPUT::feed(Handle stream, const Vector<Sample> &samples) {
-  const auto *live = at(stream);
-  if (live)
-    SDL_PutAudioStreamData(
-      live->sdl, samples.data(),
-      static_cast<int>(samples.size() * sizeof(Sample)));
-}
-
-void AUDIO::OUTPUT::volume(Handle stream, Float gain) {
-  const auto *live = at(stream);
-  if (live) SDL_SetAudioStreamGain(live->sdl, gain);
-}
-
-void AUDIO::OUTPUT::stop(Handle stream) {
-  const auto *live = at(stream);
-  if (live) SDL_ClearAudioStream(live->sdl);
+  return seat({sdl, onto, channels});
 }
 
 void AUDIO::OUTPUT::remove(Handle stream) {
@@ -97,11 +79,12 @@ void AUDIO::OUTPUT::remove() {
   BACKEND::quiet();
 }
 
-auto AUDIO::GET::queued(Handle stream) -> Whole {
-  const auto *live = AUDIO::OUTPUT::at(stream);
-  if (!live) return 0;
-  const auto bytes = SDL_GetAudioStreamQueued(live->sdl);
-  if (bytes <= 0) return 0;
-  return static_cast<Whole>(bytes) /
-         static_cast<Whole>(sizeof(Sample) * live->channels);
+auto AUDIO::OUTPUT::rebind(BACKEND::Device from, BACKEND::Device to) -> Status {
+  Status status = 0;
+  for (auto &[id, live] : streams) {
+    if (live.device != from) continue;
+    live.device = to;
+    if (to != BACKEND::SILENT && !SDL_BindAudioStream(to, live.sdl)) status = 1;
+  }
+  return status;
 }

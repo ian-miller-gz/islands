@@ -30,6 +30,17 @@ constexpr Whole LANES = 8;
 
 constexpr Handle NONE = 0;
 
+constexpr Whole UNSTATED = 0;
+
+struct Report {
+  String driver;
+  Whole rate = 0;
+  Whole asked = UNSTATED;
+  Whole granted = 0;
+};
+
+auto buffer(Whole frames) -> Status;
+
 void initialize();
 
 auto play(const String &path, Flag loop = false) -> Handle;
@@ -122,6 +133,8 @@ auto devices() -> Vector<Device>;
 
 namespace GET {
 auto queued(Handle stream) -> Whole;
+
+auto report() -> Report;
 
 auto arrived(Handle stream) -> Whole;
 }  // namespace GET

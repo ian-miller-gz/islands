@@ -16,7 +16,6 @@
  *  along with this program.  If not, see <https://www.gnu.org/licenses/>.   *
  ============================================================================*/
 #pragma endregion
-#include <island/graphics.hpp>
 #include <island/gui/events.internal.hpp>
 #include <island/gui/backend.hpp>
 #include <island/gui/sac.hpp>
@@ -30,12 +29,6 @@ namespace {
 
 constexpr Float MARGIN = 8.0f;
 constexpr Float LEAD = 14.0f;
-
-auto stride(GUI::Handle document) -> Float {
-  const Float size = GUI::GET::size(document, TIP::LABEL);
-  const Float scale = size > 0.0f ? size / GFX::TEXT::EM : 1.0f;
-  return GFX::TEXT::GET::advance(scale);
-}
 
 auto over(GUI::Handle document, const String &id, Float x) -> Flag {
   const Float left = GUI::GET::origin(document, id.c_str()).x;
@@ -60,24 +53,10 @@ void drop(GUI::Handle document) {
   GUI::set(document, TIP::PLATE, GUI::Visibility{false});
 }
 
-auto plate(GUI::Handle document, const String &held, Float step)
-  -> GUI::Extent {
-  const GUI::Position rim = GUI::GET::position(document, TIP::LABEL);
-  const Float size = GUI::GET::size(document, TIP::LABEL);
-  return {
-    static_cast<Float>(GUI::cells(held)) * step + 2 * rim.x,
-    (size > 0.0f ? size : GFX::TEXT::EM) + 2 * rim.y};
-}
-
 void raise(
   GUI::Handle document, const String &line, GUI::Extent room, Float x,
   Float y) {
-  const Float step = ::stride(document);
-  const Float rim = GUI::GET::position(document, TIP::LABEL).x;
-  const String held =
-    GUI::cut(line, GUI::budget(room.w - 2 * (MARGIN + rim), step));
-  const GUI::Extent box = ::plate(document, held, step);
-  GUI::set(document, TIP::LABEL, GUI::Text{held});
+  const GUI::Extent box = TIP::lay(document, line, room.w - 2 * MARGIN);
   GUI::set(document, TIP::PLATE, box);
   GUI::set(
     document, TIP::PLATE,

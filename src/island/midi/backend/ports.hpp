@@ -29,6 +29,8 @@ auto ports() -> Whole;
 
 auto take(Whole port, Byte *into, Whole size) -> Whole;
 
+void wait(Whole span);
+
 void close();
 
 auto named(Whole port) -> String;

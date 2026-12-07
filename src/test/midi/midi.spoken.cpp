@@ -42,7 +42,7 @@ auto spoken() -> Flag {
   ok = ok && MIDI::OUTPUT::create("nowhere") == MIDI::OUTPUT::NONE;
   MIDI::OUTPUT::send(out, {MIDI::Message::NOTE_ON, 2, 0x3C, 0x40});
   MIDI::OUTPUT::send(out, {MIDI::Message::PROGRAM, 2, 0x05, 0});
-  ok = ok && MIDI::read(into) == 2 &&
+  ok = ok && settled(into, 2) == 2 &&
        matches(into[0], MIDI::Message::NOTE_ON, 2, 0x3C, 0x40) &&
        matches(into[1], MIDI::Message::PROGRAM, 2, 0x05, 0);
   MIDI::OUTPUT::remove(out);
