@@ -33,3 +33,17 @@ gui wrap cut: PASS
 tip wrap narrow: plate=1 lines=1 box=184x28
 tip wrap narrow | a hint that runs past the sixty columns o…
 gui wrap narrow: PASS
+gui hush build: PASS
+gui hush place: PASS
+tip hush rested: plate=1
+gui hush rested: PASS
+tip hush pressed: plate=0
+gui hush pressed: PASS
+tip hush held: plate=0
+gui hush held: PASS
+tip hush left: plate=1
+gui hush left: PASS
+tip hush asked: plate=0
+gui hush asked: PASS
+tip hush early: plate=0
+gui hush early: PASS

@@ -30,25 +30,6 @@ namespace {
 constexpr Float MARGIN = 8.0f;
 constexpr Float LEAD = 14.0f;
 
-auto over(GUI::Handle document, const String &id, Float x) -> Flag {
-  const Float left = GUI::GET::origin(document, id.c_str()).x;
-  return x >= left && x < left + GUI::GET::measured(document, id.c_str()).w;
-}
-
-auto aim(GUI::Handle document, const String &id, Float x) -> String {
-  for (const String &cell : TIP::GET::notes(document, id + "."))
-    if (over(document, cell, x)) return cell;
-  if (!TIP::GET::note(document, id.c_str()).empty()) return id;
-  return GUI::GET::text(document, (id + TIP::HINT).c_str()).empty() ? String()
-                                                                    : id;
-}
-
-auto answer(GUI::Handle document, const String &id) -> String {
-  const String noted = TIP::GET::note(document, id.c_str());
-  if (!noted.empty()) return noted;
-  return String(GUI::GET::text(document, (id + TIP::HINT).c_str()));
-}
-
 void drop(GUI::Handle document) {
   GUI::set(document, TIP::PLATE, GUI::Visibility{false});
 }
@@ -66,6 +47,17 @@ void raise(
   GUI::set(document, TIP::PLATE, GUI::Visibility{true});
 }
 
+void settle(
+  TIP::Rest &rest, const GUI::Pointer &pointer, const String &target) {
+  if (target != rest.topic) {
+    rest.topic = target;
+    rest.since = STATE::polls;
+    rest.hushed = false;
+  }
+  if (!target.empty() && (pointer.landed || pointer.ask.asked))
+    rest.hushed = true;
+}
+
 void watch(GUI::Handle document, GUI::Document &entry) {
   auto &pointer = entry.pointer;
   auto &rest = TIP::rested(document);
@@ -73,13 +65,10 @@ void watch(GUI::Handle document, GUI::Document &entry) {
                            ? String()
                            : entry.nodes[pointer.hovered].id;
   const String target =
-    hovered.empty() ? String() : ::aim(document, hovered, pointer.spot.x);
-  if (target != rest.topic) {
-    rest.topic = target;
-    rest.since = STATE::polls;
-  }
-  const String line = target.empty() ? String() : ::answer(document, target);
-  if (line.empty() || STATE::polls - rest.since < TIP::REST) {
+    hovered.empty() ? String() : TIP::aim(document, hovered, pointer.spot.x);
+  ::settle(rest, pointer, target);
+  const String line = target.empty() ? String() : TIP::answer(document, target);
+  if (line.empty() || rest.hushed || STATE::polls - rest.since < TIP::REST) {
     ::drop(document);
     return;
   }

@@ -143,6 +143,6 @@ Status tip() {
   aim(320.0f, 240.0f);
   settle(TIP::REST + 1);
   status |= check("no plate never raises", !GET::visibility(bare, TIP::PLATE));
-  status |= wrapped();
+  for (const Status each : {wrapped(), hushed()}) status |= each;
   return status;
 }

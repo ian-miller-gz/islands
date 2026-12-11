@@ -26,12 +26,17 @@ struct Rest {
   STRING::Cold topic;
   Whole since = 0;
   Flag told = false;
+  Flag hushed = false;
   Map<String, String> notes;
 };
 
 auto rested(Handle document) -> Rest &;
 
 auto lay(Handle document, const String &line, Float width) -> Extent;
+
+auto aim(Handle document, const String &id, Float x) -> String;
+
+auto answer(Handle document, const String &id) -> String;
 
 void tend();
 

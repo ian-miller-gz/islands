@@ -155,6 +155,8 @@ Status tip();
 
 Status wrapped();
 
+Status hushed();
+
 extern GUI::Handle deck;
 extern GUI::Handle spare;
 constexpr GFX::Viewport WHOLE = {0.0f, 0.0f, 640.0f, 480.0f};
