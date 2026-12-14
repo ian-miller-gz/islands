@@ -31,6 +31,7 @@ Flag ISLAND::RUN::overlay = false;
 Flag ISLAND::RUN::threads = false;
 Flag ISLAND::RUN::latch = false;
 Float ISLAND::RUN::budget = 0;
+Float ISLAND::RUN::unfocused = 0;
 static Whole elapsed = 0;
 static Whole count = 0;
 static std::chrono::steady_clock::time_point started;

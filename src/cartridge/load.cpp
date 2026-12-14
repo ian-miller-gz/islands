@@ -38,6 +38,7 @@ Flag CARTRIDGE::listen = false;
 Flag CARTRIDGE::threads = false;
 Flag CARTRIDGE::latch = false;
 Float CARTRIDGE::budget = 0;
+Float CARTRIDGE::unfocused = 0;
 Flag CARTRIDGE::fed = false;
 Flag CARTRIDGE::metrics = true;
 Flag CARTRIDGE::decorated = true;
@@ -114,6 +115,7 @@ void CARTRIDGE::unload() {
   threads = false;
   latch = false;
   budget = 0;
+  unfocused = 0;
   fed = false;
   metrics = true;
   decorated = true;

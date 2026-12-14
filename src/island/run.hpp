@@ -27,6 +27,7 @@ extern Flag overlay;
 extern Flag threads;
 extern Flag latch;
 extern Float budget;
+extern Float unfocused;
 void parse(int count, char **values);
 auto dispatch(char **values) -> Status;
 void adopt();

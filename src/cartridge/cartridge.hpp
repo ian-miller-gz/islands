@@ -53,6 +53,8 @@ extern Flag latch;
 
 extern Float budget;
 
+extern Float unfocused;
+
 extern Flag metrics;
 
 extern Flag fed;

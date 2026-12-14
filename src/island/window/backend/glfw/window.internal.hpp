@@ -25,6 +25,11 @@ extern GLFWwindow *window;
 void wire(GLFWwindow *held);
 void track(GLFWwindow *held);
 void follow();
+
+auto carried() -> Flag;
+
+void stir();
+
 void keep();
 void forget();
 

@@ -55,14 +55,20 @@ static void pace(const String &value, CARTRIDGE::Manifest &manifest) {
   manifest.budget = stated;
 }
 
+static void rest(const String &value, CARTRIDGE::Manifest &manifest) {
+  const Float stated = std::strtof(value.c_str(), nullptr);
+  if (stated > 0) manifest.unfocused = stated;
+}
+
 auto CARTRIDGE::MANIFEST::reserved(const String &key) -> Flag {
   return key == "name" || key == "entry" || key == "assets" || key == "cache" ||
          key == "version" || key == "overlay" || key == "logs" ||
          key == "listen" || key == "threads" || key == "metrics" ||
-         key == "latch" || key == "stdin" || key == "web" || key == "server" ||
-         key == "loopback" || key == "console" || key == "fullscreen" ||
-         key == "decorated" || key == "splash" || key == "size" ||
-         key == "font" || key == "requires" || key == "host";
+         key == "latch" || key == "unfocused" || key == "stdin" ||
+         key == "web" || key == "server" || key == "loopback" ||
+         key == "console" || key == "fullscreen" || key == "decorated" ||
+         key == "splash" || key == "size" || key == "font" ||
+         key == "requires" || key == "host";
 }
 
 auto CARTRIDGE::MANIFEST::assign(
@@ -80,6 +86,7 @@ auto CARTRIDGE::MANIFEST::assign(
   if (key == "listen") manifest.listen = value == "true" || value == "1";
   if (key == "threads") manifest.threads = value == "true" || value == "1";
   if (key == "latch") ::pace(value, manifest);
+  if (key == "unfocused") ::rest(value, manifest);
   if (key == "metrics") manifest.metrics = value != "false" && value != "0";
   if (key == "stdin") manifest.fed = value == "true" || value == "1";
   if (key == "web") manifest.web.push_back(value);

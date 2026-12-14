@@ -24,6 +24,7 @@
 #include <island/input.hpp>
 
 static void character(GLFWwindow *, unsigned int codepoint) {
+  WINDOW::BACKEND::GLFW::stir();
   INPUT::KEYS::push({INPUT::KEYS::TEXT, codepoint});
 }
 
@@ -64,6 +65,7 @@ static void special(int key, int mods) {
 }
 
 static void key(GLFWwindow *, int key, int, int action, int mods) {
+  WINDOW::BACKEND::GLFW::stir();
   if (action != GLFW_REPEAT) {
     if (const auto code = ascii(key))
       INPUT::KEYS::press(code, action == GLFW_PRESS);

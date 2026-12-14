@@ -36,4 +36,6 @@ auto WINDOW::BACKEND::GET::parent() -> Native {
   return static_cast<Native>(handle);
 }
 
+auto WINDOW::BACKEND::GLFW::carried() -> Flag { return false; }
+
 #endif

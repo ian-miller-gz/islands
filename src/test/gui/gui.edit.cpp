@@ -175,5 +175,10 @@ Status edit() {
   ::look("kept");
   write("X");
   ::look("swapped");
+  status |=
+    check("a shorter run", GUI::set(::sheet, "name", GUI::Text{"ca"}) == 0);
+  ::look("cut");
+  write("Y");
+  ::look("regrown");
   return status;
 }

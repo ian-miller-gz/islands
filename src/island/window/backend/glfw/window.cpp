@@ -65,6 +65,26 @@ void WINDOW::BACKEND::create(STRING::Hot title, int width, int height) {
   GLFW::watch();
 }
 
+namespace {
+Flag stirred = false;
+}  // namespace
+
+void WINDOW::BACKEND::GLFW::stir() { stirred = true; }
+
+void WINDOW::BACKEND::wait(Float seconds) {
+  stirred = false;
+  int width = 0, height = 0;
+  glfwGetFramebufferSize(window, &width, &height);
+  const double deadline = glfwGetTime() + static_cast<double>(seconds);
+  for (double left = seconds; left > 0; left = deadline - glfwGetTime()) {
+    glfwWaitEventsTimeout(left);
+    int wide = 0, high = 0;
+    glfwGetFramebufferSize(window, &wide, &high);
+    if (stirred || wide != width || high != height) return;
+    if (glfwWindowShouldClose(window)) return;
+  }
+}
+
 Flag WINDOW::BACKEND::poll() {
   glfwPollEvents();
   GLFW::follow();

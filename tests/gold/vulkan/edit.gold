@@ -42,3 +42,6 @@ edit sweeps: name='cartridges/' note='two' caret=9,4 seat=name marks=name cursor
 edit widens: name='cartridges/' note='two' caret=11,4 seat=name marks=name cursor=3 events=[] rewrites=7
 edit kept: name='cartridges/' note='two' caret=11,4 seat=name marks=name cursor=3 events=[] rewrites=7
 edit swapped: name='cartX' note='two' caret=5,5 seat=name marks=name cursor=3 events=[name edited] rewrites=7
+gui a shorter run: PASS
+edit cut: name='ca' note='two' caret=2,2 seat=name marks=name cursor=3 events=[] rewrites=7
+edit regrown: name='caY' note='two' caret=3,3 seat=name marks=name cursor=3 events=[name edited] rewrites=7

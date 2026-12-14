@@ -48,8 +48,8 @@ void WINDOW::BACKEND::maximize(Flag on) {
 }
 
 void WINDOW::BACKEND::drag(Flag on) {
-  holding = on;
-  if (on) glfwGetCursorPos(window, &grabx, &graby);
+  holding = on && !GLFW::carried();
+  if (holding) glfwGetCursorPos(window, &grabx, &graby);
 }
 
 void WINDOW::BACKEND::GLFW::follow() {

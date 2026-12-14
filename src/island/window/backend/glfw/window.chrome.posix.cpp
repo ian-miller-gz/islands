@@ -22,6 +22,11 @@
 #if SR_WINDOW_BACKEND == SR_GLFW
 #include <island/window/backend/glfw/window.internal.hpp>
 
+#include <generated/libraries.hpp>
+#ifndef SR_LIBRARIES
+#error "generated/libraries.hpp states no SR_LIBRARIES"
+#endif
+
 using WINDOW::BACKEND::GLFW::window;
 
 extern "C" unsigned long glfwGetX11Window(GLFWwindow *);
@@ -30,5 +35,15 @@ auto WINDOW::BACKEND::GET::parent() -> Native {
   if (glfwGetPlatform() != GLFW_PLATFORM_X11) return NONE;
   return glfwGetX11Window(window);
 }
+
+#if SR_LIBRARIES == SR_VENDORED
+extern "C" int islandsCarryWindow(GLFWwindow *);
+
+auto WINDOW::BACKEND::GLFW::carried() -> Flag {
+  return islandsCarryWindow(window) != 0;
+}
+#else
+auto WINDOW::BACKEND::GLFW::carried() -> Flag { return false; }
+#endif
 
 #endif

@@ -54,6 +54,7 @@ static Flag pump() {
   if (STATE::reload) reload();
   REQUIREMENTS::process();
   RELATIONS::process();
+  rest();
   pace();
   if (!poll()) return false;
   if (WINDOW::GET::rescaled()) GFX::rescale();

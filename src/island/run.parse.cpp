@@ -181,6 +181,7 @@ void ISLAND::RUN::adopt() {
   if (!staged) threads = CARTRIDGE::threads;
   latch = CARTRIDGE::latch;
   budget = CARTRIDGE::budget;
+  unfocused = CARTRIDGE::unfocused;
   if (!metered) METRICS::adopt(CARTRIDGE::metrics);
   WINDOW::decorated = CARTRIDGE::decorated;
   if (!sized && CARTRIDGE::width && CARTRIDGE::height) {

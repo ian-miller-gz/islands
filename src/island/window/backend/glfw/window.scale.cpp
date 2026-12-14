@@ -26,7 +26,10 @@ namespace {
 Flag latch = false;
 }  // namespace
 
-static void rescale(GLFWwindow *, float, float) { latch = true; }
+static void rescale(GLFWwindow *, float, float) {
+  latch = true;
+  WINDOW::BACKEND::GLFW::stir();
+}
 
 void WINDOW::BACKEND::GLFW::watch() {
   glfwSetWindowContentScaleCallback(window, &rescale);

@@ -57,6 +57,7 @@ struct Manifest {
   Flag threads = false;
   Flag latch = false;
   Float budget = 0;
+  Float unfocused = 0;
   Flag metrics = true;
   Flag fed = false;
   Flag decorated = true;

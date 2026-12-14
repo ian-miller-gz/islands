@@ -24,11 +24,13 @@
 #include <island/window/backend/glfw/window.internal.hpp>
 
 static void motion(GLFWwindow *held, double x, double y) {
+  WINDOW::BACKEND::GLFW::stir();
   WINDOW::BACKEND::GLFW::stand(held);
   INPUT::POINTER::move(static_cast<Float>(x), static_cast<Float>(y));
 }
 
 static void button(GLFWwindow *held, int button, int action, int mods) {
+  WINDOW::BACKEND::GLFW::stir();
   WINDOW::BACKEND::GLFW::stand(held);
   const Flag down = action == GLFW_PRESS;
   const INPUT::Chord chord = {
@@ -43,6 +45,7 @@ static void button(GLFWwindow *held, int button, int action, int mods) {
 }
 
 static void focus(GLFWwindow *, int focused) {
+  WINDOW::BACKEND::GLFW::stir();
   if (focused == GLFW_TRUE) return;
   INPUT::POINTER::press(INPUT::POINTER::LEFT, false);
   INPUT::POINTER::press(INPUT::POINTER::MIDDLE, false);
@@ -50,6 +53,7 @@ static void focus(GLFWwindow *, int focused) {
 }
 
 static void wheel(GLFWwindow *held, double, double vertical) {
+  WINDOW::BACKEND::GLFW::stir();
   WINDOW::BACKEND::GLFW::stand(held);
   const Flag control = glfwGetKey(held, GLFW_KEY_LEFT_CONTROL) == GLFW_PRESS ||
                        glfwGetKey(held, GLFW_KEY_RIGHT_CONTROL) == GLFW_PRESS;

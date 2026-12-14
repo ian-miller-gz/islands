@@ -43,6 +43,7 @@ void CARTRIDGE::adopt(const Manifest &manifest, const String &root) {
   threads = manifest.threads;
   latch = manifest.latch;
   budget = manifest.budget;
+  unfocused = manifest.unfocused;
   fed = manifest.fed;
   metrics = manifest.metrics;
   decorated = manifest.decorated;

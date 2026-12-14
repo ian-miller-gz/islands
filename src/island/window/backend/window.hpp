@@ -45,6 +45,8 @@ extern Flag decorated;
 void initialize();
 void create(STRING::Hot title, int width, int height);
 Flag poll();
+
+void wait(Float seconds);
 void destroy();
 
 void close();

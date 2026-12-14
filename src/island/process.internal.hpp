@@ -25,6 +25,7 @@ void frame();
 void alternate();
 void hotkeys();
 void pace();
+void rest();
 
 extern INPUT::Stamp awaited;
 }  // namespace ISLAND
