@@ -18,6 +18,16 @@ step flick: hover=first events=[first pressed, first clicked] rewrites=5
 gui collapsed click lands: PASS
 step stray: hover=first events=[first pressed, first clicked] rewrites=5
 gui carried click lands: PASS
+step whole: hover=- events=[first exited, split entered, split pressed, split exited, split moved] rewrites=10
+gui one frame carries it all: PASS
+gui swift drag moved: PASS
+gui swift drag is no click: PASS
+step grasp: hover=split events=[split entered, split pressed] rewrites=5
+step last: hover=- events=[split exited, split moved] rewrites=5
+gui the release carries the rest: PASS
+gui swift drag moved: PASS
+gui swift drag is no click: PASS
+step back: hover=first events=[first entered] rewrites=5
 gui re-place: PASS
 step outside: hover=- events=[first exited] rewrites=5
 step edge: hover=corner events=[corner entered] rewrites=5

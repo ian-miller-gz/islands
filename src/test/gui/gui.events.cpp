@@ -111,6 +111,7 @@ Status events() {
   status |= check("place", place(deck, WHOLE) == 0);
   status |= ::across();
   status |= ::collapsed();
+  status |= swift();
   status |= ::boxed();
   status |= travel();
   status |= check("unplaced never hovers", GET::hover(spare).empty());

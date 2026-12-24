@@ -1,0 +1,25 @@
+gui scroll load: PASS
+gui place: PASS
+gui run: PASS
+scroll rests: shows=abcdefghij caret=0,0
+gui caret: PASS
+scroll shows its end: shows=qrstuvwxyz caret=26,26
+gui focus: PASS
+gui seat: PASS
+scroll home: shows=abcdefghij caret=0,0
+scroll within: shows=abcdefghij caret=8,8
+scroll moves: shows=bcdefghijk caret=9,9
+scroll end: shows=qrstuvwxyz caret=26,26
+scroll back: shows=qrstuvwxyz caret=23,23
+scroll types: shows=rstuvwxyz! caret=27,27
+scroll erases: shows=qrstuvwxyz caret=26,26
+scroll aims: shows=qrstuvwxyz caret=26,26
+scroll lands: shows=qrstuvwxyz caret=21,21
+scroll grabs: shows=qrstuvwxyz caret=21,21
+scroll sweeps: shows=mnopqrstuv caret=14,21
+scroll further: shows=hijklmnopq caret=9,21
+scroll kept: shows=hijklmnopq caret=9,21
+gui a new box: PASS
+scroll recompiled: shows=hijklmnopq caret=9,21
+gui short: PASS
+scroll fits: shows=abc caret=3,3

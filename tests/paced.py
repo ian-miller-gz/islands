@@ -1,14 +1,20 @@
 import os
 import sys
+import time
 
 import driver
 import hand
+import laid
 
 FRAME = float(os.environ.get('PACED_FRAME', '0.1'))
 WINDOW = 0.5
 ARCS = ('click', 'doubleclick', 'drive')
 HOLD = 'hold'
+JOINED = '_'
 CAP = 120
+PATIENCE = 90
+TIP = 'read tip.label'
+REST = 32
 
 
 def pause(line):
@@ -18,49 +24,57 @@ def pause(line):
 
 def held(link, line):
   _, marks, command = line.split(maxsplit=2)
-  link.settimeout(FRAME)
-  answer = ''
-  for _ in range(CAP):
-    link.sendall((command + '\n').encode())
-    answer = answered(link)
+  marks = marks.replace(JOINED, ' ')
+  answer, asked, end = '', 0, time.monotonic() + PATIENCE
+  while asked < CAP or time.monotonic() < end:
+    answer, asked = driver.asked(link, command, FRAME), asked + 1
     if any(mark in answer for mark in marks.split('|')):
       break
   sys.stdout.write(answer)
   sys.stdout.flush()
 
 
-def answered(link):
-  answer = ''
-  for _ in range(CAP):
-    try:
-      answer = link.recv(65536).decode()
-      break
-    except OSError:
-      continue
-  try:
-    while answer and (chunk := link.recv(65536)):
-      answer += chunk.decode()
-  except OSError:
-    pass
+def said(link, line):
+  answer = driver.asked(link, line, pause(line))
+  sys.stdout.write(answer)
+  sys.stdout.flush()
   return answer
 
 
-def main():
+def rested(link):
+  for _ in range(REST):
+    driver.glanced(link, 'echo rest')
+
+
+def walked(link, lines, words, bound=str):
+  stood = False
+  for line in map(bound, lines):
+    word, _, rest = line.partition(' ')
+    if not stood and word != laid.TARGET:
+      laid.page(link, lines)
+      stood = True
+    if word == laid.BARRED:
+      with laid.barred():
+        spoken(link, rest, words)
+    else:
+      spoken(link, line, words)
+
+
+def spoken(link, line, words):
+  word = line.partition(' ')[0]
+  if told := words.get(word):
+    return told(link, line)
+  if word == laid.TARGET:
+    laid.document(link, line)
+  if line == TIP:
+    rested(link)
+  laid.pressed(link, line, lambda line: said(link, line))
+
+
+def main(**more):
   path, lines = sys.argv[1], sys.argv[2:]
   link = driver.connect(path)
-  words = {HOLD: held, hand.REACH: hand.reach}
-  for line in lines:
-    if told := words.get(line.partition(' ')[0]):
-      told(link, line)
-      continue
-    link.settimeout(pause(line))
-    link.sendall((line + '\n').encode())
-    try:
-      while chunk := link.recv(65536):
-        sys.stdout.write(chunk.decode())
-    except OSError:
-      pass
-    sys.stdout.flush()
+  walked(link, lines, {HOLD: held, hand.REACH: hand.reach, **more})
   link.close()
 
 

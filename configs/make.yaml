@@ -144,7 +144,7 @@ tokens:
 directives:
   engine:
     ENGINE_NAME: "Islands"
-    ENGINE_VERSION: "0.4.23"
+    ENGINE_VERSION: "0.4.24"
     BUILD_NAME: "build"
 
 
@@ -275,6 +275,9 @@ libraries:
   - name: durable
     path: src/topics/durable
     archive: true
+  - name: charset
+    path: src/common/platform/windows/charset
+    archive: true
   - name: shell
     path: src/shell/os
     archive: true
@@ -336,6 +339,7 @@ builds:
     links:
       - src/cartridge
       - src/common
+      - src/common/platform/windows/charset
       - src/console
       - src/logger
       - src/metrics
@@ -353,6 +357,7 @@ builds:
     links:
       - src/cartridge
       - src/common
+      - src/common/platform/windows/charset
       - src/console
       - src/logger
       - src/metrics
@@ -407,6 +412,7 @@ builds:
       - src/common
       - src/logger
       - src/island/gui
+      - src/island/splash
   - name: consoles
     path: src/test/consoles
     links:
@@ -608,6 +614,8 @@ variants:
       island/terminal/backend/repl/windows: SR_WINDOWS
       island/window/backend/glfw/window.chrome.posix.cpp: SR_POSIX
       island/window/backend/glfw/window.chrome.windows.cpp: SR_WINDOWS
+      island/window/backend/glfw/window.drop.posix.cpp: SR_POSIX
+      island/window/backend/glfw/window.drop.windows.cpp: SR_WINDOWS
       island/window/notice/notice.posix.cpp: SR_POSIX
       island/window/notice/notice.posix.bus.cpp: SR_POSIX
       island/window/notice/notice.windows.cpp: SR_WINDOWS
@@ -627,6 +635,8 @@ variants:
     options:
       /glfw: SR_GLFW
       glfw3: SR_GLFW
+      test/embed/embed.cpp: SR_GLFW
+      test/embed/embed.probe.cpp: SR_GLFW
   - selector: SR_OVERLAY_BACKEND
     options:
       island/overlay/backend/none: SR_NONE

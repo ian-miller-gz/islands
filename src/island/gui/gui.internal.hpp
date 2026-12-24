@@ -20,10 +20,13 @@
 #include <island/gui/gui.pointer.hpp>
 #include <island/gui/nga.hpp>
 #include <island/input.hpp>
+#include <array>
 
 namespace GUI {
 
 constexpr Whole UNBORN = 0;
+
+constexpr Whole INKED = 7;
 
 struct Node {
   STRING::Cold kind;
@@ -35,6 +38,10 @@ struct Node {
   Flag live = true;
   State state = REST;
   Flag rim = false;
+  STRING::Cold style;
+  STRING::Cold under;
+  std::array<const String *, INKED> worn = {};
+  const String *whole = nullptr;
 };
 
 struct Document {
@@ -44,6 +51,7 @@ struct Document {
   Vector<Node> nodes;
   Map<String, Whole> ids;
   Map<String, Vector<String>> styles;
+  Vector<Vector<String>> sheet;
   Vector<NGA::Link> links;
   Flag dirty = false;
   Vector<Whole> dirties;
@@ -55,6 +63,8 @@ struct Document {
   Flag echoed = false;
   Whole modal = PARENTLESS;
   Float veiling = 0.0f;
+  Vector<Whole> claims;
+  Whole drawn = 0;
   INPUT::KEYS::Event keyed;
   INPUT::KEYS::Event passed;
 };
@@ -67,6 +77,8 @@ auto find(Handle document, STRING::Hot id, Whole &node) -> Status;
 
 auto mark(Handle document, Whole node) -> Status;
 
+void wear(Node &node, const String &style);
+
 void seat(Handle document, Whole index, Flag seated);
 
 auto reachable(const Node &node) -> Flag;
@@ -78,6 +90,13 @@ auto fit(Float near, Float span, Float low, Float high) -> Float;
 auto fold(const String &text, Whole columns) -> Vector<String>;
 
 auto worn(const Document &entry, STRING::Hot name) -> Properties;
+
+auto flatten(const Document &entry, const Vector<String> &fields)
+  -> Vector<String>;
+
+void wear(Node &node, const String &token, const String *style);
+
+void bare(Node &node, GFX::Color Properties::*field);
 
 void retire(Document &entry, STRING::Hot id);
 
@@ -101,4 +120,5 @@ extern Handle focused;
 extern Handle claimed;
 extern Whole polls;
 extern Theme shade;
+extern Map<String, Map<String, String>> dyes[2];
 }  // namespace GUI::STATE

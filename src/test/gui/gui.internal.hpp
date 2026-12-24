@@ -29,6 +29,9 @@ Status state(GUI::Handle document);
 Status track(GUI::Handle document);
 Status fields();
 Status styles();
+Status dyed();
+Status kept();
+Status unseen();
 Status resize();
 Status thumb();
 Status events();
@@ -45,6 +48,7 @@ auto describe(GUI::Handle document, const GUI::Node &node) -> String;
 auto lines(GUI::Handle document) -> Vector<String>;
 
 void rescale(Float scale);
+void sized(const GFX::Viewport &viewport);
 void metrics(Float line, Float advance);
 
 struct Inked {
@@ -68,6 +72,10 @@ void grip(Flag down);
 void chord(Flag control, Flag shift, Flag alt);
 void flick();
 void flick(Float x, Float y);
+void flick(Float x, Float y, Float acrossTo, Float downTo);
+void arrive(Float x, Float y);
+void swap(Float x, Float y);
+void drop(Float x, Float y);
 
 void typed(const Vector<INPUT::KEYS::Event> &events);
 void tap(Whole codepoint);
@@ -126,6 +134,9 @@ Status pressed();
 Status stretched();
 Status hovered();
 
+Status plated();
+Status titled();
+Status edged();
 Status veiling();
 Status layered();
 
@@ -169,7 +180,11 @@ Status doubled();
 
 Status shaped();
 
+Status swift();
+
 Status knob();
+
+Status scrolled();
 
 Status reached();
 

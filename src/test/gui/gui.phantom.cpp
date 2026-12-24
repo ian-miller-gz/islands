@@ -48,6 +48,13 @@ void look(STRING::Hot name) {
   std::cout << " hover=" << (over.empty() ? "-" : over) << std::endl;
 }
 
+Status removed() {
+  Status status = check("remove", GUI::NODES::remove(::bench, "roam") == 0);
+  GUI::poll();
+  status |= check("gone answers none", GUI::GET::hover(::bench) != "roam");
+  return status;
+}
+
 }  // namespace
 
 Status phantom() {
@@ -82,5 +89,5 @@ Status phantom() {
   aim(120.0f, 80.0f);
   ::look("home");
   status |= check("child answers again", GUI::GET::hover(::bench) == "roam");
-  return status;
+  return status | ::removed();
 }

@@ -66,6 +66,7 @@ struct Slot {
   GFX::SPRITES::Handle atlas = UNBOUND;
   Flag clip = false;
   Whole clipper = PARENTLESS;
+  Whole shift = 0;
 };
 
 struct Lines {
@@ -146,6 +147,9 @@ auto measure(const Node &node, const Slot &slot, Float base) -> Float;
 auto fold(const Node &node, const Slot &slot) -> Lines;
 
 auto lettered(const Node &node, const Slot &slot) -> Float;
+
+auto columned(const Node &node, const Slot &slot) -> Whole;
+auto shifted(const Node &node, const Slot &slot) -> Whole;
 
 }  // namespace GUI::BACKEND::NATIVE
 

@@ -30,45 +30,50 @@ auto GUI::set(Handle document, STRING::Hot id, Border border) -> Status {
 auto GUI::set(Handle document, STRING::Hot id, Edge edge) -> Status {
   Whole node = PARENTLESS;
   if (find(document, id, node) != 0) return 1;
-  auto &properties = STATE::documents[document].nodes[node].properties;
-  if (properties.edge == edge.color) return 0;
-  properties.edge = edge.color;
+  auto &worn = STATE::documents[document].nodes[node];
+  bare(worn, &Properties::edge);
+  if (worn.properties.edge == edge.color) return 0;
+  worn.properties.edge = edge.color;
   return mark(document, node);
 }
 
 auto GUI::set(Handle document, STRING::Hot id, Hover hover) -> Status {
   Whole node = PARENTLESS;
   if (find(document, id, node) != 0) return 1;
-  auto &properties = STATE::documents[document].nodes[node].properties;
-  if (properties.hover == hover.color) return 0;
-  properties.hover = hover.color;
+  auto &worn = STATE::documents[document].nodes[node];
+  bare(worn, &Properties::hover);
+  if (worn.properties.hover == hover.color) return 0;
+  worn.properties.hover = hover.color;
   return mark(document, node);
 }
 
 auto GUI::set(Handle document, STRING::Hot id, Press press) -> Status {
   Whole node = PARENTLESS;
   if (find(document, id, node) != 0) return 1;
-  auto &properties = STATE::documents[document].nodes[node].properties;
-  if (properties.press == press.color) return 0;
-  properties.press = press.color;
+  auto &worn = STATE::documents[document].nodes[node];
+  bare(worn, &Properties::press);
+  if (worn.properties.press == press.color) return 0;
+  worn.properties.press = press.color;
   return mark(document, node);
 }
 
 auto GUI::set(Handle document, STRING::Hot id, Glow glow) -> Status {
   Whole node = PARENTLESS;
   if (find(document, id, node) != 0) return 1;
-  auto &properties = STATE::documents[document].nodes[node].properties;
-  if (properties.glow == glow.color) return 0;
-  properties.glow = glow.color;
+  auto &worn = STATE::documents[document].nodes[node];
+  bare(worn, &Properties::glow);
+  if (worn.properties.glow == glow.color) return 0;
+  worn.properties.glow = glow.color;
   return mark(document, node);
 }
 
 auto GUI::set(Handle document, STRING::Hot id, Wash wash) -> Status {
   Whole node = PARENTLESS;
   if (find(document, id, node) != 0) return 1;
-  auto &properties = STATE::documents[document].nodes[node].properties;
-  if (properties.wash == wash.color) return 0;
-  properties.wash = wash.color;
+  auto &worn = STATE::documents[document].nodes[node];
+  bare(worn, &Properties::wash);
+  if (worn.properties.wash == wash.color) return 0;
+  worn.properties.wash = wash.color;
   return mark(document, node);
 }
 

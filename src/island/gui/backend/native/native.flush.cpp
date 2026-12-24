@@ -17,10 +17,12 @@
  ============================================================================*/
 #pragma endregion
 #include <island/gui/backend/native/native.hpp>
+#include <island/gui/backend/native/kinds.snap.hpp>
 #include <island/graphics/backend/pipelines.hpp>
 #include <island/graphics/text/text.hpp>
 #include <island/graphics/camera.hpp>
 #include <algorithm>
+#include <cmath>
 
 namespace NATIVE = GUI::BACKEND::NATIVE;
 
@@ -45,16 +47,17 @@ auto NATIVE::crop(const Chrome &chrome, Whole clipper, const GFX::Pass &pass)
   for (Whole at = clipper; at != GUI::PARENTLESS;
        at = chrome.slots[at].clipper) {
     const auto &slot = chrome.slots[at];
-    left = std::max(left, slot.x);
-    top = std::max(top, slot.y);
-    right = std::min(right, slot.x + slot.w);
-    bottom = std::min(bottom, slot.y + slot.h);
+    left = std::max(left, NATIVE::snapped(slot.x));
+    top = std::max(top, NATIVE::snapped(slot.y));
+    right = std::min(right, NATIVE::snapped(slot.x + slot.w));
+    bottom = std::min(bottom, NATIVE::snapped(slot.y + slot.h));
   }
-  if (right <= left || bottom <= top) return {-1.0f, -1.0f, 0.0f, 0.0f};
   const Float scale = pass.viewport.w / chrome.width;
-  return {
-    pass.viewport.x + left * scale, pass.viewport.y + top * scale,
-    (right - left) * scale, (bottom - top) * scale};
+  const Float x = std::round(left * scale), y = std::round(top * scale);
+  const Float w = std::round(right * scale) - x;
+  const Float h = std::round(bottom * scale) - y;
+  if (w <= 0.0f || h <= 0.0f) return {-1.0f, -1.0f, 0.0f, 0.0f};
+  return {pass.viewport.x + x, pass.viewport.y + y, w, h};
 }
 
 static void draw(GUI::Chrome &chrome, const GUI::Run &run, GFX::Pass &pass) {

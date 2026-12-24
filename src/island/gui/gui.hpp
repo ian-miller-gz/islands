@@ -275,6 +275,13 @@ struct Style {
   STRING::Hot name = "";
 };
 
+struct Place {
+  Float x = 0.0f;
+  Float y = 0.0f;
+  Whole window = 0;
+  Flag on = false;
+};
+
 struct Properties {
   Position position;
   Extent extent;
@@ -292,6 +299,8 @@ struct Properties {
   Float z = 0.0f;
   Flag modal = false;
   Flag round = false;
+  Flag claim = false;
+  Flag yields = false;
   Float border = 0.0f;
   GFX::Color edge = GFX::COLORS::WHITE;
   GFX::Color hover = GFX::COLORS::WHITE;
@@ -343,6 +352,7 @@ struct Properties {
   Float bend = 0.0f;
   Float dash = 0.0f;
   GFX::Color track = GFX::COLORS::CLEAR;
+  auto operator==(const Properties &) const -> Bool = default;
 };
 
 auto load(STRING::Hot path) -> Handle;
@@ -356,6 +366,14 @@ void remove(Handle document);
 enum Theme : Whole { LIGHT, DARK };
 
 void theme(Theme shade);
+
+struct Dye {
+  STRING::Cold style;
+  STRING::Cold key;
+  GFX::Color color;
+};
+
+void dye(Theme shade, const Vector<Dye> &dyes);
 
 void bind(STRING::Hot name, GFX::SPRITES::Handle atlas);
 
@@ -641,6 +659,8 @@ auto restructured(Handle document) -> Flag;
 auto generation(Handle document) -> Whole;
 
 auto hover(Handle document) -> STRING::Cold;
+
+auto place(Handle document, Position at) -> Place;
 
 auto spot(Handle document) -> Position;
 

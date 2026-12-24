@@ -34,6 +34,10 @@ auto debug() -> const Vector<::SHELL::Command> *;
 void dialog(::SHELL::Session &session);
 void hover(::SHELL::Session &session);
 
+void hand(::SHELL::Session &session);
+
+void files(::SHELL::Session &session);
+
 auto settings() -> const Vector<::SHELL::ENGINE::Setting> &;
 
 namespace LOGS {

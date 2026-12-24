@@ -54,7 +54,9 @@ auto GUI::TIP::GET::notes(Handle document, const String &prefix)
   -> Vector<String> {
   Vector<String> named;
   if (!live(document)) return named;
-  for (const auto &entry : rested(document).notes)
-    if (entry.first.starts_with(prefix)) named.push_back(entry.first);
+  const auto &notes = rested(document).notes;
+  for (auto at = notes.lower_bound(prefix);
+       at != notes.end() && at->first.starts_with(prefix); ++at)
+    named.push_back(at->first);
   return named;
 }

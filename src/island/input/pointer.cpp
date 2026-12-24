@@ -21,11 +21,13 @@
 #include <array>
 #include <chrono>
 
-static INPUT::Pointer state;
+constexpr Float NOWHERE = -1.0f;
+
+static INPUT::Pointer state = {.x = NOWHERE, .y = NOWHERE};
 static INPUT::Pointer parked;
 
-static Float atX = 0;
-static Float atY = 0;
+static Float atX = NOWHERE;
+static Float atY = NOWHERE;
 static Flag met = false;
 static Whole stood = 0;
 static Float movedX = 0;

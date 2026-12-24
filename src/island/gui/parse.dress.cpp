@@ -43,6 +43,11 @@ static auto expand(
     return GUI::PARSE::refuse(site + ": undefined style '" + name + "'");
   for (const auto &token : found->second)
     if (assign(cursor, id, token, site) != 0) return 1;
+  Whole node = GUI::PARENTLESS;
+  if (GUI::find(cursor.document, id.c_str(), node) != 0) return 1;
+  auto &worn = GUI::STATE::documents[cursor.document].nodes[node];
+  GUI::wear(worn, name);
+  for (const auto &token : found->second) GUI::wear(worn, token, &found->first);
   return 0;
 }
 

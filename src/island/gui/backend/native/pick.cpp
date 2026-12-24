@@ -44,8 +44,8 @@ auto GUI::BACKEND::pick(Handle document, Position local) -> Whole {
   for (auto placed = chrome.order.rbegin(); placed != chrome.order.rend();
        ++placed) {
     const auto index = *placed;
+    if (index >= nodes.size() || !nodes[index].live) continue;
     const auto &node = nodes[index];
-    if (!node.live) continue;
     if (!GUI::KINDS::entry(node).interactive && !node.properties.port) continue;
     const auto &slot = chrome.slots[index];
     if (!slot.shown) continue;

@@ -19,6 +19,7 @@
 #include <island/gui/backend/native/kinds.internal.hpp>
 #include <island/graphics/text/text.hpp>
 #include <algorithm>
+#include <cmath>
 
 auto GUI::KINDS::washed(const GUI::Properties &properties, GFX::Color fill)
   -> GFX::Color {
@@ -70,29 +71,18 @@ void GUI::KINDS::marks(
   const Float step = GFX::TEXT::GET::line(scale);
   const Float x = slot.x + inset(node, slot);
   const Float y = slot.y + (slot.h - step) / 2;
-  const Whole first = properties.caret < properties.selection
-                        ? properties.caret
-                        : properties.selection;
-  const Whole last = properties.caret < properties.selection
-                       ? properties.selection
-                       : properties.caret;
-  const Float band =
-    properties.seated ? advance * static_cast<Float>(last - first) : 0.0f;
+  const Whole columns = BACKEND::NATIVE::columned(node, slot);
+  const auto placed = [&](Whole at) {
+    const Whole past = at > slot.shift ? at - slot.shift : 0;
+    return advance * static_cast<Float>(std::min(past, columns));
+  };
+  const Float caret = placed(properties.caret);
+  const Float from = placed(properties.selection);
+  const Float band = properties.seated ? std::abs(caret - from) : 0.0f;
   const Float stroke = properties.seated ? STROKE : 0.0f;
-  elements[0] = {
-    x + advance * static_cast<Float>(first),
-    y,
-    band,
-    step,
-    GUI::FULL,
-    properties.hover};
-  elements[1] = {
-    x + advance * static_cast<Float>(properties.caret),
-    y,
-    stroke,
-    step,
-    GUI::FULL,
-    properties.edge};
+  elements[0] = {x + std::min(caret, from), y, band, step, GUI::FULL,
+                 properties.hover};
+  elements[1] = {x + caret, y, stroke, step, GUI::FULL, properties.edge};
 }
 
 void GUI::KINDS::field(

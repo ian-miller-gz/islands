@@ -27,6 +27,7 @@ GUI::Handle GUI::STATE::focused = GUI::NONE;
 GUI::Handle GUI::STATE::claimed = GUI::NONE;
 Whole GUI::STATE::polls = 0;
 GUI::Theme GUI::STATE::shade = GUI::LIGHT;
+Map<String, Map<String, String>> GUI::STATE::dyes[2];
 
 auto GUI::create(STRING::Hot source) -> Handle {
   STATE::documents.push_back({source, true, UNBORN + 1});
@@ -57,6 +58,7 @@ void GUI::reset() {
   STATE::claimed = NONE;
   STATE::documents.clear();
   STATE::bindings.clear();
+  for (auto &table : STATE::dyes) table.clear();
   BACKEND::reset();
 }
 

@@ -9,10 +9,11 @@ FRAMES = 3
 WIDTH, HEIGHT = 640, 480
 TOLERANCE = 8
 counts = {}
+HOUSE = None
 
 
 def root(directory):
-  return os.path.abspath(os.path.join(directory, os.pardir))
+  return HOUSE or os.path.abspath(os.path.join(directory, os.pardir))
 
 
 def backend(directory):

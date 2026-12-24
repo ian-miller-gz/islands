@@ -26,15 +26,16 @@ constexpr STRING::Hot LAYOUT =
   "style veil color=#00000000 edge=#00000000 border=0 hover=#00000000"
   " press=#00000000\n"
   "panel shell style=clear anchor=stretch\n"
-  "  button band style=veil anchor=left|right x=0 y=0 w=0 h=24\n"
+  "  button band style=veil anchor=left|right x=0 y=0 w=0 h=24 claim=true"
+  " yields=true\n"
   "  button shade style=chrome size=18 text=\"◐\" anchor=northeast x=-144"
-  " y=6 w=32 h=28\n"
+  " y=6 w=32 h=28 claim=true\n"
   "  button shrink style=chrome size=18 text=\"—\" anchor=northeast x=-92"
-  " y=6 w=32 h=28\n"
+  " y=6 w=32 h=28 claim=true\n"
   "  button swell style=chrome size=18 text=\"□\" anchor=northeast x=-52"
-  " y=6 w=32 h=28\n"
+  " y=6 w=32 h=28 claim=true\n"
   "  button leave style=chrome size=18 text=\"x\" anchor=northeast x=-12"
-  " y=6 w=32 h=28\n";
+  " y=6 w=32 h=28 claim=true\n";
 }  // namespace
 
 auto SPLASH::compose() -> GUI::Handle {

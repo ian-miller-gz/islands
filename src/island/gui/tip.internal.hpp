@@ -18,6 +18,8 @@
 #pragma endregion
 #pragma once
 #include <island/gui/tip.hpp>
+#include <functional>
+#include <map>
 
 namespace GUI::TIP {
 
@@ -27,7 +29,7 @@ struct Rest {
   Whole since = 0;
   Flag told = false;
   Flag hushed = false;
-  Map<String, String> notes;
+  std::map<String, String, std::less<>> notes;
 };
 
 auto rested(Handle document) -> Rest &;

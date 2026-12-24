@@ -51,6 +51,12 @@ auto innermost(
 
 }  // namespace
 
+auto GUI::covered(
+  Handle document, const Document &entry, Whole index, Float x, Float y)
+  -> Flag {
+  return ::shows(entry, index) && ::inside(document, index, x, y);
+}
+
 auto GUI::decked(Handle document, const Document &entry, Float x, Float y)
   -> Whole {
   const auto deck = ::innermost(document, entry, "graph", PARENTLESS, x, y);

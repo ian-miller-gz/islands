@@ -48,11 +48,13 @@ static void graft(GUI::Handle document, Whole cell, const String &host) {
   const String name = host + "." + ::leaf(String(entry.nodes[cell].id));
   const String kind = String(entry.nodes[cell].kind);
   const auto properties = entry.nodes[cell].properties;
+  const auto worn = entry.nodes[cell].worn;
   const auto seedlings = ::children(document, cell);
   if (GUI::NODES::create(document, host.c_str(), kind.c_str(), name.c_str()))
     return;
   Whole seat = GUI::PARENTLESS;
   if (GUI::find(document, name.c_str(), seat) != 0) return;
+  STATE::documents[document].nodes[seat].worn = worn;
   auto &born = STATE::documents[document].nodes[seat].properties;
   born = properties;
   born.visible = properties.visible || !::hinted(name);

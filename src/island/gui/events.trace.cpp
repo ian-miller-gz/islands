@@ -34,10 +34,12 @@ void GUI::trace(Handle document, Document &entry, Float x) {
   if (!typeable(node)) return;
   if (node.kind == "dial" && !node.properties.seated) return;
   if (!pointer.dragged && std::abs(x - pointer.grab.x) < GUI::THRESHOLD) return;
-  if (!pointer.dragged) pointer.armed = PARENTLESS;
+  const Flag begun = pointer.dragged;
+  if (!begun) pointer.armed = PARENTLESS;
   pointer.dragged = true;
   const auto id = node.id;
-  const auto anchor = BACKEND::caret(document, index, pointer.grab.x);
+  const auto anchor = begun ? node.properties.selection
+                            : BACKEND::caret(document, index, pointer.grab.x);
   const auto landed = BACKEND::caret(document, index, x);
   seat(document, index, true);
   GUI::set(document, id.c_str(), Caret{landed, anchor});

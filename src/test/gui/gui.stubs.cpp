@@ -70,6 +70,31 @@ void flick(Float x, Float y) {
   pointer.fell = {true, x, y};
 }
 
+void flick(Float x, Float y, Float acrossTo, Float downTo) {
+  drop(acrossTo, downTo);
+  pointer.rose = {true, x, y};
+}
+
+void arrive(Float x, Float y) {
+  aim(x, y);
+  pointer.left = true;
+  pointer.rose = {true, x, y};
+}
+
+void swap(Float x, Float y) {
+  const INPUT::Pointer stood = pointer;
+  arrive(x, y);
+  pointer.fell = {true, stood.x, stood.y};
+}
+
+void drop(Float x, Float y) {
+  pointer.x = x;
+  pointer.y = y;
+  pointer.left = false;
+  pointer.rose = {};
+  pointer.fell = {true, x, y};
+}
+
 void typed(const Vector<INPUT::KEYS::Event> &events) { composed = events; }
 
 void wheeled(Float amount, Flag control) {
@@ -212,6 +237,10 @@ auto GFX::TEXT::GET::font(Float) -> const GFX::TEXT::Font & {
 
 auto GFX::TEXT::GET::sampling() -> GFX::Sampling { return {}; }
 
-auto GFX::WINDOWS::MAIN::viewport() -> GFX::Viewport { return {}; }
+static GFX::Viewport extent;
+
+void sized(const GFX::Viewport &viewport) { extent = viewport; }
+
+auto GFX::WINDOWS::MAIN::viewport() -> GFX::Viewport { return extent; }
 
 void GFX::PASSES::submit(GFX::Pass &&) {}
