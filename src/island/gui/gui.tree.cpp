@@ -35,6 +35,7 @@ auto GUI::mark(Handle document, Whole node) -> Status {
   auto &entry = STATE::documents[document];
   if (!entry.nodes[node].dirty) entry.dirties.push_back(node);
   entry.nodes[node].dirty = true;
+  entry.nodes[node].whole = nullptr;
   entry.dirty = true;
   return 0;
 }

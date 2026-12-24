@@ -36,6 +36,8 @@ auto take(const String &key, const String &value, GFX::Color &color)
   return GUI::PARSE::read(value, color) == 0 ? found : nullptr;
 }
 
+static_assert(std::size(TABLE) == GUI::INKED);
+
 }  // namespace
 
 const std::span<const GUI::PARSE::Ink> GUI::PARSE::INKS = ::TABLE;
@@ -51,7 +53,9 @@ auto GUI::PARSE::ink(
   auto color = GFX::COLORS::WHITE;
   const auto found = ::take(key, value, color);
   if (found == nullptr || find(document, id, node) != 0) return 1;
-  auto &field = STATE::documents[document].nodes[node].properties.*found->field;
+  auto &worn = STATE::documents[document].nodes[node];
+  bare(worn, found->field);
+  auto &field = worn.properties.*found->field;
   if (field == color) return 0;
   field = color;
   return mark(document, node);

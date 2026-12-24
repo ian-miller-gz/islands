@@ -22,30 +22,6 @@
 
 namespace STATE = GUI::STATE;
 
-auto GUI::place(Handle document, GFX::Viewport viewport, Whole window)
-  -> Status {
-  if (!live(document)) return 1;
-  auto &pointer = STATE::documents[document].pointer;
-  pointer.placed = true;
-  pointer.placement = viewport;
-  pointer.window = window;
-  return 0;
-}
-
-auto GUI::place(Handle document, GFX::Viewport viewport) -> Status {
-  return place(document, viewport, 0);
-}
-
-auto GUI::claim(Handle document, Flag on) -> Status {
-  if (!live(document)) return 1;
-  if (on) {
-    STATE::claimed = document;
-    return 0;
-  }
-  if (STATE::claimed == document) STATE::claimed = NONE;
-  return 0;
-}
-
 auto GUI::point(Handle document, Float u, Float v, Flag down) -> Status {
   if (!live(document)) return 1;
   auto &pointer = STATE::documents[document].pointer;
@@ -76,41 +52,29 @@ auto GUI::GET::under(Float x, Float y, Handle behind) -> Flag {
   return false;
 }
 
-struct Landed {
-  Float x = 0.0f;
-  Float y = 0.0f;
-  Flag inside = false;
-};
-
-static auto land(
-  const GFX::Viewport &rect, GUI::Extent extent, Float x, Float y) -> Landed {
-  if (rect.w <= 0.0f || rect.h <= 0.0f || extent.w <= 0.0f || extent.h <= 0.0f)
-    return {};
-  Landed landed = {
-    (x - rect.x) / rect.w * extent.w, (y - rect.y) / rect.h * extent.h};
-  landed.inside = landed.x >= 0.0f && landed.x < extent.w && landed.y >= 0.0f &&
-                  landed.y < extent.h;
-  return landed;
+static void edge(GUI::Handle document, const GUI::Landed &at, Flag down) {
+  if (!down && GUI::STATE::documents[document].pointer.down)
+    GUI::point(document, at.x, at.y, at.inside, true);
+  GUI::point(document, at.x, at.y, at.inside, down);
 }
 
 static void sample(GUI::Handle document, const INPUT::Pointer &pointer) {
   if (GUI::rest(document, pointer)) return;
   auto &entry = STATE::documents[document];
   entry.pointer.chord = pointer.chord;
-  const auto &rect = entry.pointer.placement;
   const auto extent = GUI::BACKEND::extent(document);
-  const auto fold = ::land(rect, extent, pointer.x, pointer.y);
+  const auto fold = GUI::land(entry, extent, pointer.x, pointer.y);
   if (pointer.rose.on && pointer.fell.on) {
     const auto &first = pointer.left ? pointer.fell : pointer.rose;
     const auto &second = pointer.left ? pointer.rose : pointer.fell;
-    const auto one = ::land(rect, extent, first.x, first.y);
-    const auto two = ::land(rect, extent, second.x, second.y);
-    GUI::point(document, one.x, one.y, one.inside, !pointer.left);
-    GUI::point(document, two.x, two.y, two.inside, pointer.left);
+    const auto one = GUI::land(entry, extent, first.x, first.y);
+    const auto two = GUI::land(entry, extent, second.x, second.y);
+    ::edge(document, one, !pointer.left);
+    ::edge(document, two, pointer.left);
   } else if (pointer.rose.on || pointer.fell.on) {
     const auto &edge = pointer.rose.on ? pointer.rose : pointer.fell;
-    const auto at = ::land(rect, extent, edge.x, edge.y);
-    GUI::point(document, at.x, at.y, at.inside, pointer.left);
+    const auto at = GUI::land(entry, extent, edge.x, edge.y);
+    ::edge(document, at, pointer.left);
   } else {
     GUI::point(document, fold.x, fold.y, fold.inside, pointer.left);
   }
@@ -149,18 +113,25 @@ void GUI::poll() {
     entry.passed = {};
   }
   navigate();
+  const auto owners = GUI::owners(pointer);
+  const Flag away =
+    !GUI::stirred(pointer) && (pointer.x < 0.0f || pointer.y < 0.0f);
   for (Handle document = 0; document < STATE::documents.size(); document += 1) {
     auto &entry = STATE::documents[document];
     if (!entry.live) continue;
-    const Flag owned = STATE::claimed == NONE || STATE::claimed == document;
+    const Flag pressed = owns(owners.press, document);
+    const Flag owned =
+      pressed || (pointer.fell.on && owns(owners.release, document));
     if (entry.pointer.holding) {
       GUI::point(
         document, entry.pointer.hold.x, entry.pointer.hold.y,
         entry.pointer.holdin, true);
     } else if (
-      entry.pointer.placed && owned && entry.pointer.window == pointer.window) {
-      ::sample(document, pointer);
-      roll(document, pointer.wheel, pointer.control, pointer.shift);
+      entry.pointer.placed && owned && entry.pointer.window == pointer.window &&
+      !(away && entry.pointer.fed)) {
+      ::sample(document, share(pointer, owners, document));
+      if (pressed)
+        roll(document, pointer.wheel, pointer.control, pointer.shift);
     } else if (
       !GUI::rest(document, pointer) && !entry.pointer.fed &&
       (entry.pointer.hovered != PARENTLESS ||

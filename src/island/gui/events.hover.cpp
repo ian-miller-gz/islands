@@ -25,12 +25,12 @@ namespace {
 
 constexpr Float MIDDLE = 0.5f;
 
-auto stirred(const INPUT::Pointer &hand) -> Flag {
+}  // namespace
+
+auto GUI::stirred(const INPUT::Pointer &hand) -> Flag {
   return hand.dx != 0.0f || hand.dy != 0.0f || hand.wheel != 0.0f ||
          hand.left || hand.middle || hand.right || hand.rose.on || hand.fell.on;
 }
-
-}  // namespace
 
 auto GUI::hover(Handle document, STRING::Hot id) -> Status {
   return hover(document, id, 0.0f, 0.0f);
@@ -58,7 +58,7 @@ auto GUI::hover(Handle document, STRING::Hot id, Float x, Float y) -> Status {
 auto GUI::rest(Handle document, const INPUT::Pointer &hand) -> Flag {
   auto &pointer = STATE::documents[document].pointer;
   if (!pointer.resting) return false;
-  if (::stirred(hand)) {
+  if (stirred(hand)) {
     pointer.resting = false;
     return false;
   }

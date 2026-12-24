@@ -34,7 +34,7 @@ auto GUI::BACKEND::caret(Handle document, Whole node, Float x) -> Whole {
   const Float advance = GFX::TEXT::GET::advance(NATIVE::lettered(entry, slot));
   if (advance <= 0.0f) return end;
   const Float from = slot.x + GUI::KINDS::inset(entry, slot);
-  const Float across = (x - from) / advance;
+  const Float across = (x - from) / advance + static_cast<Float>(slot.shift);
   if (across <= 0.0f) return 0;
   const auto landed = static_cast<Whole>(across + HALF);
   return landed < end ? landed : end;

@@ -62,6 +62,7 @@ void WINDOW::BACKEND::create(STRING::Hot title, int width, int height) {
   if (visible) glfwShowWindow(window);
   GLFW::wire(window);
   GLFW::track(window);
+  GLFW::receive(window);
   GLFW::watch();
 }
 

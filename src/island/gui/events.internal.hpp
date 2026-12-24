@@ -126,6 +126,8 @@ auto aboard(
   -> Position;
 auto rest(Handle document, const INPUT::Pointer &hand) -> Flag;
 
+auto stirred(const INPUT::Pointer &hand) -> Flag;
+
 namespace NGA {
 auto selectable(const Document &entry, Whole index) -> Flag;
 void select(
@@ -134,6 +136,10 @@ void select(Handle document, Document &entry, Whole hit);
 }  // namespace NGA
 
 auto decked(Handle document, const Document &entry, Float x, Float y) -> Whole;
+
+auto covered(
+  Handle document, const Document &entry, Whole index, Float x, Float y)
+  -> Flag;
 auto boxed(Handle document, const Document &entry, Whole deck, Float x, Float y)
   -> Whole;
 auto under(Handle document, const Document &entry, Float x, Float y) -> Whole;
@@ -180,5 +186,27 @@ void sever(Handle document, Document &entry, Float x, Float y);
 void shape();
 
 auto veiled(const Document &entry, Whole hit) -> Flag;
+
+struct Landed {
+  Float x = 0.0f;
+  Float y = 0.0f;
+  Flag inside = false;
+};
+
+auto land(const Document &entry, Extent extent, Float x, Float y) -> Landed;
+
+struct Owners {
+  Handle release = NONE;
+  Handle press = NONE;
+};
+
+auto owners(const INPUT::Pointer &hand) -> Owners;
+
+inline auto owns(Handle owner, Handle document) -> Flag {
+  return owner == NONE || owner == document;
+}
+
+auto share(const INPUT::Pointer &hand, Owners owners, Handle document)
+  -> INPUT::Pointer;
 
 }  // namespace GUI

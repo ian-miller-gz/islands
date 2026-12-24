@@ -33,7 +33,7 @@ struct Range {
 constexpr Range CHORDS[] = {
   {GLFW_KEY_A, GLFW_KEY_Z},
   {GLFW_KEY_COMMA, GLFW_KEY_COMMA},
-  {GLFW_KEY_1, GLFW_KEY_4}};
+  {GLFW_KEY_1, GLFW_KEY_9}};
 
 }  // namespace
 

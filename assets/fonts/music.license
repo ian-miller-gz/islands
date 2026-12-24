@@ -2,6 +2,10 @@ Noto Music Regular (assets/fonts/music.ttf)
 
 Copyright 2018 Google Inc. All Rights Reserved.
 
+This copy is a modified version: the codes U+F100 to U+F12C hold icons drawn
+for the sound face by `tools/icons`. No glyph of the original is changed, and
+the icons are under the same licence, as the licence asks.
+
 SIL Open Font License, Version 1.1
 
 PREAMBLE

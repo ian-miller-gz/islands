@@ -39,7 +39,10 @@ auto standing(const GUI::Document &entry, Whole index) -> Float {
 void GUI::veil(Document &entry) {
   entry.modal = PARENTLESS;
   entry.veiling = 0.0f;
+  entry.claims.clear();
   for (Whole index = 0; index < entry.nodes.size(); index += 1) {
+    if (entry.nodes[index].live && entry.nodes[index].properties.claim)
+      entry.claims.push_back(index);
     if (!entry.nodes[index].properties.modal || !::shown(entry, index))
       continue;
     const auto z = ::standing(entry, index);

@@ -88,8 +88,6 @@ auto GUI::GET::moved(Handle document, STRING::Hot id) -> Flag {
 
 auto GUI::GET::polls() -> Whole { return STATE::polls; }
 
-auto GUI::GET::claimed() -> Handle { return STATE::claimed; }
-
 auto GUI::GET::focused() -> Handle { return STATE::focused; }
 
 auto GUI::GET::events(Handle document) -> const Vector<Event> & {

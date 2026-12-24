@@ -35,6 +35,8 @@ Available commands:
         doubleclick | synthesizes two arcs inside the double window
         press       | presses a point on a widget and holds it standing
         release     | puts the standing press down, travelling first if told
+        hand        | moves the window's pointer and turns its button in one frame
+        files       | drops a file on a widget from another program
         ask         | the off-hand still press on a node or a board spot
         drag        | presses on a widget and pulls to another or an offset
         wheel       | turns the wheel over a widget, with or without control

@@ -87,11 +87,11 @@ changed:
 - prefix: src/island/gui/
   pytest: [src/test/gui/tests]
   golds: [gui, events, graph, wire, route, wheel, keyed, sac, letters, order, orphans,
-    saved, turn, beside, tip, lifecycle, rml, strokes, ring]
+    saved, turn, beside, tip, lifecycle, rml, strokes, ring, scroll]
 - prefix: src/test/gui/
   pytest: [src/test/gui/tests]
   golds: [gui, events, graph, wire, route, wheel, keyed, sac, letters, order, orphans,
-    saved, turn, beside, tip, rml, strokes, ring]
+    saved, turn, beside, tip, rml, strokes, ring, scroll]
 - prefix: assets/shaders/src/gui.
   pytest: [src/test/gui/tests]
   golds: [gui, events, graph, wire, route, wheel, keyed, sac, letters, order, orphans,
@@ -108,6 +108,10 @@ changed:
   golds: [ring]
 - prefix: tests/gold/vulkan/ring.
   golds: [ring]
+- prefix: tests/scroll.
+  golds: [scroll]
+- prefix: tests/gold/vulkan/scroll.
+  golds: [scroll]
 - prefix: src/threads/
   golds: [threads]
 - prefix: src/test/threads/

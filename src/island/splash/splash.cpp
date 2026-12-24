@@ -71,13 +71,6 @@ void carry() {
   WINDOW::drag(false);
 }
 
-void priority() {
-  const String over = GUI::GET::hover(chrome);
-  const Flag taken = !over.empty() && (over != SPLASH::BAND || !::yielded());
-  if (taken && GUI::GET::claimed() == GUI::NONE) GUI::claim(chrome, true);
-  if (!taken && !holding) GUI::claim(chrome, false);
-}
-
 void refresh() {
   GUI::set(
     chrome, SPLASH::SWELL,
@@ -110,7 +103,6 @@ void SPLASH::render() {
   ::polled = GUI::GET::polls();
   ::react();
   ::carry();
-  ::priority();
   ::refresh();
   GUI::place(::chrome, GFX::WINDOWS::MAIN::viewport());
   ::graft();

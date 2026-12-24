@@ -19,11 +19,18 @@
 #pragma once
 #include <GLFW/glfw3.h>
 #include <common.hpp>
+#include <island/input.hpp>
 
 namespace WINDOW::BACKEND::GLFW {
 extern GLFWwindow *window;
 void wire(GLFWwindow *held);
 void track(GLFWwindow *held);
+void receive(GLFWwindow *held);
+
+void settle();
+
+auto chord() -> INPUT::Chord;
+
 void follow();
 
 auto carried() -> Flag;

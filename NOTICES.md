@@ -12,6 +12,9 @@ Islands Engine: AGPL-3.0-or-later, © 2025 Ian Miller (`LICENSE`).
 | [spdlog](https://github.com/gabime/spdlog) | logging | MIT | © 2016–present Gabi Melman and contributors |
 | [Mbed TLS](https://github.com/Mbed-TLS/mbedtls) | TLS | Apache-2.0 OR GPL-2.0-or-later | © Arm Limited and the Mbed TLS contributors |
 | [SQLite](https://sqlite.org) | store | Public Domain | the SQLite authors |
+| [dr_flac](https://github.com/mackron/dr_libs) (`cartridges/sound/decode/vendor/`) | FLAC files | Public Domain OR MIT-0 | © 2023 David Reid |
+| [dr_mp3](https://github.com/mackron/dr_libs) (`cartridges/sound/decode/vendor/`) | MP3 files | Public Domain OR MIT-0 | © 2023 David Reid; based on minimp3 (CC0) |
+| [stb_vorbis](https://github.com/nothings/stb) (`cartridges/sound/decode/vendor/`) | Ogg Vorbis files | MIT OR Unlicense | © 2017 Sean Barrett |
 | [islands-tools](https://github.com/ian-miller-gz/islands-tools) | build | MIT-0 | © 2025 Ian Miller |
 
 | Asset | Use | Licence | Copyright |

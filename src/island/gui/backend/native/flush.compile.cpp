@@ -187,7 +187,8 @@ void GUI::BACKEND::NATIVE::resolve(
 }
 
 void GUI::BACKEND::NATIVE::emit(Document &entry, Chrome &chrome, Whole index) {
-  const auto &slot = chrome.slots[index];
+  auto &slot = chrome.slots[index];
+  slot.shift = shifted(entry.nodes[index], slot);
   chrome.lines[index] = fold(entry.nodes[index], slot);
   const auto &kind = KINDS::entry(entry.nodes[index]);
   if (!kind.quads) return;
@@ -246,7 +247,10 @@ static void band(const GUI::Document &entry, GUI::Chrome &chrome) {
 void GUI::BACKEND::NATIVE::compile(
   Handle document, Document &entry, Chrome &chrome) {
   GUI::veil(entry);
+  const auto stood = std::move(chrome.slots);
   chrome.slots.assign(entry.nodes.size(), {});
+  for (Whole at = 0; at < std::min(stood.size(), chrome.slots.size()); at += 1)
+    chrome.slots[at].shift = stood[at].shift;
   chrome.lines.assign(entry.nodes.size(), {});
   chrome.touched.assign(entry.nodes.size(), 0);
   chrome.stamp = 0;

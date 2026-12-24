@@ -19,6 +19,7 @@
 #include <island/gui/backend/native/kinds.internal.hpp>
 #include <island/graphics/text/text.hpp>
 #include <algorithm>
+#include <limits>
 
 namespace NATIVE = GUI::BACKEND::NATIVE;
 
@@ -52,10 +53,49 @@ auto NATIVE::wrap(const Node &node, const Slot &slot) -> Vector<String> {
   return lines;
 }
 
+auto NATIVE::columned(const Node &node, const Slot &slot) -> Whole {
+  constexpr Whole BOUNDLESS = std::numeric_limits<Whole>::max();
+  if (node.row != KINDS::FIELD || node.properties.wrap) return BOUNDLESS;
+  const Float advance = GFX::TEXT::GET::advance(lettered(node, slot));
+  if (advance <= 0.0f) return BOUNDLESS;
+  const Float width = slot.w - 2 * KINDS::inset(node, slot);
+  return width < advance ? 1 : static_cast<Whole>(width / advance);
+}
+
+auto NATIVE::shifted(const Node &node, const Slot &slot) -> Whole {
+  constexpr Whole MARGIN = 4;
+  constexpr Whole SHARE = 4;
+  const Whole end = node.properties.text.size();
+  const Whole columns = columned(node, slot);
+  if (end <= columns) return 0;
+  const Whole margin = std::min(MARGIN, columns / SHARE);
+  const Whole at = std::min(Whole{node.properties.caret}, end);
+  const Whole ahead = std::min(at + margin, end);
+  const Whole least = ahead > columns ? ahead - columns : 0;
+  const Whole most = std::min(at > margin ? at - margin : 0, end - columns);
+  return std::clamp(slot.shift, least, most);
+}
+
+static auto stretch(const String &run, Whole from, Whole columns) -> String {
+  constexpr unsigned char KEPT = 0xc0, INNER = 0x80;
+  const auto inside = [&](Whole at) {
+    return at < run.size() &&
+           (static_cast<unsigned char>(run[at]) & KEPT) == INNER;
+  };
+  Whole to = std::min(from + columns, run.size());
+  while (inside(from)) from += 1;
+  while (to > from && inside(to)) to -= 1;
+  return from < to ? run.substr(from, to - from) : String();
+}
+
 auto NATIVE::fold(const Node &node, const Slot &slot) -> Lines {
   Lines lines;
   if (node.properties.text.empty()) return lines;
-  lines.rows = wrap(node, slot);
+  const Whole columns = columned(node, slot);
+  if (node.properties.text.size() > columns)
+    lines.rows = {::stretch(node.properties.text, slot.shift, columns)};
+  else
+    lines.rows = wrap(node, slot);
   lines.scale = lettered(node, slot);
   lines.step = GFX::TEXT::GET::line(lines.scale);
   lines.advance = GFX::TEXT::GET::advance(lines.scale);

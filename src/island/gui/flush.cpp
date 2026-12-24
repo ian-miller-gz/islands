@@ -17,8 +17,12 @@
  ============================================================================*/
 #pragma endregion
 #include <island/gui/backend.hpp>
+#include <island/gui/gui.internal.hpp>
+
+static Whole flushes = 0;
 
 void GUI::flush(Handle document, GFX::Pass &pass) {
+  if (live(document)) STATE::documents[document].drawn = flushes += 1;
   BACKEND::flush(document, pass);
 }
 

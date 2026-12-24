@@ -10,6 +10,10 @@ import time
 import islands
 
 DEADLINE = 30
+ANSWER = 120
+BEAT = 'beat.of.the.client'
+GLANCE = 'glance.of.the.client'
+FRAMES = 4
 
 TRANSPORT = islands.stream(os.path.dirname(os.path.abspath(__file__)))
 
@@ -27,7 +31,8 @@ def until(check, what):
 
 
 def home():
-  return tempfile.mkdtemp(prefix='islands-', dir='/tmp')
+  return tempfile.mkdtemp(prefix='islands-',
+                          dir=os.environ.get('HOMES', '/tmp'))
 
 
 def port(service):
@@ -87,6 +92,45 @@ def connect(where):
       time.sleep(0.1)
 
 
+def asked(link, line, quiet):
+  mark, answer, beats = f'{BEAT}\n'.encode(), b'', 1
+  link.settimeout(ANSWER)
+  try:
+    link.sendall(f'{line}\n'.encode() + b'echo ' + mark)
+    while answer.count(mark) < FRAMES and (chunk := link.recv(65536)):
+      answer += chunk
+      if beats < FRAMES and answer.count(mark) == beats:
+        link.sendall(b'echo ' + mark)
+        beats += 1
+    link.settimeout(quiet)
+    answer += quieted(link)
+  except ConnectionError:
+    pass
+  return answer.replace(mark, b'').decode(errors='replace')
+
+
+def glanced(link, line):
+  mark, answer = f'{GLANCE}\n'.encode(), b''
+  link.settimeout(ANSWER)
+  try:
+    link.sendall(f'{line}\n'.encode() + b'echo ' + mark)
+    while mark not in answer and (chunk := link.recv(65536)):
+      answer += chunk
+  except ConnectionError:
+    pass
+  return answer.replace(mark, b'').decode(errors='replace')
+
+
+def quieted(link):
+  said = b''
+  try:
+    while chunk := link.recv(65536):
+      said += chunk
+  except OSError:
+    pass
+  return said
+
+
 def up(where):
   if TRANSPORT == 'unix':
     return os.path.exists(where)
@@ -118,8 +162,11 @@ def drain(link):
 
 
 def launch(command, directory, **options):
+  screen = {key: value for key, value in os.environ.items()
+            if key != 'WAYLAND_DISPLAY'}
   return subprocess.Popen(
-    command, env={**os.environ, 'XDG_RUNTIME_DIR': directory}, **options)
+    command, env={**screen, 'XDG_SESSION_TYPE': 'x11',
+                  'XDG_RUNTIME_DIR': directory}, **options)
 
 
 def host(binary, bundle, directory):

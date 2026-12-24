@@ -21,15 +21,11 @@
 #include <island/gui/parse.internal.hpp>
 
 static auto inherit(
-  GUI::PARSE::Cursor &cursor, const String &field, Vector<String> &tokens,
-  const String &site) -> Status {
+  GUI::PARSE::Cursor &cursor, const String &field, const String &site)
+  -> Status {
   const String name = field.substr(GUI::PARSE::STYLE.size());
-  const auto &styles = GUI::STATE::documents[cursor.document].styles;
-  const auto found = styles.find(name);
-  if (found == styles.end())
-    return GUI::PARSE::refuse(site + ": undefined style '" + name + "'");
-  tokens.insert(tokens.end(), found->second.begin(), found->second.end());
-  return 0;
+  if (GUI::STATE::documents[cursor.document].styles.contains(name)) return 0;
+  return GUI::PARSE::refuse(site + ": undefined style '" + name + "'");
 }
 
 auto GUI::PARSE::define(
@@ -40,16 +36,14 @@ auto GUI::PARSE::define(
     return GUI::PARSE::refuse(site + ": style definitions are top-level");
   if (fields.size() <= NAME)
     return GUI::PARSE::refuse(site + ": style without a name");
-  Vector<String> tokens;
   for (Whole index = NAME + 1; index < fields.size(); index += 1)
     if (
       fields[index].starts_with(GUI::PARSE::STYLE) &&
-      inherit(cursor, fields[index], tokens, site) != 0)
+      inherit(cursor, fields[index], site) != 0)
       return 1;
-  for (Whole index = NAME + 1; index < fields.size(); index += 1)
-    if (!fields[index].starts_with(GUI::PARSE::STYLE))
-      tokens.push_back(fields[index]);
-  GUI::STATE::documents[cursor.document].styles[fields[NAME]] = tokens;
+  auto &entry = GUI::STATE::documents[cursor.document];
+  entry.styles[fields[NAME]] = GUI::flatten(entry, fields);
+  entry.sheet.push_back(fields);
   return 0;
 }
 

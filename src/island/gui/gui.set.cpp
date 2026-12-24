@@ -39,9 +39,10 @@ auto GUI::set(Handle document, STRING::Hot id, Extent extent) -> Status {
 auto GUI::set(Handle document, STRING::Hot id, GFX::Color color) -> Status {
   Whole node = PARENTLESS;
   if (find(document, id, node) != 0) return 1;
-  auto &properties = STATE::documents[document].nodes[node].properties;
-  if (properties.color == color) return 0;
-  properties.color = color;
+  auto &worn = STATE::documents[document].nodes[node];
+  bare(worn, &Properties::color);
+  if (worn.properties.color == color) return 0;
+  worn.properties.color = color;
   return mark(document, node);
 }
 

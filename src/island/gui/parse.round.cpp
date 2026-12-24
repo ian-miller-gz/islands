@@ -21,16 +21,18 @@
 
 namespace {
 
-constexpr STRING::Hot MODAL = "modal";
+constexpr STRING::Hot MODAL = "modal", CLAIM = "claim", YIELDS = "yields";
 
 auto field(GUI::Properties &properties, const String &key) -> Flag & {
+  if (key == ::CLAIM) return properties.claim;
+  if (key == ::YIELDS) return properties.yields;
   return key == ::MODAL ? properties.modal : properties.round;
 }
 
 }  // namespace
 
 auto GUI::PARSE::flagged(const String &key) -> Flag {
-  return key == ::MODAL || key == ROUND;
+  return key == ::MODAL || key == ::CLAIM || key == ::YIELDS || key == ROUND;
 }
 
 auto GUI::PARSE::flag(

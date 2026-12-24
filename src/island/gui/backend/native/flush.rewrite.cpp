@@ -24,8 +24,15 @@ static auto stacked(const GUI::Document &entry, Whole index) -> Flag {
   return GUI::BACKEND::NATIVE::stacked(entry, index);
 }
 
+static auto unseen(
+  const GUI::Document &entry, const GUI::Chrome &chrome, Whole index) -> Flag {
+  const auto parent = entry.nodes[index].parent;
+  return parent != GUI::PARENTLESS && !chrome.slots[parent].shown;
+}
+
 static auto diverged(
   const GUI::Document &entry, const GUI::Chrome &chrome, Whole index) -> Flag {
+  if (::unseen(entry, chrome, index)) return false;
   const auto &properties = entry.nodes[index].properties;
   const auto parent = entry.nodes[index].parent;
   const auto &slot = chrome.slots[index];
@@ -65,6 +72,10 @@ auto GUI::BACKEND::NATIVE::rewrite(
       (mate != PARENTLESS && chrome.touched[mate] == stamp);
     if (!carried) continue;
     chrome.touched[index] = stamp;
+    if (::unseen(entry, chrome, index)) {
+      chrome.slots[index] = chrome.slots[node.parent];
+      continue;
+    }
     if (::stacked(entry, index) && chrome.touched[node.parent] != stamp) {
       chrome.slots[index].cursor = 0.0f;
     } else {
