@@ -3,7 +3,7 @@ tools: 0.4.2
 compiler: g++
 standard: c++23
 
-link_flags: ["-Wl,--allow-multiple-definition", "-Wl,--export-dynamic"]
+link_flags: ["-Wl,--allow-multiple-definition", "-Wl,--export-dynamic", "-Wl,--version-script=configs/exports.map"]
 
 library_flags: ["-fPIC", "-fno-gnu-unique"]
 

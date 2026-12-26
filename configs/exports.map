@@ -1,0 +1,10 @@
+{
+  local:
+    _ZNSt*; _ZNKSt*; _ZNOSt*; _ZNVSt*; _ZSt*;
+    _ZZNSt*; _ZZNKSt*; _ZZSt*;
+    _ZGVNSt*; _ZGVZNSt*; _ZGVZNKSt*; _ZGVZSt*; _ZGVSt*;
+    _ZTVNSt*; _ZTVSt*; _ZTTNSt*; _ZTTSt*;
+    _ZTINSt*; _ZTISt*; _ZTSNSt*; _ZTSSt*;
+    _ZThn*_NSt*; _ZThn*_NKSt*;
+    _ZN9__gnu_cxx*; _ZNK9__gnu_cxx*; _ZTVN9__gnu_cxx*; _ZTIN9__gnu_cxx*; _ZTSN9__gnu_cxx*;
+};
