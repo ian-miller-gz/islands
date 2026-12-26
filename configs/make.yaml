@@ -3,7 +3,7 @@ tools: 0.4.2
 compiler: g++
 standard: c++23
 
-link_flags: ["-Wl,--allow-multiple-definition", "-Wl,--export-dynamic"]
+link_flags: ["-Wl,--allow-multiple-definition", "-Wl,--export-dynamic", "-Wl,--version-script=configs/exports.map"]
 
 library_flags: ["-fPIC", "-fno-gnu-unique"]
 
@@ -144,7 +144,7 @@ tokens:
 directives:
   engine:
     ENGINE_NAME: "Islands"
-    ENGINE_VERSION: "0.4.25"
+    ENGINE_VERSION: "0.4.26"
     BUILD_NAME: "build"
 
 
