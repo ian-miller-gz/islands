@@ -2,15 +2,7 @@
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 SOURCE="$ROOT/submodules/SDL"
 PIPEWIRE=()
-if [[ -z "$PLATFORM" && "$(uname -s)" == Linux ]]; then
-  PIPEWIRE=(-DSDL_PIPEWIRE=ON -DSDL_PIPEWIRE_SHARED=ON)
-  if ! pkg-config --exists libpipewire-0.3; then
-    echo "libpipewire-0.3-dev missing" >&2
-    case "$PROFILE" in
-      release) exit 1 ;;
-    esac
-  fi
-fi
+[[ -z "$PLATFORM" && "$(uname -s)" == Linux ]] && PIPEWIRE=(-DSDL_PIPEWIRE=OFF)
 
 cmake -S "$SOURCE" -B "$BUILD" -DCMAKE_BUILD_TYPE=$CMAKE_TYPE \
   ${TOOLCHAIN[@]+"${TOOLCHAIN[@]}"} \
