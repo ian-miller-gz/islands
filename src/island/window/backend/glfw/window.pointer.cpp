@@ -26,7 +26,7 @@
 static void motion(GLFWwindow *held, double x, double y) {
   WINDOW::BACKEND::GLFW::stir();
   WINDOW::BACKEND::GLFW::stand(held);
-  INPUT::POINTER::move(static_cast<Float>(x), static_cast<Float>(y));
+  WINDOW::BACKEND::GLFW::move(held, x, y);
   WINDOW::BACKEND::GLFW::settle();
 }
 
