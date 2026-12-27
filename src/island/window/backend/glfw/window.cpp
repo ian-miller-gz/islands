@@ -23,6 +23,7 @@
 #define GLFW_INCLUDE_VULKAN
 #include <island/window/backend/glfw/window.internal.hpp>
 #include <stdexcept>
+#include <utility>
 
 GLFWwindow *WINDOW::BACKEND::GLFW::window = nullptr;
 using WINDOW::BACKEND::GLFW::window;
@@ -68,9 +69,10 @@ void WINDOW::BACKEND::create(STRING::Hot title, int width, int height) {
 
 namespace {
 Flag stirred = false;
+Flag told = false;
 }  // namespace
 
-void WINDOW::BACKEND::GLFW::stir() { stirred = true; }
+void WINDOW::BACKEND::GLFW::stir() { stirred = told = true; }
 
 void WINDOW::BACKEND::wait(Float seconds) {
   stirred = false;
@@ -88,6 +90,7 @@ void WINDOW::BACKEND::wait(Float seconds) {
 
 Flag WINDOW::BACKEND::poll() {
   glfwPollEvents();
+  if (std::exchange(told, false)) GLFW::refresh();
   GLFW::follow();
   return !glfwWindowShouldClose(window);
 }
@@ -106,9 +109,11 @@ void WINDOW::BACKEND::destroy() {
   GLFW::forget();
   EXTRAS::sweep();
   if (window) {
+    GLFW::lose(window);
     glfwDestroyWindow(window);
     window = nullptr;
   }
+  GLFW::release();
   glfwTerminate();
 }
 

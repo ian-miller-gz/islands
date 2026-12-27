@@ -44,6 +44,8 @@ struct Pointer {
   Whole armed = PARENTLESS;
   Whole struck = 0;
   Float stamp = 0.0f;
+  Float tapped = 0.0f;
+  Whole caret = 0;
   Position spot;
   Flag inside = false;
   Flag resting = false;

@@ -46,9 +46,8 @@ auto GUI::set(Handle document, STRING::Hot id, Caret caret) -> Status {
   Whole node = PARENTLESS;
   if (find(document, id, node) != 0) return 1;
   auto &properties = STATE::documents[document].nodes[node].properties;
-  const Whole end = properties.text.size();
-  const Whole at = caret.at < end ? caret.at : end;
-  const Whole from = caret.from < end ? caret.from : end;
+  const Whole at = FIELD::boundary(properties.text, caret.at);
+  const Whole from = FIELD::boundary(properties.text, caret.from);
   if (properties.caret == at && properties.selection == from) return 0;
   properties.caret = at;
   properties.selection = from;

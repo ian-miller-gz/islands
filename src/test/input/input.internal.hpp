@@ -35,3 +35,5 @@ auto missing() -> Flag;
 auto removed(Whole first, Whole other) -> Flag;
 
 auto driven() -> Flag;
+
+auto switched() -> Flag;

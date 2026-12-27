@@ -69,6 +69,7 @@ void WINDOW::BACKEND::EXTRAS::shut(Whole window) {
   if (extra == nullptr) return;
   extras[window - 1] = nullptr;
   if (GLFW::reporting() == GLFW::window) INPUT::POINTER::stand(MAIN);
+  GLFW::lose(extra);
   glfwDestroyWindow(extra);
 }
 

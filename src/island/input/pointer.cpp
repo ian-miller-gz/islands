@@ -33,8 +33,7 @@ static Whole stood = 0;
 static Float movedX = 0;
 static Float movedY = 0;
 static Float rolled = 0;
-static Flag chorded = false;
-static Flag shifted = false;
+static INPUT::Chord notched;
 static INPUT::Chord chord;
 static std::array<Flag, 3> buttons{};
 static INPUT::Edge rose;
@@ -74,8 +73,9 @@ void INPUT::POINTER::press(Button button, Flag down, Chord chord) {
 
 void INPUT::POINTER::scroll(Float amount, Flag control, Flag shift) {
   rolled += amount;
-  if (control) chorded = true;
-  if (shift) shifted = true;
+  if (control) notched.control = true;
+  if (shift) notched.shift = true;
+  if (KEYS::standing().alt) notched.alt = true;
 }
 
 void INPUT::POINTER::claim(Flag owned) {
@@ -99,8 +99,9 @@ void INPUT::POINTER::frame() {
   state.dx = movedX;
   state.dy = movedY;
   state.wheel = rolled;
-  state.control = chorded;
-  state.shift = shifted;
+  state.control = notched.control;
+  state.shift = notched.shift;
+  state.alt = notched.alt;
   state.left = buttons[LEFT];
   state.rose = rose;
   state.fell = fell;
@@ -111,8 +112,7 @@ void INPUT::POINTER::frame() {
   movedX = 0;
   movedY = 0;
   rolled = 0;
-  chorded = false;
-  shifted = false;
+  notched = {};
   if (fell.on) chord = {};
   rose = {};
   fell = {};

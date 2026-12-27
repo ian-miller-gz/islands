@@ -20,6 +20,7 @@
 #include <GLFW/glfw3.h>
 #include <common.hpp>
 #include <island/input.hpp>
+#include <optional>
 
 namespace WINDOW::BACKEND::GLFW {
 extern GLFWwindow *window;
@@ -40,9 +41,31 @@ void stir();
 void keep();
 void forget();
 
-using Key = int;
+auto coded(int key) -> Whole;
 
-auto chordable(Key key) -> Flag;
+auto read(GLFWwindow *held, int mods) -> INPUT::Chord;
+
+auto meant(GLFWwindow *held, const INPUT::Chord &said) -> INPUT::Chord;
+
+void change(GLFWwindow *held, int key, INPUT::Chord chord);
+
+void focus(GLFWwindow *held, Flag on);
+
+void lose(GLFWwindow *held);
+
+void refresh();
+
+auto asked() -> std::optional<INPUT::Chord>;
+
+void release();
+
+auto dead() -> Flag;
+
+namespace WAYLAND {
+auto chord() -> std::optional<INPUT::Chord>;
+
+void forget();
+}  // namespace WAYLAND
 
 void watch();
 

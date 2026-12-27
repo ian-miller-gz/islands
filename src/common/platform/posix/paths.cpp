@@ -18,9 +18,11 @@
 #pragma endregion
 #include <common/platform/paths.hpp>
 
+#include <algorithm>
 #include <climits>
 #include <cstdlib>
 #include <filesystem>
+#include <fstream>
 #include <unistd.h>
 
 namespace COMMON::PLATFORM {
@@ -32,11 +34,15 @@ constexpr Status OVERWRITE = 1;
 namespace VARIABLE {
 constexpr STRING::Hot STATE = "XDG_STATE_HOME";
 constexpr STRING::Hot DATA = "XDG_DATA_HOME";
+constexpr STRING::Hot CACHE = "XDG_CACHE_HOME";
+constexpr STRING::Hot SETTINGS = "XDG_CONFIG_HOME";
 }  // namespace VARIABLE
 
 namespace FALLBACK {
 constexpr STRING::Hot STATE = ".local/state";
 constexpr STRING::Hot DATA = ".local/share";
+constexpr STRING::Hot CACHE = ".cache";
+constexpr STRING::Hot SETTINGS = ".config";
 }  // namespace FALLBACK
 
 auto rooted(STRING::Hot named, STRING::Hot beneath) -> String {
@@ -45,6 +51,26 @@ auto rooted(STRING::Hot named, STRING::Hot beneath) -> String {
   const Char *account = std::getenv(ACCOUNT);
   if (!account || !*account) return String();
   return (std::filesystem::path(account) / beneath).string();
+}
+
+constexpr STRING::Hot LISTED = "user-dirs.dirs";
+constexpr STRING::Hot NAMED[] = {
+  "XDG_DOCUMENTS_DIR", "XDG_MUSIC_DIR", "XDG_PICTURES_DIR"};
+constexpr STRING::Hot PLAIN[] = {"Documents", "Music", "Pictures"};
+constexpr STRING::Hot RELATIVE = "$HOME";
+
+auto listed(STRING::Hot named) -> String {
+  const String folder = rooted(VARIABLE::SETTINGS, FALLBACK::SETTINGS);
+  std::ifstream list(std::filesystem::path(folder) / LISTED);
+  const String key = String(named) + "=\"";
+  for (String line; std::getline(list, line);) {
+    if (!line.starts_with(key)) continue;
+    String value = line.substr(key.size());
+    value.resize(std::min(value.find('"'), value.size()));
+    if (!value.starts_with(RELATIVE)) return value;
+    return home() + value.substr(String(RELATIVE).size());
+  }
+  return String();
 }
 }  // namespace
 }  // namespace COMMON::PLATFORM
@@ -68,6 +94,24 @@ auto COMMON::PLATFORM::state() -> String {
 auto COMMON::PLATFORM::data() -> String {
   return rooted(VARIABLE::DATA, FALLBACK::DATA);
 }
+
+auto COMMON::PLATFORM::cache() -> String {
+  return rooted(VARIABLE::CACHE, FALLBACK::CACHE);
+}
+
+auto COMMON::PLATFORM::home() -> String {
+  const Char *account = std::getenv(ACCOUNT);
+  return account ? String(account) : String();
+}
+
+auto COMMON::PLATFORM::place(Place place) -> String {
+  const Char *value = std::getenv(NAMED[place]);
+  if (value && *value) return value;
+  const String found = listed(NAMED[place]);
+  return found.empty() ? rooted(NAMED[place], PLAIN[place]) : found;
+}
+
+auto COMMON::PLATFORM::drives() -> Vector<String> { return {}; }
 
 auto COMMON::PLATFORM::binary(const String &name) -> String { return name; }
 

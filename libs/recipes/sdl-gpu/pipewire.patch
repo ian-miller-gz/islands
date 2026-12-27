@@ -1,0 +1,489 @@
+--- a/src/audio/pipewire/SDL_pipewire.c
++++ b/src/audio/pipewire/SDL_pipewire.c
+@@ -49,6 +49,11 @@
+     PW_READY_FLAG_ALL_BITS = 0x7
+ };
+ 
++// A sink's monitor is a recording device under the sink's id with this bit set.
++#define PW_MONITOR_BIT       0x80000000u
++#define PW_DUPLEX_BIT        0x40000000u
++#define PW_OPEN_WAIT_SECONDS 5
++
+ #define PW_ID_TO_HANDLE(x) (void *)((uintptr_t)x)
+ #define PW_HANDLE_TO_ID(x) (uint32_t)((uintptr_t)x)
+ 
+@@ -71,6 +76,7 @@
+ static void (*PIPEWIRE_pw_thread_loop_unlock)(struct pw_thread_loop *);
+ static void (*PIPEWIRE_pw_thread_loop_signal)(struct pw_thread_loop *, bool);
+ static void (*PIPEWIRE_pw_thread_loop_wait)(struct pw_thread_loop *);
++static int (*PIPEWIRE_pw_thread_loop_timed_wait)(struct pw_thread_loop *, int);
+ static int (*PIPEWIRE_pw_thread_loop_start)(struct pw_thread_loop *);
+ static struct pw_context *(*PIPEWIRE_pw_context_new)(struct pw_loop *, struct pw_properties *, size_t);
+ static void (*PIPEWIRE_pw_context_destroy)(struct pw_context *);
+@@ -166,6 +172,7 @@
+     SDL_PIPEWIRE_SYM(pw_thread_loop_unlock);
+     SDL_PIPEWIRE_SYM(pw_thread_loop_signal);
+     SDL_PIPEWIRE_SYM(pw_thread_loop_wait);
++    SDL_PIPEWIRE_SYM(pw_thread_loop_timed_wait);
+     SDL_PIPEWIRE_SYM(pw_thread_loop_start);
+     SDL_PIPEWIRE_SYM(pw_context_new);
+     SDL_PIPEWIRE_SYM(pw_context_destroy);
+@@ -234,7 +241,9 @@
+     struct spa_list link;
+ 
+     Uint32 id;
++    Uint32 handle; // what SDL knows the node by: Pipewire gives the id of a node that left to the next one
+     bool recording;
++    bool duplex; // plays and records: listed once for each
+     SDL_AudioSpec spec;
+ 
+     const char *name; // Friendly name
+@@ -255,6 +264,11 @@
+ static int hotplug_init_seq_val;
+ static bool hotplug_init_complete;
+ static bool hotplug_events_enabled;
++static bool include_monitors;
++
++// Guards hotplug_io_list for the one reader without the hotplug loop's lock: OpenDevice holds the device's lock,
++//  which the hotplug thread takes under its own when the default device changes.
++static SDL_Mutex *hotplug_io_lock;
+ 
+ static int pipewire_version_major;
+ static int pipewire_version_minor;
+@@ -269,6 +283,33 @@
+            (pipewire_version_major > major || pipewire_version_minor > minor || pipewire_version_patch >= patch);
+ }
+ 
++static bool pipewire_library_at_least(int major, int minor)
++{
++    int have_major = 0, have_minor = 0;
++    const char *version = PIPEWIRE_pw_get_library_version();
++    return version && SDL_sscanf(version, "%d.%d", &have_major, &have_minor) == 2 &&
++           (have_major > major || (have_major == major && have_minor >= minor));
++}
++
++static struct io_node *io_node_new(Uint32 id, bool recording, const SDL_AudioSpec *spec, const char *prefix, const char *name, const char *path)
++{
++    const size_t name_len = SDL_strlen(prefix) + SDL_strlen(name) + 1;
++    const size_t path_len = SDL_strlen(path) + 1;
++    struct io_node *io = SDL_calloc(1, sizeof(struct io_node) + name_len + path_len);
++    if (io) {
++        static Uint32 handles = 0; // only the hotplug loop makes nodes
++        io->id = id;
++        io->handle = ++handles;
++        io->recording = recording;
++        io->spec = *spec;
++        io->name = io->buf;
++        io->path = io->buf + name_len;
++        SDL_snprintf(io->buf, name_len, "%s%s", prefix, name);
++        SDL_strlcpy(io->buf + name_len, path, path_len);
++    }
++    return io;
++}
++
+ // The active node list
+ static bool io_list_check_add(struct io_node *node)
+ {
+@@ -282,10 +323,27 @@
+     }
+ 
+     // Add to the list if the node doesn't already exist
++    SDL_LockMutex(hotplug_io_lock);
+     spa_list_append(&hotplug_io_list, &node->link);
++    SDL_UnlockMutex(hotplug_io_lock);
+ 
+     if (hotplug_events_enabled) {
+-        SDL_AddAudioDevice(node->recording, node->name, &node->spec, PW_ID_TO_HANDLE(node->id));
++        SDL_AddAudioDevice(node->recording, node->name, &node->spec, PW_ID_TO_HANDLE(node->handle));
++    }
++
++    if (node->duplex) {
++        struct io_node *source = io_node_new(node->id | PW_DUPLEX_BIT, true, &node->spec, "", node->name, node->path);
++        if (source && !io_list_check_add(source)) {
++            SDL_free(source);
++        }
++    }
++
++    // PulseAudio's name for a monitor: a saved name is found under either driver. It lists none for a duplex node.
++    if (include_monitors && !node->recording && !node->duplex) {
++        struct io_node *monitor = io_node_new(node->id | PW_MONITOR_BIT, true, &node->spec, "Monitor of ", node->name, node->path);
++        if (monitor) {
++            io_list_check_add(monitor);
++        }
+     }
+ 
+     return true;
+@@ -298,10 +356,12 @@
+     // Find and remove the node from the list
+     spa_list_for_each_safe (n, temp, &hotplug_io_list, link) {
+         if (n->id == id) {
++            SDL_LockMutex(hotplug_io_lock);
+             spa_list_remove(&n->link);
++            SDL_UnlockMutex(hotplug_io_lock);
+ 
+             if (hotplug_events_enabled) {
+-                SDL_AudioDeviceDisconnected(SDL_FindPhysicalAudioDeviceByHandle(PW_ID_TO_HANDLE(id)));
++                SDL_AudioDeviceDisconnected(SDL_FindPhysicalAudioDeviceByHandle(PW_ID_TO_HANDLE(n->handle)));
+             }
+ 
+             SDL_free(n);
+@@ -321,11 +381,11 @@
+     }
+ }
+ 
+-static struct io_node *io_list_get_by_id(Uint32 id)
++static struct io_node *io_list_get_by_handle(Uint32 handle)
+ {
+     struct io_node *n, *temp;
+     spa_list_for_each_safe (n, temp, &hotplug_io_list, link) {
+-        if (n->id == id) {
++        if (n->handle == handle) {
+             return n;
+         }
+     }
+@@ -615,13 +675,13 @@
+     return SDL_strdup(value);
+ }
+ 
+-static void change_default_device(const char *path)
++static void change_default_device(const char *path, bool recording)
+ {
+-    if (hotplug_events_enabled) {
++    if (path && hotplug_events_enabled) {
+         struct io_node *n, *temp;
+         spa_list_for_each_safe (n, temp, &hotplug_io_list, link) {
+-            if (SDL_strcmp(n->path, path) == 0) {
+-                SDL_DefaultAudioDeviceChanged(SDL_FindPhysicalAudioDeviceByHandle(PW_ID_TO_HANDLE(n->id)));
++            if (n->recording == recording && SDL_strcmp(n->path, path) == 0) {
++                SDL_DefaultAudioDeviceChanged(SDL_FindPhysicalAudioDeviceByHandle(PW_ID_TO_HANDLE(n->handle)));
+                 return; // found it, we're done.
+             }
+         }
+@@ -638,12 +698,12 @@
+             SDL_free(pipewire_default_sink_id);
+             pipewire_default_sink_id = get_name_from_json(value);
+             node->persist = true;
+-            change_default_device(pipewire_default_sink_id);
++            change_default_device(pipewire_default_sink_id, false);
+         } else if (!SDL_strcmp(key, "default.audio.source")) {
+             SDL_free(pipewire_default_source_id);
+             pipewire_default_source_id = get_name_from_json(value);
+             node->persist = true;
+-            change_default_device(pipewire_default_source_id);
++            change_default_device(pipewire_default_source_id, true);
+         }
+     }
+ 
+@@ -666,14 +726,14 @@
+             const char *node_desc;
+             const char *node_path;
+             struct io_node *io;
++            const SDL_AudioSpec unknown = { SDL_AUDIO_S16, 0, 0 };  // we'll go conservative here if for some reason the format isn't known.
++            const bool duplex = !SDL_strcasecmp(media_class, "Audio/Duplex");
+             bool recording;
+-            int desc_buffer_len;
+-            int path_buffer_len;
+ 
+             // Just want sink and source
+-            if (!SDL_strcasecmp(media_class, "Audio/Sink")) {
++            if (!SDL_strcasecmp(media_class, "Audio/Sink") || duplex) {
+                 recording = false;
+-            } else if (!SDL_strcasecmp(media_class, "Audio/Source")) {
++            } else if (!SDL_strcasecmp(media_class, "Audio/Source") || !SDL_strcasecmp(media_class, "Audio/Source/Virtual")) {
+                 recording = true;
+             } else {
+                 return;
+@@ -681,6 +741,9 @@
+ 
+             node_desc = spa_dict_lookup(props, PW_KEY_NODE_DESCRIPTION);
+             node_path = spa_dict_lookup(props, PW_KEY_NODE_NAME);
++            if (!node_desc) {
++                node_desc = node_path;
++            }
+ 
+             if (node_desc && node_path) {
+                 node = node_object_new(id, type, version, &interface_node_events, &interface_core_events);
+@@ -690,24 +753,12 @@
+                 }
+ 
+                 // Allocate and initialize the I/O node information struct
+-                desc_buffer_len = SDL_strlen(node_desc) + 1;
+-                path_buffer_len = SDL_strlen(node_path) + 1;
+-                node->userdata = io = SDL_calloc(1, sizeof(struct io_node) + desc_buffer_len + path_buffer_len);
++                node->userdata = io = io_node_new(id, recording, &unknown, "", node_desc, node_path);
+                 if (!io) {
+                     node_object_destroy(node);
+                     return;
+                 }
+-
+-                // Begin setting the node properties
+-                io->id = id;
+-                io->recording = recording;
+-                if (io->spec.format == SDL_AUDIO_UNKNOWN) {
+-                    io->spec.format = SDL_AUDIO_S16;  // we'll go conservative here if for some reason the format isn't known.
+-                }
+-                io->name = io->buf;
+-                io->path = io->buf + desc_buffer_len;
+-                SDL_strlcpy(io->buf, node_desc, desc_buffer_len);
+-                SDL_strlcpy(io->buf + desc_buffer_len, node_path, path_buffer_len);
++                io->duplex = duplex;
+ 
+                 // Update sync points
+                 hotplug_core_sync(node);
+@@ -727,6 +778,8 @@
+ 
+ static void registry_event_remove_callback(void *object, uint32_t id)
+ {
++    io_list_remove(id | PW_MONITOR_BIT);
++    io_list_remove(id | PW_DUPLEX_BIT);
+     io_list_remove(id);
+     pending_list_remove(id);
+ }
+@@ -742,6 +795,11 @@
+     spa_list_init(&hotplug_pending_list);
+     spa_list_init(&hotplug_io_list);
+ 
++    hotplug_io_lock = SDL_CreateMutex();
++    if (!hotplug_io_lock) {
++        return false;
++    }
++
+     hotplug_loop = PIPEWIRE_pw_thread_loop_new("SDLPwAudioPlug", NULL);
+     if (!hotplug_loop) {
+         return SDL_SetError("Pipewire: Failed to create hotplug detection loop (%i)", errno);
+@@ -818,6 +876,9 @@
+         PIPEWIRE_pw_thread_loop_destroy(hotplug_loop);
+         hotplug_loop = NULL;
+     }
++
++    SDL_DestroyMutex(hotplug_io_lock);
++    hotplug_io_lock = NULL;
+ }
+ 
+ static void PIPEWIRE_DetectDevices(SDL_AudioDevice **default_playback, SDL_AudioDevice **default_recording)
+@@ -832,15 +893,10 @@
+     }
+ 
+     spa_list_for_each (io, &hotplug_io_list, link) {
+-        SDL_AudioDevice *device = SDL_AddAudioDevice(io->recording, io->name, &io->spec, PW_ID_TO_HANDLE(io->id));
+-        if (pipewire_default_sink_id && SDL_strcmp(io->path, pipewire_default_sink_id) == 0) {
+-            if (!io->recording) {
+-                *default_playback = device;
+-            }
+-        } else if (pipewire_default_source_id && SDL_strcmp(io->path, pipewire_default_source_id) == 0) {
+-            if (io->recording) {
+-                *default_recording = device;
+-            }
++        SDL_AudioDevice *device = SDL_AddAudioDevice(io->recording, io->name, &io->spec, PW_ID_TO_HANDLE(io->handle));
++        const char *path = io->recording ? pipewire_default_source_id : pipewire_default_sink_id;
++        if (path && SDL_strcmp(io->path, path) == 0) {
++            *(io->recording ? default_recording : default_playback) = device;
+         }
+     }
+ 
+@@ -990,16 +1046,20 @@
+ static void PIPEWIRE_FlushRecording(SDL_AudioDevice *device)
+ {
+     struct pw_stream *stream = device->hidden->stream;
+-    struct pw_buffer *pw_buf = PIPEWIRE_pw_stream_dequeue_buffer(stream);
++    struct pw_buffer *pw_buf = device->hidden->pw_buf ? device->hidden->pw_buf : PIPEWIRE_pw_stream_dequeue_buffer(stream);
++    device->hidden->pw_buf = NULL;
+     if (pw_buf) {  // just requeue it without any further thought.
+         PIPEWIRE_pw_stream_queue_buffer(stream, pw_buf);
+     }
+ }
+ 
++// Pipewire's block can be longer than the one we asked for: another program or the user's settings may hold it there.
++//  What is left of a block stays in `pw_buf`, its chunk moved past what was read, and input_callback comes back for it.
+ static int PIPEWIRE_RecordDevice(SDL_AudioDevice *device, void *buffer, int buflen)
+ {
+     struct pw_stream *stream = device->hidden->stream;
+-    struct pw_buffer *pw_buf = PIPEWIRE_pw_stream_dequeue_buffer(stream);
++    struct pw_buffer *pw_buf = device->hidden->pw_buf ? device->hidden->pw_buf : PIPEWIRE_pw_stream_dequeue_buffer(stream);
++    device->hidden->pw_buf = NULL;
+     if (!pw_buf) {
+         return 0;
+     }
+@@ -1010,15 +1070,20 @@
+         return 0;
+     }
+ 
++    struct spa_chunk *chunk = spa_buf->datas[0].chunk;
+     const Uint8 *src = (const Uint8 *)spa_buf->datas[0].data;
+-    const Uint32 offset = SPA_MIN(spa_buf->datas[0].chunk->offset, spa_buf->datas[0].maxsize);
+-    const Uint32 size = SPA_MIN(spa_buf->datas[0].chunk->size, spa_buf->datas[0].maxsize - offset);
++    const Uint32 offset = SPA_MIN(chunk->offset, spa_buf->datas[0].maxsize);
++    const Uint32 size = SPA_MIN(chunk->size, spa_buf->datas[0].maxsize - offset);
+     const int cpy = SDL_min(buflen, (int) size);
+ 
+-    SDL_assert(size <= buflen);  // We'll have to reengineer some stuff if this turns out to not be true.
+-
+     SDL_memcpy(buffer, src + offset, cpy);
+-    PIPEWIRE_pw_stream_queue_buffer(stream, pw_buf);
++    if (cpy < (int) size) {
++        chunk->offset = offset + cpy;
++        chunk->size = size - cpy;
++        device->hidden->pw_buf = pw_buf;
++    } else {
++        PIPEWIRE_pw_stream_queue_buffer(stream, pw_buf);
++    }
+ 
+     return cpy;
+ }
+@@ -1034,7 +1099,9 @@
+         return;
+     }
+ 
+-    SDL_RecordingAudioThreadIterate(device);
++    while (SDL_RecordingAudioThreadIterate(device) && device->hidden->pw_buf) {
++        // read the rest of a long block.
++    }
+ }
+ 
+ static void stream_add_buffer_callback(void *data, struct pw_buffer *buffer)
+@@ -1061,6 +1128,12 @@
+     SDL_AudioDevice *device = (SDL_AudioDevice *) data;
+ 
+     if (state == PW_STREAM_STATE_STREAMING) {
++        // Nothing else raises this thread, which runs the callbacks: Pipewire's realtime module raises
++        //  its data thread alone. The open still waits here, so the D-Bus calls delay no sound. A recording
++        //  thread is raised as high: Pipewire drops a block that nobody took, where PulseAudio keeps it.
++        if (!(device->hidden->stream_init_status & PW_READY_FLAG_STREAM_READY)) {
++            SDL_SetCurrentThreadPriority(SDL_THREAD_PRIORITY_TIME_CRITICAL);
++        }
+         device->hidden->stream_init_status |= PW_READY_FLAG_STREAM_READY;
+     }
+ 
+@@ -1097,7 +1170,7 @@
+     struct SDL_PrivateAudioData *priv;
+     struct pw_properties *props;
+     const char *app_name, *icon_name, *app_id, *stream_name, *stream_role, *error;
+-    Uint32 node_id = !device->handle ? PW_ID_ANY : PW_HANDLE_TO_ID(device->handle);
++    Uint32 node_handle = !device->handle ? PW_ID_ANY : PW_HANDLE_TO_ID(device->handle);
+     const bool recording = device->recording;
+     int res;
+ 
+@@ -1198,13 +1271,23 @@
+     //  for now. We might revisit later.
+     //PIPEWIRE_pw_properties_set(props, PW_KEY_NODE_DONT_RECONNECT, "true");  // Requesting a specific device, don't migrate to new default hardware.
+ 
+-    if (node_id != PW_ID_ANY) {
+-        PIPEWIRE_pw_thread_loop_lock(hotplug_loop);
+-        const struct io_node *node = io_list_get_by_id(node_id);
++    if (node_handle != PW_ID_ANY) {
++        SDL_LockMutex(hotplug_io_lock);
++        const struct io_node *node = io_list_get_by_handle(node_handle);
+         if (node) {
+             PIPEWIRE_pw_properties_set(props, PW_KEY_TARGET_OBJECT, node->path);
++            // Once the device is gone the stream waits, silent, instead of being moved to another one: SDL opens the new
++            //  default itself, and what was meant for one device must not come out of the speakers.
++            PIPEWIRE_pw_properties_set(props, "node.dont-fallback", "true");
++            PIPEWIRE_pw_properties_set(props, "node.linger", "true");
++            if (node->id & PW_MONITOR_BIT) {
++                PIPEWIRE_pw_properties_set(props, PW_KEY_STREAM_CAPTURE_SINK, "true");
++            }
++        }
++        SDL_UnlockMutex(hotplug_io_lock);
++        if (!node) {
++            return SDL_SetError("Pipewire: The device is gone");
+         }
+-        PIPEWIRE_pw_thread_loop_unlock(hotplug_loop);
+     }
+ 
+     // Create the new stream
+@@ -1226,11 +1309,17 @@
+         return SDL_SetError("Pipewire: Failed to start stream loop");
+     }
+ 
+-    // Wait until all pre-open init flags are set or the stream has failed.
++    // Wait until all pre-open init flags are set or the stream has failed. A stream that is never
++    //  linked, or whose device never starts, reports no error, so the wait ends by itself.
++    const Uint64 deadline = SDL_GetTicks() + PW_OPEN_WAIT_SECONDS * 1000;
+     PIPEWIRE_pw_thread_loop_lock(priv->loop);
+     while (priv->stream_init_status != PW_READY_FLAG_ALL_PREOPEN_BITS &&
+            PIPEWIRE_pw_stream_get_state(priv->stream, NULL) != PW_STREAM_STATE_ERROR) {
+-        PIPEWIRE_pw_thread_loop_wait(priv->loop);
++        if (SDL_GetTicks() >= deadline) {
++            PIPEWIRE_pw_thread_loop_unlock(priv->loop);
++            return SDL_SetError("Pipewire: The device did not start");
++        }
++        PIPEWIRE_pw_thread_loop_timed_wait(priv->loop, 1);
+     }
+     priv->stream_init_status |= PW_READY_FLAG_OPEN_COMPLETE;
+     PIPEWIRE_pw_thread_loop_unlock(priv->loop);
+@@ -1294,6 +1383,7 @@
+         }
+ 
+         pipewire_initialized = true;
++        include_monitors = SDL_GetHintBoolean(SDL_HINT_AUDIO_INCLUDE_MONITORS, false);
+ 
+         if (!hotplug_loop_init()) {
+             PIPEWIRE_Deinitialize();
+@@ -1317,13 +1407,10 @@
+     return true;
+ }
+ 
+-static bool PIPEWIRE_PREFERRED_Init(SDL_AudioDriverImpl *impl)
++// No stream is linked without a session manager, and where another sound server holds the hardware Pipewire has
++//  no sink. A session manager with a sink names the default one, so its name says that Pipewire can play.
++static bool pipewire_can_play(void)
+ {
+-    if (!PipewireInitialize(impl)) {
+-        return false;
+-    }
+-
+-    // run device detection but don't add any devices to SDL; we're just waiting to see if PipeWire sees any devices. If not, fall back to the next backend.
+     PIPEWIRE_pw_thread_loop_lock(hotplug_loop);
+ 
+     // Wait until the initial registry enumeration is complete
+@@ -1331,11 +1418,27 @@
+         PIPEWIRE_pw_thread_loop_wait(hotplug_loop);
+     }
+ 
+-    const bool no_devices = spa_list_is_empty(&hotplug_io_list);
++    const bool named = (pipewire_default_sink_id != NULL);
+ 
+     PIPEWIRE_pw_thread_loop_unlock(hotplug_loop);
+ 
+-    if (no_devices || !pipewire_core_version_at_least(1, 0, 0)) {
++    return named;
++}
++
++// The library of 1.0 crashed the program when a device left while others played; 1.4 and 1.6 did not.
++static bool pipewire_is_sound(void)
++{
++    return pipewire_core_version_at_least(1, 4, 0) && pipewire_library_at_least(1, 4);
++}
++
++static bool PIPEWIRE_PREFERRED_Init(SDL_AudioDriverImpl *impl)
++{
++    if (!PipewireInitialize(impl)) {
++        return false;
++    }
++
++    // If this can't play, fall back to the next backend.
++    if (!pipewire_can_play() || !pipewire_is_sound()) {
+         PIPEWIRE_Deinitialize();
+         return false;
+     }
+@@ -1345,7 +1448,19 @@
+ 
+ static bool PIPEWIRE_Init(SDL_AudioDriverImpl *impl)
+ {
+-    return PipewireInitialize(impl);
++    const char *asked = SDL_GetHint(SDL_HINT_AUDIO_DRIVER);
++
++    if (!PipewireInitialize(impl)) {
++        return false;
++    }
++
++    // Tried in its turn after PulseAudio, it must leave ALSA its turn. Asked for by name, it stays.
++    if ((!asked || !*asked) && (!pipewire_can_play() || !pipewire_is_sound())) {
++        PIPEWIRE_Deinitialize();
++        return false;
++    }
++
++    return true;
+ }
+ 
+ AudioBootStrap PIPEWIRE_PREFERRED_bootstrap = {

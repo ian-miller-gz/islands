@@ -55,6 +55,8 @@ static Status run(int count, char **arguments) {
     if (String(arguments[1]) == "knob") return knob();
     if (String(arguments[1]) == "ring") return reached();
     if (String(arguments[1]) == "scroll") return scrolled();
+    if (String(arguments[1]) == "accents") return accents();
+    if (String(arguments[1]) == "word") return worded();
     if (String(arguments[1]) == "graph") return graph();
     if (String(arguments[1]) == "phantom") return phantom();
     if (String(arguments[1]) == "pinned") return pinned();

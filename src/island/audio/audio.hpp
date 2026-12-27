@@ -39,6 +39,19 @@ struct Report {
   Whole granted = 0;
 };
 
+struct System {
+  String name;
+  String label;
+};
+
+constexpr STRING::Hot AUTOMATIC = "";
+
+auto choose(const String &system) -> Status;
+
+void poll();
+
+auto replugged() -> Flag;
+
 auto buffer(Whole frames) -> Status;
 
 void initialize();
@@ -135,6 +148,10 @@ namespace GET {
 auto queued(Handle stream) -> Whole;
 
 auto report() -> Report;
+
+auto systems() -> Vector<System>;
+
+auto label(const String &name) -> String;
 
 auto arrived(Handle stream) -> Whole;
 }  // namespace GET

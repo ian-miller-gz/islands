@@ -22,10 +22,11 @@
 
 void AUDIO::OUTPUT::feed(Handle stream, const Vector<Sample> &samples) {
   const auto *live = at(stream);
-  if (live)
-    SDL_PutAudioStreamData(
-      live->sdl, samples.data(),
-      static_cast<int>(samples.size() * sizeof(Sample)));
+  if (!live) return;
+  if (SDL_GetAudioStreamDevice(live->sdl) == BACKEND::SILENT) return;
+  SDL_PutAudioStreamData(
+    live->sdl, samples.data(),
+    static_cast<int>(samples.size() * sizeof(Sample)));
 }
 
 void AUDIO::OUTPUT::volume(Handle stream, Float gain) {

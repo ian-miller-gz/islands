@@ -26,4 +26,6 @@ void render();
 
 void prepare();
 
+void show(Flag on);
+
 }  // namespace SPLASH

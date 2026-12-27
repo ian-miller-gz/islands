@@ -63,7 +63,9 @@ auto AUDIO::OUTPUT::create(Whole rate, Whole channels, const String &device)
       .error("Stream refused: %s", SDL_GetError());
     return NONE;
   }
-  return seat({sdl, onto, channels});
+  Stream stream{sdl, onto, channels};
+  stream.name = device;
+  return seat(std::move(stream));
 }
 
 void AUDIO::OUTPUT::remove(Handle stream) {
@@ -79,12 +81,18 @@ void AUDIO::OUTPUT::remove() {
   BACKEND::quiet();
 }
 
-auto AUDIO::OUTPUT::rebind(BACKEND::Device from, BACKEND::Device to) -> Status {
+auto AUDIO::OUTPUT::rebind() -> Status {
   Status status = 0;
   for (auto &[id, live] : streams) {
-    if (live.device != from) continue;
-    live.device = to;
-    if (to != BACKEND::SILENT && !SDL_BindAudioStream(to, live.sdl)) status = 1;
+    const auto onto = BACKEND::sounding(live.name);
+    if (onto == live.device && SDL_GetAudioStreamDevice(live.sdl) == onto)
+      continue;
+    SDL_UnbindAudioStream(live.sdl);
+    live.device = onto;
+    if (onto != BACKEND::SILENT && SDL_BindAudioStream(onto, live.sdl))
+      continue;
+    SDL_ClearAudioStream(live.sdl);
+    status = 1;
   }
   return status;
 }

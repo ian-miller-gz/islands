@@ -1,0 +1,35 @@
+gui load: PASS
+gui place: PASS
+gui focus: PASS
+gui seat: PASS
+word laid: shows=un  café-bar, 3 caret=0,0 drawn=0,0
+word word: shows=un  café-bar, 3 caret=9,4 drawn=8,4
+word last letter: shows=un  café-bar, 3 caret=9,4 drawn=8,4
+word sign: shows=un  café-bar, 3 caret=13,10 drawn=12,9
+word blanks: shows=un  café-bar, 3 caret=4,2 drawn=4,2
+word near: shows=un  café-bar, 3 caret=9,4 drawn=8,4
+word apart: shows=un  café-bar, 3 caret=6,6 drawn=6,6
+word first letter: shows=un  café-bar, 3 caret=2,0 drawn=2,0
+word past the end: shows=un  café-bar, 3 caret=16,15 drawn=15,14
+word third click: shows=un  café-bar, 3 caret=6,6 drawn=6,6
+word late: shows=un  café-bar, 3 caret=6,6 drawn=6,6
+word replaced: shows=un  x-bar, 3 caret=5,5 drawn=5,5
+word nothing: shows=- caret=0,0 drawn=0,0
+word digits: shows=take12 b caret=6,0 drawn=6,0
+word low line: shows=a take_two caret=10,2 drawn=10,2
+word no-break: shows=un deux caret=2,0 drawn=2,0
+word wide blank: shows=一二　三 caret=6,0 drawn=2,0
+word quotes: shows=“mot” b caret=6,3 drawn=4,1
+word dash: shows=un—deux caret=2,0 drawn=2,0
+word activates: no
+word rests: shows=aaaaaaa bb caret=0,0 drawn=0,0
+word scrolled: shows=aaaaa bb c caret=10,8 drawn=8,6
+word dial: value=0.25
+word home: shows= café-bar  ñ caret=0,0 drawn=0,0
+word ahead 1: shows= café-bar  ñ caret=1,1 drawn=1,1
+word ahead 2: shows= café-bar  ñ caret=6,6 drawn=5,5
+word ahead 3: shows= café-bar  ñ caret=7,7 drawn=6,6
+word ahead 4: shows= café-bar  ñ caret=12,12 drawn=11,11
+word ahead 5: shows= café-bar  ñ caret=14,14 drawn=12,12
+word back 1: shows= café-bar  ñ caret=12,14 drawn=11,11
+word back 2: shows= café-bar  ñ caret=7,14 drawn=6,6

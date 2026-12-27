@@ -42,7 +42,7 @@ auto monitored() -> Flag {
 
 int main() {
   Status status = check("silent", silent());
-  COMMON::PLATFORM::assign("SDL_AUDIO_DRIVER", DUMMY);
+  COMMON::PLATFORM::assign("SDL_AUDIO_DRIVER", "dummy,disk");
   AUDIO::initialize();
   const Whole first = AUDIO::OUTPUT::create(RATE, STEREO);
   const Whole other = AUDIO::OUTPUT::create(SLOW, MONO);
@@ -59,6 +59,9 @@ int main() {
   status |= check("preferred", preferred());
   status |= check("monitored", monitored());
   status |= check("buffered", buffered());
+  status |= check("switched", switched());
+  status |= check("awaited", awaited());
   status |= check("removed", removed(first, other));
+  status |= check("retried", retried());
   return status;
 }

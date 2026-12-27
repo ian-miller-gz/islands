@@ -186,6 +186,13 @@ Status knob();
 
 Status scrolled();
 
+Status accents();
+void accented();
+
+Status worded();
+void kinds();
+void stepped();
+
 Status reached();
 
 namespace RING {

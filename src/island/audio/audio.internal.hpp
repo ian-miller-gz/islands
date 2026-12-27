@@ -29,6 +29,29 @@ extern Device playback;
 
 extern Map<String, Device> sounded;
 
+void renew(const Vector<Device> &roster);
+void relisten(const Vector<Device> &roster);
+
+void owe();
+
+void observe();
+
+auto changeable() -> Flag;
+
+auto runs(const String &name) -> Flag;
+
+auto answers(const String &system) -> Flag;
+
+auto leave() -> Device;
+
+void carry(Device from);
+
+auto guarded() -> Flag;
+
+void leash();
+
+auto stream(const SDL_AudioSpec &spec) -> SDL_AudioStream *;
+
 auto open() -> Status;
 
 auto open(Device want, const char *purpose) -> Device;
@@ -59,5 +82,9 @@ auto backlog(Handle clip) -> long;
 }  // namespace AUDIO::BACKEND
 
 namespace AUDIO::OUTPUT {
-auto rebind(BACKEND::Device from, BACKEND::Device to) -> Status;
+auto rebind() -> Status;
 }  // namespace AUDIO::OUTPUT
+
+namespace AUDIO::INPUT {
+auto rebind() -> Status;
+}  // namespace AUDIO::INPUT

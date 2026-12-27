@@ -1,3 +1,10 @@
+/* What a program of the engine keeps to itself. A cartridge is compiled on
+   the user's machine, often by another version of the compiler than the
+   engine was. Both carry their own copies of the standard library's
+   templates under the same names. Were the engine's offered, the loader would
+   give them to the cartridge, whose code expects its own: the insides of
+   std::format differ between GCC 13 and 15, and a cartridge crashed as it
+   loaded (0.4.25, 2026-12-26). Everything else stays offered. */
 {
   local:
     _ZNSt*; _ZNKSt*; _ZNOSt*; _ZNVSt*; _ZSt*;

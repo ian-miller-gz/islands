@@ -25,6 +25,8 @@ constexpr Whole SPAN = INPUT::KEYS::FUNCTION + 13;
 static std::array<Flag, SPAN> live{};
 static std::array<Flag, SPAN> current{};
 static std::array<Flag, SPAN> fresh{};
+static INPUT::Chord told;
+static INPUT::Chord folded;
 static Flag claimed = false;
 
 static auto slot(Whole codepoint) -> Whole {
@@ -37,9 +39,14 @@ void INPUT::KEYS::press(Whole codepoint, Flag down) {
   if (codepoint < SPAN) live[codepoint] = down;
 }
 
+void INPUT::KEYS::modify(Chord chord) { told = chord; }
+
+auto INPUT::KEYS::standing() -> Chord { return told; }
+
 void INPUT::KEYS::claim(Flag owned) { claimed = owned; }
 
 void INPUT::KEYS::frame() {
+  folded = told;
   for (Whole code = 0; code < SPAN; code += 1) {
     fresh[code] = live[code] && !current[code];
     current[code] = live[code];
@@ -54,4 +61,8 @@ auto INPUT::GET::held(Whole codepoint) -> Flag {
 auto INPUT::GET::pressed(Whole codepoint) -> Flag {
   const auto code = slot(codepoint);
   return (code >= KEYS::FUNCTION || !claimed) && fresh[code];
+}
+
+auto INPUT::GET::chord() -> INPUT::Chord {
+  return claimed ? INPUT::Chord{} : folded;
 }

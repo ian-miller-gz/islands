@@ -56,6 +56,7 @@ void seat(Handle document, Document &entry, Whole hit);
 auto typeable(const Node &node) -> Flag;
 
 void land(Handle document, Document &entry, Whole index, Float x);
+void choose(Handle document, Document &entry, Whole index);
 void trace(Handle document, Document &entry, Float x);
 
 void accept(Handle document, Document &entry, Whole index, Float x, Float y);

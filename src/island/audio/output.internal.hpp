@@ -32,6 +32,7 @@ struct Stream {
   Pull pull = nullptr;
   void *listener = nullptr;
   Vector<Sample> scratch;
+  String name;
 };
 
 auto refused(Whole rate, Whole channels) -> Flag;

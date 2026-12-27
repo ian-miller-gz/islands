@@ -50,7 +50,7 @@ auto AUDIO::BACKEND::arm(
   Handle id, const SDL_AudioSpec &spec, const void *data, int bytes, Flag loop,
   Float gain) -> Flag {
   auto &logger = LOGGER::get(category + "play");
-  auto *sdl = SDL_CreateAudioStream(&spec, &spec);
+  auto *sdl = stream(spec);
   if (!sdl || !SDL_BindAudioStreams(AUDIO::BACKEND::playback, &sdl, 1)) {
     logger.error("Play refused: %s", SDL_GetError());
     if (sdl) SDL_DestroyAudioStream(sdl);

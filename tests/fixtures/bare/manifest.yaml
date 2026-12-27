@@ -1,0 +1,6 @@
+name: Bare
+entry: libcompose.so
+version: 5
+listen: true
+splash: true
+size: 640x480

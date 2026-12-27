@@ -56,10 +56,11 @@ static auto query(AUDIO::BACKEND::Device device) -> AUDIO::Report {
 auto AUDIO::BACKEND::open() -> Status {
   auto &logger = LOGGER::get(category + "open");
   ::hint();
-  playback = SDL_OpenAudioDevice(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, nullptr);
+  playback = open(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, "open");
   ::given = ::query(playback);
   if (playback == SILENT) {
     logger.warn("Failed to open audio device: %s", SDL_GetError());
+    owe();
     return 1;
   }
   const String stated = ::given.asked == UNSTATED
@@ -77,16 +78,10 @@ auto AUDIO::buffer(Whole frames) -> Status {
   ::asked = frames;
   ::hint();
   if (!SDL_WasInit(SDL_INIT_AUDIO)) return 0;
-  const auto standing = BACKEND::sounded;
   const auto from = BACKEND::playback;
   BACKEND::quiet();
   if (from != BACKEND::SILENT) SDL_CloseAudioDevice(from);
   Status status = BACKEND::open();
-  status |= OUTPUT::rebind(from, BACKEND::playback);
-  status |= BACKEND::rebind(from, BACKEND::playback);
-  for (const auto &[name, was] : standing) {
-    const auto now = BACKEND::sounding(name);
-    status |= now == BACKEND::SILENT ? 1 : OUTPUT::rebind(was, now);
-  }
-  return status;
+  status |= OUTPUT::rebind();
+  return status | BACKEND::rebind(from, BACKEND::playback);
 }

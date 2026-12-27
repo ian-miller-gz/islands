@@ -40,10 +40,9 @@ auto joined(const Vector<String> &arguments) -> String {
 }
 
 void fed(GUI::Handle document, const String &text) {
-  for (const Char letter : text)
+  for (Whole next = 0; next < text.size();)
     ISLAND::SHELL::fed(
-      document, INPUT::KEYS::Event{
-                  INPUT::KEYS::TEXT, static_cast<unsigned char>(letter)});
+      document, {INPUT::KEYS::TEXT, UNICODE::decode(text, next)});
 }
 
 }  // namespace
@@ -64,7 +63,8 @@ void type(::SHELL::Session &session) {
   const auto text = joined(session.arguments);
   if (composing()) {
     fed(GUI::NONE, text);
-    return session.print(std::format("type{} count={}", LANE, text.size()));
+    return session.print(
+      std::format("type{} count={}", LANE, UNICODE::columns(text)));
   }
   const auto document = resolve(session);
   if (document == GUI::NONE) return;

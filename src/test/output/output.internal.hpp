@@ -39,3 +39,7 @@ auto pulled() -> Flag;
 auto named() -> Flag;
 auto preferred() -> Flag;
 auto buffered() -> Flag;
+
+auto switched() -> Flag;
+auto awaited() -> Flag;
+auto retried() -> Flag;

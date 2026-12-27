@@ -18,6 +18,7 @@
 #pragma endregion
 #include <island/gui/backend/native/native.hpp>
 #include <island/gui/backend/native/kinds.internal.hpp>
+#include <island/gui/events.field.internal.hpp>
 #include <island/graphics/text/text.hpp>
 
 namespace NATIVE = GUI::BACKEND::NATIVE;
@@ -26,16 +27,15 @@ namespace STATE = GUI::STATE;
 auto GUI::BACKEND::caret(Handle document, Whole node, Float x) -> Whole {
   constexpr Float HALF = 0.5f;
   const auto &entry = STATE::documents[document].nodes[node];
-  const auto end = entry.properties.text.size();
+  const auto &run = entry.properties.text;
   const auto found = NATIVE::mirrors.find(document);
   if (found == NATIVE::mirrors.end() || node >= found->second.slots.size())
-    return end;
+    return run.size();
   const auto &slot = found->second.slots[node];
   const Float advance = GFX::TEXT::GET::advance(NATIVE::lettered(entry, slot));
-  if (advance <= 0.0f) return end;
+  if (advance <= 0.0f) return run.size();
   const Float from = slot.x + GUI::KINDS::inset(entry, slot);
   const Float across = (x - from) / advance + static_cast<Float>(slot.shift);
   if (across <= 0.0f) return 0;
-  const auto landed = static_cast<Whole>(across + HALF);
-  return landed < end ? landed : end;
+  return GUI::FIELD::offset(run, static_cast<Whole>(across + HALF));
 }

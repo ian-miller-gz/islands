@@ -17,13 +17,31 @@
  ============================================================================*/
 #pragma endregion
 #include <island/input.hpp>
+#include <optional>
 #include <utility>
 
 static Vector<INPUT::KEYS::Event> queued;
 
-void INPUT::KEYS::push(const Event &event) { queued.push_back(event); }
+static std::optional<Whole> struck;
 
-auto INPUT::KEYS::drain() -> Vector<Event> { return std::exchange(queued, {}); }
+void INPUT::KEYS::push(const Event &event) {
+  if (event.action == TEXT && event.control && event.alt)
+    struck = queued.size();
+  queued.push_back(event);
+}
+
+void INPUT::KEYS::stroke() { struck.reset(); }
+
+void INPUT::KEYS::write(Whole codepoint) {
+  if (struck) queued.erase(queued.begin() + *struck);
+  struck.reset();
+  push({TEXT, codepoint});
+}
+
+auto INPUT::KEYS::drain() -> Vector<Event> {
+  struck.reset();
+  return std::exchange(queued, {});
+}
 
 auto INPUT::KEYS::chorded(const Event &event) -> Flag {
   return event.control || event.shift || event.alt;

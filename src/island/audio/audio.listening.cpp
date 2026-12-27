@@ -18,6 +18,7 @@
 #pragma endregion
 #include <SDL3/SDL.h>
 
+#include <algorithm>
 #include <island/audio/audio.hpp>
 #include <island/audio/audio.internal.hpp>
 #include <common.hpp>
@@ -25,6 +26,7 @@
 static const String category = "~/island/audio::";
 
 static Map<String, AUDIO::BACKEND::Device> heard;
+static Map<String, AUDIO::BACKEND::Device> origins;
 
 static auto resolved(const String &name) -> AUDIO::BACKEND::Device {
   if (name.empty()) return SDL_AUDIO_DEVICE_DEFAULT_RECORDING;
@@ -57,10 +59,22 @@ auto AUDIO::BACKEND::listening(const String &name) -> Device {
   const Device stood = open(want, "listening");
   if (stood == SILENT) {
     logger.warn("Failed to open recording device: %s", SDL_GetError());
+    if (!name.empty()) owe();
     return SILENT;
   }
   ::heard[name] = stood;
+  ::origins[name] = want;
   return stood;
+}
+
+void AUDIO::BACKEND::relisten(const Vector<Device> &roster) {
+  std::erase_if(::heard, [&](const auto &row) {
+    const auto &[name, device] = row;
+    if (name.empty() || std::ranges::contains(roster, ::origins[name]))
+      return false;
+    SDL_CloseAudioDevice(device);
+    return true;
+  });
 }
 
 auto AUDIO::BACKEND::recorders() -> Whole { return ::heard.size(); }

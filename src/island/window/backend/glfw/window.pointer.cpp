@@ -34,9 +34,8 @@ static void button(GLFWwindow *held, int button, int action, int mods) {
   WINDOW::BACKEND::GLFW::stir();
   WINDOW::BACKEND::GLFW::stand(held);
   const Flag down = action == GLFW_PRESS;
-  const INPUT::Chord chord = {
-    (mods & GLFW_MOD_CONTROL) != 0, (mods & GLFW_MOD_SHIFT) != 0,
-    (mods & GLFW_MOD_ALT) != 0};
+  const INPUT::Chord chord = WINDOW::BACKEND::GLFW::read(held, mods);
+  INPUT::KEYS::modify(chord);
   if (button == GLFW_MOUSE_BUTTON_LEFT)
     INPUT::POINTER::press(INPUT::POINTER::LEFT, down, chord);
   if (button == GLFW_MOUSE_BUTTON_MIDDLE)
@@ -45,8 +44,9 @@ static void button(GLFWwindow *held, int button, int action, int mods) {
     INPUT::POINTER::press(INPUT::POINTER::RIGHT, down, chord);
 }
 
-static void focus(GLFWwindow *, int focused) {
+static void focus(GLFWwindow *held, int focused) {
   WINDOW::BACKEND::GLFW::stir();
+  WINDOW::BACKEND::GLFW::focus(held, focused == GLFW_TRUE);
   if (focused == GLFW_TRUE) return;
   INPUT::POINTER::press(INPUT::POINTER::LEFT, false);
   INPUT::POINTER::press(INPUT::POINTER::MIDDLE, false);
@@ -56,18 +56,16 @@ static void focus(GLFWwindow *, int focused) {
 static void wheel(GLFWwindow *held, double, double vertical) {
   WINDOW::BACKEND::GLFW::stir();
   WINDOW::BACKEND::GLFW::stand(held);
-  const Flag control = glfwGetKey(held, GLFW_KEY_LEFT_CONTROL) == GLFW_PRESS ||
-                       glfwGetKey(held, GLFW_KEY_RIGHT_CONTROL) == GLFW_PRESS;
-  const Flag shift = glfwGetKey(held, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS ||
-                     glfwGetKey(held, GLFW_KEY_RIGHT_SHIFT) == GLFW_PRESS;
-  INPUT::POINTER::scroll(static_cast<Float>(vertical), control, shift);
+  const INPUT::Chord chord = INPUT::KEYS::standing();
+  INPUT::POINTER::scroll(
+    static_cast<Float>(vertical), chord.control, chord.shift);
 }
 
 void WINDOW::BACKEND::GLFW::track(GLFWwindow *held) {
   glfwSetCursorPosCallback(held, &motion);
   glfwSetMouseButtonCallback(held, &button);
   glfwSetScrollCallback(held, &wheel);
-  glfwSetWindowFocusCallback(held, &focus);
+  glfwSetWindowFocusCallback(held, &::focus);
 }
 
 void WINDOW::BACKEND::capture(Flag on) {

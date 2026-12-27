@@ -70,7 +70,7 @@ changed:
   golds: [metrics.wire]
 - prefix: tests/fixtures/
   pytest: [tests/relations, cartridges/.test/messages/tests]
-  golds: [requirements]
+  golds: [requirements, splash]
 - prefix: cartridges/.test/messages/
   pytest: [cartridges/.test/messages/tests]
   golds: [messages, metrics.wire]
@@ -87,11 +87,16 @@ changed:
 - prefix: src/island/gui/
   pytest: [src/test/gui/tests]
   golds: [gui, events, graph, wire, route, wheel, keyed, sac, letters, order, orphans,
-    saved, turn, beside, tip, lifecycle, rml, strokes, ring, scroll]
+    saved, turn, beside, tip, lifecycle, rml, strokes, ring, scroll, accents, word,
+    splash]
 - prefix: src/test/gui/
   pytest: [src/test/gui/tests]
   golds: [gui, events, graph, wire, route, wheel, keyed, sac, letters, order, orphans,
-    saved, turn, beside, tip, rml, strokes, ring, scroll]
+    saved, turn, beside, tip, rml, strokes, ring, scroll, accents, word]
+- prefix: src/test/chord/
+  golds: [chord]
+- prefix: src/test/keyboard/
+  golds: [keyboard]
 - prefix: assets/shaders/src/gui.
   pytest: [src/test/gui/tests]
   golds: [gui, events, graph, wire, route, wheel, keyed, sac, letters, order, orphans,

@@ -36,6 +36,10 @@ void hover(::SHELL::Session &session);
 
 void hand(::SHELL::Session &session);
 
+void chord(::SHELL::Session &session);
+
+void notch(::SHELL::Session &session);
+
 void files(::SHELL::Session &session);
 
 auto settings() -> const Vector<::SHELL::ENGINE::Setting> &;
@@ -47,6 +51,8 @@ auto set(const String &value) -> Flag;
 
 namespace DRIVE {
 auto composed(const String &name, INPUT::KEYS::Event &event) -> Flag;
+
+void settle(INPUT::KEYS::Event &event);
 
 auto held(const String &said, const INPUT::KEYS::Event &event, Flag &lifted)
   -> Flag;

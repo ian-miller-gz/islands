@@ -23,6 +23,7 @@
 #include <common/types.hpp>
 #include <common/string.hpp>
 #include <common/io.hpp>
+#include <common/disk.hpp>
 #include <common/time.hpp>
 #include <common/clock.hpp>
 #include <common/constants.hpp>

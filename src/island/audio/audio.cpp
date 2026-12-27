@@ -32,6 +32,9 @@ static constexpr STRING::Hot INCLUDED = "1";
 void AUDIO::initialize() {
   auto &logger = LOGGER::get(category + "initialize");
   SDL_SetHint(SDL_HINT_AUDIO_INCLUDE_MONITORS, ::INCLUDED);
+  BACKEND::observe();
+  if (BACKEND::guarded())
+    SDL_SetHint(SDL_HINT_THREAD_FORCE_REALTIME_TIME_CRITICAL, ::INCLUDED);
   if (!SDL_InitSubSystem(SDL_INIT_AUDIO)) {
     logger.warn("Failed to open audio device: %s", SDL_GetError());
     BACKEND::wake();
@@ -43,11 +46,13 @@ void AUDIO::initialize() {
 
 auto AUDIO::BACKEND::open(Device want, const char *purpose)
   -> AUDIO::BACKEND::Device {
-  const auto native = SDL_OpenAudioDevice(want, nullptr);
-  if (native != AUDIO::BACKEND::SILENT) return native;
   SDL_AudioSpec spec = {};
   int frames = 0;
-  if (!SDL_GetAudioDeviceFormat(want, &spec, &frames)) return native;
+  const Flag told = SDL_GetAudioDeviceFormat(want, &spec, &frames);
+  if (!told || spec.channels <= static_cast<int>(LANES)) {
+    const auto native = SDL_OpenAudioDevice(want, nullptr);
+    if (native != AUDIO::BACKEND::SILENT || !told) return native;
+  }
   static constexpr int WIDTHS[] = {8, 2};
   for (const int width : WIDTHS) {
     if (spec.channels <= width) continue;
@@ -56,21 +61,9 @@ auto AUDIO::BACKEND::open(Device want, const char *purpose)
     if (opened == AUDIO::BACKEND::SILENT) continue;
     LOGGER::get(category + purpose)
       .warn(
-        "Device opened at %d of its %d lanes: the system refused the wider",
-        width, spec.channels);
+        "Device opened at %d of its %d lanes: the system takes no wider", width,
+        spec.channels);
     return opened;
   }
   return AUDIO::BACKEND::SILENT;
-}
-
-auto AUDIO::BACKEND::bind(Whole rate, Whole channels, Device onto)
-  -> SDL_AudioStream * {
-  SDL_AudioSpec spec = {
-    .format = SDL_AUDIO_S16LE,
-    .channels = static_cast<int>(channels),
-    .freq = static_cast<int>(rate)};
-  auto *stream = SDL_CreateAudioStream(&spec, &spec);
-  if (stream && SDL_BindAudioStreams(onto, &stream, 1)) return stream;
-  if (stream) SDL_DestroyAudioStream(stream);
-  return nullptr;
 }

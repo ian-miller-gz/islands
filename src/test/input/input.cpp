@@ -72,7 +72,7 @@ static auto several(Whole standing) -> Flag {
 
 int main() {
   Status status = check("silent", silent());
-  COMMON::PLATFORM::assign("SDL_AUDIO_DRIVER", "dummy");
+  COMMON::PLATFORM::assign("SDL_AUDIO_DRIVER", "dummy,disk");
   AUDIO::initialize();
   status |= check("deferred", deferred());
   const Whole first = AUDIO::INPUT::create(RATE, STEREO);
@@ -88,5 +88,6 @@ int main() {
   status |= check("missing", missing());
   status |= check("driven", driven());
   status |= check("removed", removed(first, other));
+  status |= check("switched", switched());
   return status;
 }

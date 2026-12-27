@@ -26,7 +26,7 @@
 namespace {
 GUI::Handle chrome = GUI::NONE;
 Flag holding = false;
-Flag lowered = false;
+Flag shown = true;
 Float clicked = 0;
 Whole polled = 0;
 constexpr Float DOUBLE = 0.4f;
@@ -75,9 +75,9 @@ void refresh() {
   GUI::set(
     chrome, SPLASH::SWELL,
     GUI::Text{WINDOW::GET::maximized() ? SWOLLEN : PLAIN});
-  if (WINDOW::GET::fullscreen() == lowered) return;
-  lowered = !lowered;
-  GUI::set(chrome, SPLASH::SHELL, GUI::Visibility{!lowered});
+  GUI::set(
+    chrome, SPLASH::SHELL,
+    GUI::Visibility{shown && !WINDOW::GET::fullscreen()});
 }
 
 void graft() {
@@ -93,6 +93,8 @@ void graft() {
 void SPLASH::prepare() {
   if (CARTRIDGE::splash) compose();
 }
+
+void SPLASH::show(Flag on) { ::shown = on; }
 
 void SPLASH::render() {
   if (!CARTRIDGE::splash) return;

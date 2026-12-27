@@ -1,0 +1,28 @@
+gui load: PASS
+gui place: PASS
+gui focus: PASS
+gui seat: PASS
+accents types: shows=aé€😀z caret=11,11 drawn=5,5
+accents left: shows=aé€😀z caret=10,10 drawn=4,4
+accents left again: shows=aé€😀z caret=6,6 drawn=3,3
+accents selects: shows=aé€😀z caret=3,6 drawn=2,2
+accents replaces: shows=aéą😀z caret=5,5 drawn=3,3
+accents erases: shows=aé😀z caret=3,3 drawn=2,2
+accents deletes: shows=aéz caret=3,3 drawn=2,2
+accents home: shows=aéz caret=0,0 drawn=0,0
+accents right: shows=aéz caret=3,3 drawn=2,2
+accents reaches: shows=aé€😀z caret=6,1 drawn=3,1
+accents copies: shows=aé€😀z caret=6,1 drawn=3,1
+gui copied whole: PASS
+accents pastes: shows=aąó.😀z caret=6,6 drawn=4,4
+accents leaves: shows=aąó.😀z caret=6,6 drawn=4,4
+gui passed on: PASS
+accents set inside: shows=aé€😀z caret=1,3 drawn=1,1
+accents run inside: shows=é caret=0,0 drawn=0,0
+accents broken byte goes: shows=az caret=1,1 drawn=1,1
+accents fits: shows=éééééééééé caret=20,20 drawn=10,10
+accents follows: shows=ghîjklmñôp caret=22,22 drawn=10,10
+accents lands: shows=ghîjklmñôp caret=14,14 drawn=4,4
+accents grabs: shows=ghîjklmñôp caret=14,14 drawn=4,4
+accents sweeps: shows=çdéfghîjkl caret=6,14 drawn=2,2
+accents kept: shows=çdéfghîjkl caret=6,14 drawn=2,2
