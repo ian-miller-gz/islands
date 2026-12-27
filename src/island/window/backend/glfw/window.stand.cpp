@@ -40,7 +40,21 @@ void WINDOW::BACKEND::GLFW::stand(GLFWwindow *held) {
   INPUT::POINTER::stand(number(held));
   double x = 0, y = 0;
   glfwGetCursorPos(held, &x, &y);
-  INPUT::POINTER::move(static_cast<Float>(x), static_cast<Float>(y));
+  move(held, x, y);
+}
+
+auto WINDOW::BACKEND::GLFW::ratio(GLFWwindow *held) -> Ratio {
+  int width = 0, height = 0, wide = 0, high = 0;
+  glfwGetWindowSize(held, &width, &height);
+  glfwGetFramebufferSize(held, &wide, &high);
+  if (width <= 0 || height <= 0 || wide <= 0 || high <= 0) return {};
+  return {double(wide) / width, double(high) / height};
+}
+
+void WINDOW::BACKEND::GLFW::move(GLFWwindow *held, double x, double y) {
+  const Ratio ratio = GLFW::ratio(held);
+  INPUT::POINTER::move(
+    static_cast<Float>(x * ratio.x), static_cast<Float>(y * ratio.y));
 }
 
 #endif

@@ -22,6 +22,8 @@
 #if SR_WINDOW_BACKEND == SR_GLFW
 #define GLFW_INCLUDE_VULKAN
 #include <island/input.hpp>
+#include <algorithm>
+#include <cmath>
 #include <island/window/backend/glfw/window.internal.hpp>
 
 namespace {
@@ -55,7 +57,11 @@ auto WINDOW::BACKEND::EXTRAS::open(
   if (width <= 0 || height <= 0) return false;
   glfwWindowHint(GLFW_VISIBLE, visible ? GLFW_TRUE : GLFW_FALSE);
   glfwWindowHint(GLFW_DECORATED, GLFW_TRUE);
-  auto *made = glfwCreateWindow(width, height, title, nullptr, nullptr);
+  const GLFW::Ratio ratio = GLFW::ratio(GLFW::window);
+  auto *made = glfwCreateWindow(
+    std::max(1, static_cast<int>(std::lround(width / ratio.x))),
+    std::max(1, static_cast<int>(std::lround(height / ratio.y))), title,
+    nullptr, nullptr);
   if (made == nullptr) return false;
   GLFW::wire(made);
   GLFW::track(made);
@@ -78,7 +84,7 @@ void WINDOW::BACKEND::EXTRAS::raise(Whole window) {
 }
 
 void WINDOW::BACKEND::EXTRAS::resize(Whole window, int width, int height) {
-  if (auto *extra = ::held(window)) glfwSetWindowSize(extra, width, height);
+  if (auto *extra = ::held(window)) GLFW::fit(extra, width, height);
 }
 
 void WINDOW::BACKEND::EXTRAS::sweep() {

@@ -75,5 +75,14 @@ void stand(GLFWwindow *held);
 
 auto reporting() -> GLFWwindow *;
 
+struct Ratio {
+  double x = 1, y = 1;
+};
+auto ratio(GLFWwindow *held) -> Ratio;
+
+void move(GLFWwindow *held, double x, double y);
+
+void fit(GLFWwindow *held, int width, int height);
+
 void dress(GLFWcursor *cursor);
 }  // namespace WINDOW::BACKEND::GLFW

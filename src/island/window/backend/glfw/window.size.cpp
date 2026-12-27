@@ -19,11 +19,19 @@
 #include <island/window/backend.hpp>
 
 #if SR_WINDOW_BACKEND == SR_GLFW
+#include <cmath>
 #include <island/window/backend/glfw/window.internal.hpp>
 
 void WINDOW::BACKEND::resize(Whole w, Whole h) {
   if (!GET::live() || GET::fullscreen()) return;
-  glfwSetWindowSize(GLFW::window, static_cast<int>(w), static_cast<int>(h));
+  GLFW::fit(GLFW::window, static_cast<int>(w), static_cast<int>(h));
+}
+
+void WINDOW::BACKEND::GLFW::fit(GLFWwindow *held, int width, int height) {
+  const Ratio ratio = GLFW::ratio(held);
+  glfwSetWindowSize(
+    held, static_cast<int>(std::lround(width / ratio.x)),
+    static_cast<int>(std::lround(height / ratio.y)));
 }
 
 #endif

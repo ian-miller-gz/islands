@@ -38,6 +38,8 @@ int glfwWindowShouldClose(GLFWwindow *) { return GLFW_FALSE; }
 void glfwWindowHint(int, int) {}
 void glfwDestroyWindow(GLFWwindow *) {}
 void glfwGetCursorPos(GLFWwindow *, double *x, double *y) { *x = *y = 0; }
+void glfwGetWindowSize(GLFWwindow *, int *w, int *h) { *w = *h = 1; }
+void glfwGetFramebufferSize(GLFWwindow *, int *w, int *h) { *w = *h = 1; }
 
 GLFWwindow *glfwCreateWindow(
   int, int, const char *, GLFWmonitor *, GLFWwindow *) {
