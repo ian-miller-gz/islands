@@ -443,6 +443,18 @@ builds:
     links:
       - src/common
       - src/island/input
+  - name: chord
+    path: src/test/chord
+    links:
+      - src/common
+      - src/island/input
+  - name: keyboard
+    path: src/test/keyboard
+    links:
+      - src/common
+      - src/logger
+      - src/island/input
+      - src/island/window
   - name: worn
     path: src/test/worn
     links:
@@ -462,6 +474,10 @@ builds:
       - src/shell/os/screen
   - name: unicode
     path: src/test/unicode
+    links:
+      - src/common
+  - name: disk
+    path: src/test/disk
     links:
       - src/common
   - name: string
@@ -616,6 +632,14 @@ variants:
       island/window/backend/glfw/window.chrome.windows.cpp: SR_WINDOWS
       island/window/backend/glfw/window.drop.posix.cpp: SR_POSIX
       island/window/backend/glfw/window.drop.windows.cpp: SR_WINDOWS
+      island/window/backend/glfw/window.keys.posix.cpp: SR_POSIX
+      island/window/backend/glfw/window.keys.wayland.cpp: SR_POSIX
+      island/window/backend/glfw/window.wayland.cpp: SR_POSIX
+      island/window/backend/glfw/window.wayland.seat.cpp: SR_POSIX
+      island/window/backend/glfw/window.keys.windows.cpp: SR_WINDOWS
+      test/keyboard/glfw/compositor.cpp: SR_POSIX
+      test/keyboard/glfw/composed.cpp: SR_POSIX
+      test/keyboard/glfw/dead.windows.cpp: SR_WINDOWS
       island/window/notice/notice.posix.cpp: SR_POSIX
       island/window/notice/notice.posix.bus.cpp: SR_POSIX
       island/window/notice/notice.windows.cpp: SR_WINDOWS
@@ -624,6 +648,10 @@ variants:
       network/sockets/wait/windows: SR_WINDOWS
       network/web/backend/native/trust/posix: SR_POSIX
       network/web/backend/native/trust/windows: SR_WINDOWS
+      island/audio/audio.answers.posix.cpp: SR_POSIX
+      island/audio/audio.guard.posix.cpp: SR_POSIX
+      island/audio/audio.served.posix.cpp: SR_POSIX
+      island/audio/audio.plain.cpp: [SR_WINDOWS, SR_WEB]
   - selector: SR_LINKAGE
     options:
       reef/load.static.cpp: SR_STATIC
@@ -637,6 +665,8 @@ variants:
       glfw3: SR_GLFW
       test/embed/embed.cpp: SR_GLFW
       test/embed/embed.probe.cpp: SR_GLFW
+      test/keyboard/sdl: SR_SDL3
+      test/keyboard/web: SR_WEB
   - selector: SR_OVERLAY_BACKEND
     options:
       island/overlay/backend/none: SR_NONE

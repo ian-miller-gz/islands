@@ -19,6 +19,7 @@
 #include <cartridge.hpp>
 #include <island.hpp>
 #include <island/run.hpp>
+#include <island/splash/splash.hpp>
 #include <console.hpp>
 #include <logger.hpp>
 #include <network.hpp>
@@ -41,6 +42,7 @@ void ISLAND::reload() {
   TERMINAL::FOCUS::reset();
   GUI::reset();
   GUI::DIALOG::close();
+  SPLASH::show(true);
   TOPICS::reset();
   METRICS::reset();
   TERMINAL::reset();

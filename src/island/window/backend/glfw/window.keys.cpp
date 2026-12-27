@@ -25,7 +25,7 @@
 
 static void character(GLFWwindow *, unsigned int codepoint) {
   WINDOW::BACKEND::GLFW::stir();
-  INPUT::KEYS::push({INPUT::KEYS::TEXT, codepoint});
+  INPUT::KEYS::write(codepoint);
 }
 
 static auto ascii(int key) -> Whole {
@@ -36,12 +36,10 @@ static auto ascii(int key) -> Whole {
   return 0;
 }
 
-static void navigate(int key, int mods) {
+static void navigate(int key, const INPUT::Chord &chord) {
   using namespace INPUT::KEYS;
-  const auto move = [mods](Action action, Whole code = 0) {
-    push(
-      {action, code, (mods & GLFW_MOD_CONTROL) != 0,
-       (mods & GLFW_MOD_SHIFT) != 0, (mods & GLFW_MOD_ALT) != 0});
+  const auto move = [&chord](Action action, Whole code = 0) {
+    push({action, code, chord.control, chord.shift, chord.alt});
   };
   if (key == GLFW_KEY_LEFT) move(LEFT);
   if (key == GLFW_KEY_RIGHT) move(RIGHT);
@@ -56,16 +54,20 @@ static void navigate(int key, int mods) {
     move(HOTKEY, static_cast<Whole>(key - GLFW_KEY_F1 + 1));
 }
 
-static void special(int key, int mods) {
+static void special(int key, const INPUT::Chord &chord) {
   using namespace INPUT::KEYS;
   if (key == GLFW_KEY_TAB) push({TEXT, TAB});
   if (key == GLFW_KEY_ESCAPE) push({TEXT, ESCAPE});
-  if ((mods & GLFW_MOD_CONTROL) && WINDOW::BACKEND::GLFW::chordable(key))
-    push({TEXT, static_cast<Whole>(key), true, (mods & GLFW_MOD_SHIFT) != 0});
+  if (!chord.control || (chord.alt && WINDOW::BACKEND::GLFW::dead())) return;
+  if (const Whole code = WINDOW::BACKEND::GLFW::coded(key))
+    push({TEXT, code, true, chord.shift, chord.alt});
 }
 
-static void key(GLFWwindow *, int key, int, int action, int mods) {
+static void key(GLFWwindow *held, int key, int, int action, int mods) {
   WINDOW::BACKEND::GLFW::stir();
+  INPUT::KEYS::stroke();
+  const auto chord = WINDOW::BACKEND::GLFW::read(held, mods);
+  WINDOW::BACKEND::GLFW::change(held, key, chord);
   if (action != GLFW_REPEAT) {
     if (const auto code = ascii(key))
       INPUT::KEYS::press(code, action == GLFW_PRESS);
@@ -76,10 +78,12 @@ static void key(GLFWwindow *, int key, int, int action, int mods) {
   }
   if (action != GLFW_PRESS && action != GLFW_REPEAT) return;
   if (key == GLFW_KEY_ENTER || key == GLFW_KEY_KP_ENTER)
-    INPUT::KEYS::push({INPUT::KEYS::ENTER});
+    INPUT::KEYS::push(
+      {INPUT::KEYS::ENTER, 0, false, false, false, chord,
+       key == GLFW_KEY_KP_ENTER});
   if (key == GLFW_KEY_BACKSPACE) INPUT::KEYS::push({INPUT::KEYS::ERASE});
-  navigate(key, mods);
-  special(key, mods);
+  navigate(key, chord);
+  special(key, chord);
 }
 
 void WINDOW::BACKEND::GLFW::wire(GLFWwindow *held) {

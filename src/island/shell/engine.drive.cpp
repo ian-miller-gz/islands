@@ -17,7 +17,6 @@
  ============================================================================*/
 #pragma endregion
 #include <island/shell/engine.drive.internal.hpp>
-#include <algorithm>
 #include <format>
 #include <generated/profile.hpp>
 #include <generated/values.hpp>
@@ -242,16 +241,33 @@ void drag(::SHELL::Session &session) {
   session.print("drag " + id + said(chord) + " events=" + tail(document, from));
 }
 
+struct Turning {
+  Flag control = false, shift = false;
+  String strange;
+};
+
+auto turning(const Vector<String> &arguments) -> Turning {
+  Turning said;
+  for (Whole index = 3; index < arguments.size(); index += 1) {
+    const auto &word = arguments[index];
+    if (word == "control")
+      said.control = true;
+    else if (word == "shift")
+      said.shift = true;
+    else if (said.strange.empty())
+      said.strange = word;
+  }
+  return said;
+}
+
 void wheel(::SHELL::Session &session) {
   if (session.arguments.size() < 3)
     return session.print("usage: wheel <id> <turns> [control] [shift]");
   const auto document = resolve(session);
   if (document == GUI::NONE) return;
   const auto &id = session.arguments[1];
-  const auto chords = session.arguments.begin() + 3;
-  const auto end = session.arguments.end();
-  const Flag control = std::find(chords, end, "control") != end;
-  const Flag shift = std::find(chords, end, "shift") != end;
+  const auto [control, shift, strange] = turning(session.arguments);
+  if (!strange.empty()) return session.print("unknown chord: " + strange);
   GUI::stage(document);
   const auto from = GUI::GET::events(document).size();
   if (
@@ -266,6 +282,16 @@ void wheel(::SHELL::Session &session) {
       shift ? " shift=true" : "", tail(document, from)));
 }
 
+auto trailing(
+  const Vector<String> &arguments, INPUT::KEYS::Event &event, Flag &lifted)
+  -> String {
+  Whole count = arguments.size();
+  if (count > 2 && DRIVE::held(arguments[count - 1], event, lifted)) count -= 1;
+  for (Whole index = 2; index < count; index += 1)
+    if (!chorded(arguments[index], event)) return arguments[index];
+  return {};
+}
+
 void key(::SHELL::Session &session) {
   if (session.arguments.size() < 2)
     return session.print("usage: key <name> [ctrl] [shift] [alt] [down|up]");
@@ -273,25 +299,22 @@ void key(::SHELL::Session &session) {
   INPUT::KEYS::Event event;
   if (!DRIVE::composed(name, event))
     return session.print("unknown key: " + name);
-  Whole count = session.arguments.size();
   Flag lifted = false;
-  if (count > 2 && DRIVE::held(session.arguments[count - 1], event, lifted))
-    count -= 1;
-  for (Whole index = 2; index < count; index += 1)
-    if (!chorded(session.arguments[index], event))
-      return session.print("unknown chord: " + session.arguments[index]);
+  const String strange = trailing(session.arguments, event, lifted);
+  if (!strange.empty()) return session.print("unknown chord: " + strange);
   if (lifted) return session.print("key " + name + " up");
+  const String words = said(event);
+  DRIVE::settle(event);
   if (composing()) {
     fed(GUI::NONE, event);
-    return session.print("key " + name + said(event) + LANE);
+    return session.print("key " + name + words + LANE);
   }
   const auto document = resolve(session);
   if (document == GUI::NONE) return;
   GUI::stage(document);
   const auto from = GUI::GET::events(document).size();
   fed(document, event);
-  session.print(
-    "key " + name + said(event) + " events=" + tail(document, from));
+  session.print("key " + name + words + " events=" + tail(document, from));
 }
 
 void read(::SHELL::Session &session) {
@@ -340,6 +363,8 @@ auto debug() -> const Vector<::SHELL::Command> * {
     {"drag", "presses on a widget and pulls to another or an offset", drag},
     {"wheel", "turns the wheel over a widget, with or without control", wheel},
     {"key", "feeds one composed key to the target document", key},
+    {"chord", "holds the modifier keys named from now on, or none", chord},
+    {"notch", "turns the pointer's wheel under the chord held", notch},
     {"type", "types text into the target document", type},
     {"read", "reads a widget's compiled rect and text", read},
     {"cursor", "reads a list's marked row, or none", cursor},

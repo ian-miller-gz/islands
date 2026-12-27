@@ -17,6 +17,7 @@
  ============================================================================*/
 #pragma endregion
 #include <island/gui/backend/native/kinds.internal.hpp>
+#include <island/gui/events.field.internal.hpp>
 #include <island/graphics/text/text.hpp>
 #include <algorithm>
 #include <cmath>
@@ -73,7 +74,8 @@ void GUI::KINDS::marks(
   const Float y = slot.y + (slot.h - step) / 2;
   const Whole columns = BACKEND::NATIVE::columned(node, slot);
   const auto placed = [&](Whole at) {
-    const Whole past = at > slot.shift ? at - slot.shift : 0;
+    const Whole letter = GUI::FIELD::letters(properties.text, at);
+    const Whole past = letter > slot.shift ? letter - slot.shift : 0;
     return advance * static_cast<Float>(std::min(past, columns));
   };
   const Float caret = placed(properties.caret);

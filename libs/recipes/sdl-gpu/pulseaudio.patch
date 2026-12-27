@@ -1,0 +1,67 @@
+--- a/src/audio/pulseaudio/SDL_pulseaudio.c
++++ b/src/audio/pulseaudio/SDL_pulseaudio.c
+@@ -779,6 +779,12 @@
+         //flags |= PA_STREAM_DONT_MOVE;
+ 
+         const char *device_path = ((PulseDeviceHandle *) device->handle)->device_path;
++        const char *default_path = recording ? default_source_path : default_sink_path;
++        // What was meant for a device that is not the default must not come out of the speakers once it is gone.
++        if (!default_path || (SDL_strcmp(device_path, default_path) != 0)) {
++            flags |= PA_STREAM_DONT_MOVE;
++        }
++
+         if (recording) {
+             PULSEAUDIO_pa_stream_set_read_callback(h->stream, ReadCallback, h);
+             rc = PULSEAUDIO_pa_stream_connect_record(h->stream, device_path, &paattr, flags);
+@@ -791,12 +797,17 @@
+             result = SDL_SetError("Could not connect PulseAudio stream");
+         } else {
+             int state = PULSEAUDIO_pa_stream_get_state(h->stream);
+-            while (PA_STREAM_IS_GOOD(state) && (state != PA_STREAM_READY)) {
+-                PULSEAUDIO_pa_threaded_mainloop_wait(pulseaudio_threaded_mainloop);
++            // Pipewire's server answers after thirty seconds where the device went or came back at this moment; the program must
++            //  not stand still that long.
++            const Uint64 limit = SDL_GetTicks() + 3000;
++            while (PA_STREAM_IS_GOOD(state) && (state != PA_STREAM_READY) && (SDL_GetTicks() < limit)) {
++                PULSEAUDIO_pa_threaded_mainloop_unlock(pulseaudio_threaded_mainloop);
++                SDL_Delay(1);
++                PULSEAUDIO_pa_threaded_mainloop_lock(pulseaudio_threaded_mainloop);
+                 state = PULSEAUDIO_pa_stream_get_state(h->stream);
+             }
+ 
+-            if (!PA_STREAM_IS_GOOD(state)) {
++            if (state != PA_STREAM_READY) {
+                 result = SDL_SetError("Could not connect PulseAudio stream");
+             } else {
+                 const pa_buffer_attr *actual_bufattr = PULSEAUDIO_pa_stream_get_buffer_attr(h->stream);
+@@ -903,11 +914,19 @@
+     PULSEAUDIO_pa_threaded_mainloop_signal(pulseaudio_threaded_mainloop, 0);
+ }
+ 
+-static bool FindAudioDeviceByIndex(SDL_AudioDevice *device, void *userdata)
++// Sinks and sources are counted apart, and Pipewire's server gives a sink and its monitor one index.
++static bool FindSinkByIndex(SDL_AudioDevice *device, void *userdata)
++{
++    const uint32_t idx = (uint32_t) (uintptr_t) userdata;
++    const PulseDeviceHandle *handle = (const PulseDeviceHandle *) device->handle;
++    return !device->recording && (handle->device_index == idx);
++}
++
++static bool FindSourceByIndex(SDL_AudioDevice *device, void *userdata)
+ {
+     const uint32_t idx = (uint32_t) (uintptr_t) userdata;
+     const PulseDeviceHandle *handle = (const PulseDeviceHandle *) device->handle;
+-    return (handle->device_index == idx);
++    return device->recording && (handle->device_index == idx);
+ }
+ 
+ static bool FindAudioDeviceByPath(SDL_AudioDevice *device, void *userdata)
+@@ -941,7 +960,7 @@
+             PULSEAUDIO_pa_operation_unref(PULSEAUDIO_pa_context_get_source_info_by_index(pulseaudio_context, idx, SourceInfoCallback, NULL));
+         } else if (removed && (sink || source)) {
+             // removes we can handle just with the device index.
+-            SDL_AudioDeviceDisconnected(SDL_FindPhysicalAudioDeviceByCallback(FindAudioDeviceByIndex, (void *)(uintptr_t)idx));
++            SDL_AudioDeviceDisconnected(SDL_FindPhysicalAudioDeviceByCallback(sink ? FindSinkByIndex : FindSourceByIndex, (void *)(uintptr_t)idx));
+         }
+     }
+     PULSEAUDIO_pa_threaded_mainloop_signal(pulseaudio_threaded_mainloop, 0);

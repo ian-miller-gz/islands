@@ -42,7 +42,7 @@ auto AUDIO::OUTPUT::create(
   }
   const Handle stream = seat(
     {sdl, onto, channels, pull, listener,
-     Vector<Sample>(BACKEND::CHUNK * channels)});
+     Vector<Sample>(BACKEND::CHUNK * channels), device});
   SDL_SetAudioStreamGetCallback(sdl, sink, at(stream));
   return stream;
 }

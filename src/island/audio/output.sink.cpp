@@ -24,6 +24,7 @@
 
 void SDLCALL
 AUDIO::OUTPUT::sink(void *seat, SDL_AudioStream *sdl, int additional, int) {
+  AUDIO::BACKEND::leash();
   auto *live = static_cast<Stream *>(seat);
   const Whole stride = sizeof(AUDIO::Sample) * live->channels;
   for (Whole want = static_cast<Whole>(additional) / stride; want > 0;) {

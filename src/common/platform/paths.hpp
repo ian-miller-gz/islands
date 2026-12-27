@@ -29,6 +29,16 @@ auto state() -> String;
 
 auto data() -> String;
 
+auto cache() -> String;
+
+auto home() -> String;
+
+enum Place { DOCUMENTS, MUSIC, PICTURES };
+
+auto place(Place place) -> String;
+
+auto drives() -> Vector<String>;
+
 auto binary(const String &name) -> String;
 
 auto assign(const String &name, const String &value) -> Status;

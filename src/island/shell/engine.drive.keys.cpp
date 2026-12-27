@@ -19,6 +19,7 @@
 #include <island/shell/engine.internal.hpp>
 #include <generated/profile.hpp>
 #include <generated/values.hpp>
+#include <island/input.chord.hpp>
 #include <charconv>
 
 #if !defined(SR_PROFILE)
@@ -36,14 +37,16 @@ struct Stroke {
   Whole codepoint = 0;
 };
 
-constexpr Whole CASED = 'a' - 'A';
 constexpr Whole LETTER = 1;
 constexpr char FUNCTION = 'f';
 constexpr Whole FUNCTIONS = 12;
 constexpr Whole SPACE = ' ';
 
+constexpr STRING::Hot PAD = "pad";
+
 constexpr Stroke STROKES[] = {
   {"enter", INPUT::KEYS::ENTER},
+  {PAD, INPUT::KEYS::ENTER},
   {"erase", INPUT::KEYS::ERASE},
   {"delete", INPUT::KEYS::DELETE},
   {"left", INPUT::KEYS::LEFT},
@@ -76,23 +79,33 @@ auto composed(const String &name, INPUT::KEYS::Event &event) -> Flag {
   for (const auto &entry : STROKES) {
     if (name != entry.name) continue;
     event = {entry.action, entry.codepoint};
+    event.pad = name == PAD;
     return true;
   }
   if (functioned(name, event)) return true;
-  if (name.size() != LETTER) return false;
-  const Whole letter = static_cast<unsigned char>(name[0]);
-  event = {
-    INPUT::KEYS::TEXT,
-    letter >= 'a' && letter <= 'z' ? letter - CASED : letter};
+  Whole next = 0;
+  const Whole letter = UNICODE::decode(name, next);
+  if (next != name.size()) return false;
+  event = {INPUT::KEYS::TEXT, letter};
   return true;
+}
+
+void settle(INPUT::KEYS::Event &event) {
+  if (event.action == INPUT::KEYS::ENTER) {
+    event.chord = {event.control, event.shift, event.alt};
+    event.control = event.shift = event.alt = false;
+  }
+  if (event.action == INPUT::KEYS::TEXT && (event.control || event.shift))
+    event.codepoint = INPUT::CHORD::capital(event.codepoint);
 }
 
 auto held(const String &said, const INPUT::KEYS::Event &event, Flag &lifted)
   -> Flag {
   if (said != "down" && said != "up") return false;
   if (event.action != INPUT::KEYS::TEXT || event.codepoint == 0) return false;
+  if (event.codepoint >= INPUT::KEYS::FUNCTION) return false;
   lifted = said == "up";
-  INPUT::KEYS::press(event.codepoint, !lifted);
+  INPUT::KEYS::press(INPUT::CHORD::capital(event.codepoint), !lifted);
   return true;
 }
 

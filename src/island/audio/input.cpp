@@ -78,6 +78,19 @@ void AUDIO::INPUT::released(const String &device) {
   BACKEND::close(device);
 }
 
+auto AUDIO::INPUT::rebind() -> Status {
+  Status status = 0;
+  for (auto &[id, live] : streams) {
+    const auto onto = BACKEND::listening(live.device);
+    if (onto != BACKEND::SILENT && SDL_GetAudioStreamDevice(live.sdl) == onto)
+      continue;
+    SDL_UnbindAudioStream(live.sdl);
+    if (onto == BACKEND::SILENT || !SDL_BindAudioStream(onto, live.sdl))
+      status = 1;
+  }
+  return status;
+}
+
 auto AUDIO::INPUT::read(Handle stream, Vector<Sample> &into) -> Whole {
   const auto *live = at(stream);
   if (!live || into.empty()) return 0;

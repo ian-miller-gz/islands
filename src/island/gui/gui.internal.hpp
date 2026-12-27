@@ -83,6 +83,10 @@ void seat(Handle document, Whole index, Flag seated);
 
 auto reachable(const Node &node) -> Flag;
 
+namespace FIELD {
+auto boundary(const String &run, Whole at) -> Whole;
+}  // namespace FIELD
+
 auto settle(const Properties &properties, Float value) -> Float;
 
 auto fit(Float near, Float span, Float low, Float high) -> Float;

@@ -52,10 +52,8 @@ auto GUI::set(Handle document, STRING::Hot id, Text text) -> Status {
   auto &properties = STATE::documents[document].nodes[node].properties;
   if (properties.text == text.value) return 0;
   properties.text = text.value;
-  const Whole end = properties.text.size();
-  properties.caret = properties.caret < end ? properties.caret : end;
-  properties.selection =
-    properties.selection < end ? properties.selection : end;
+  properties.caret = FIELD::boundary(properties.text, properties.caret);
+  properties.selection = FIELD::boundary(properties.text, properties.selection);
   return mark(document, node);
 }
 

@@ -21,17 +21,15 @@
 #include <island/graphics/windows.hpp>
 #include <island/splash/splash.hpp>
 #include <island/window/backend.hpp>
-#include <test/gui/gui.internal.hpp>
+#include <test/gui/gui.titled.hpp>
 #include <thread>
 
+TITLED::Verbs TITLED::verbs;
+
 namespace {
+using TITLED::click, TITLED::fold, TITLED::rest, TITLED::verbs;
+using TITLED::LEAVE, TITLED::LOW, TITLED::STRIP;
 
-struct Verbs {
-  Whole carried = 0, loosed = 0, shrunk = 0, closed = 0;
-  Flag swollen = false;
-};
-
-Verbs verbs;
 GUI::Handle face = GUI::NONE;
 
 constexpr STRING::Hot FACE =
@@ -40,31 +38,9 @@ constexpr STRING::Hot FACE =
   "  button low x=10 y=100 w=40 h=30 text=\"low\"\n";
 
 constexpr Float SCALE = 2.0f;
-constexpr GUI::Position STRIP = {400.0f, 4.0f};
 constexpr GUI::Position HIGH = {160.0f, 20.0f};
-constexpr GUI::Position LOW = {60.0f, 230.0f};
-constexpr GUI::Position SHRINK = {424.0f, 40.0f}, SWELL = {504.0f, 40.0f},
-                        LEAVE = {584.0f, 40.0f};
+constexpr GUI::Position SHRINK = {424.0f, 40.0f}, SWELL = {504.0f, 40.0f};
 constexpr auto APART = std::chrono::milliseconds(500);
-
-void fold() {
-  GUI::place(::face, WHOLE);
-  GUI::poll();
-  GFX::Pass pass = {.viewport = WHOLE};
-  GUI::flush(::face, pass);
-  SPLASH::render();
-}
-
-void rest(GUI::Position at) {
-  aim(at.x, at.y);
-  ::fold();
-}
-
-void click(GUI::Position at) {
-  aim(at.x, at.y);
-  flick();
-  ::fold();
-}
 
 Status left() {
   ::rest(::STRIP);
@@ -134,6 +110,25 @@ Status yielded() {
 
 }  // namespace
 
+void TITLED::fold() {
+  GUI::place(::face, WHOLE);
+  GUI::poll();
+  GFX::Pass pass = {.viewport = WHOLE};
+  GUI::flush(::face, pass);
+  SPLASH::render();
+}
+
+void TITLED::rest(GUI::Position at) {
+  aim(at.x, at.y);
+  fold();
+}
+
+void TITLED::click(GUI::Position at) {
+  aim(at.x, at.y);
+  flick();
+  fold();
+}
+
 Flag CARTRIDGE::splash = false;
 int GFX::WINDOWS::MAIN::width = 0;
 int GFX::WINDOWS::MAIN::height = 0;
@@ -145,7 +140,7 @@ void WINDOW::BACKEND::maximize(Flag on) { ::verbs.swollen = on; }
 void WINDOW::BACKEND::minimize() { ::verbs.shrunk += 1; }
 void WINDOW::BACKEND::close() { ::verbs.closed += 1; }
 auto WINDOW::BACKEND::GET::maximized() -> Flag { return ::verbs.swollen; }
-auto WINDOW::BACKEND::GET::fullscreen() -> Flag { return false; }
+auto WINDOW::BACKEND::GET::fullscreen() -> Flag { return ::verbs.covering; }
 
 auto GFX::PASSES::last() -> GFX::Pass& {
   static GFX::Pass pass;
@@ -161,5 +156,6 @@ Status titled() {
   CLOCK::stamp();
   SPLASH::prepare();
   ::fold();
-  return ::left() | ::dragged() | ::twice() | ::buttons() | ::yielded();
+  return ::left() | ::dragged() | ::twice() | ::buttons() | ::yielded() |
+         TITLED::hidden() | TITLED::covered();
 }

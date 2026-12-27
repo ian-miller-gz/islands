@@ -1,0 +1,13 @@
+--- a/src/core/linux/SDL_threadprio.c
++++ b/src/core/linux/SDL_threadprio.c
+@@ -328,7 +328,9 @@
+        README and sample code at: http://git.0pointer.net/rtkit.git
+     */
+     if (schedPolicy == SCHED_RR || schedPolicy == SCHED_FIFO) {
+-        if (rtkit_setpriority_realtime((pid_t)threadID, osPriority)) {
++        // The nice level first: the thread keeps it when realtime is refused, and when it is given up later.
++        const bool raised = SDL_SetLinuxThreadPriorityAndPolicy(threadID, sdlPriority, SCHED_OTHER);
++        if (rtkit_setpriority_realtime((pid_t)threadID, osPriority) || raised) {
+             return true;
+         }
+     } else {

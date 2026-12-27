@@ -149,7 +149,12 @@ auto fold(const Node &node, const Slot &slot) -> Lines;
 auto lettered(const Node &node, const Slot &slot) -> Float;
 
 auto columned(const Node &node, const Slot &slot) -> Whole;
+
+auto exceeds(const Node &node, const Slot &slot) -> Flag;
+
 auto shifted(const Node &node, const Slot &slot) -> Whole;
+
+auto stretch(const Node &node, const Slot &slot) -> String;
 
 }  // namespace GUI::BACKEND::NATIVE
 

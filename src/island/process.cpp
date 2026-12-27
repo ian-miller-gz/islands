@@ -19,6 +19,7 @@
 #include <chrono>
 #include <cartridge.hpp>
 #include <network.hpp>
+#include <island/audio.hpp>
 #include <island/overlay.hpp>
 #include <island/graphics.hpp>
 #include <island/input.hpp>
@@ -59,6 +60,7 @@ static Flag pump() {
   if (!poll()) return false;
   if (WINDOW::GET::rescaled()) GFX::rescale();
   WINDOW::NOTICE::poll();
+  AUDIO::poll();
   INPUT::process();
   hotkeys();
   RUN::advance();

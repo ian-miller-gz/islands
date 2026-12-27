@@ -24,6 +24,7 @@
 static const String category = "~/island/audio::";
 
 static void SDLCALL source(void *seat, SDL_AudioStream *, int, int) {
+  AUDIO::BACKEND::leash();
   auto *live = static_cast<AUDIO::INPUT::Stream *>(seat);
   const Whole stride = sizeof(AUDIO::Sample) * live->channels;
   const int chunk = static_cast<int>(AUDIO::BACKEND::CHUNK * stride);

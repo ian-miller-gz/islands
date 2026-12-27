@@ -20,27 +20,43 @@
 #include <island/window/backend.hpp>
 
 #if SR_WINDOW_BACKEND == SR_GLFW
+#include <common/unicode.hpp>
+#include <island/input.chord.hpp>
 #include <island/window/backend/glfw/window.internal.hpp>
 
 namespace {
 
-using WINDOW::BACKEND::GLFW::Key;
+using INPUT::CHORD::Key;
 
-struct Range {
-  Key from, to;
-};
+constexpr int FIRST = GLFW_KEY_APOSTROPHE, LAST = GLFW_KEY_WORLD_2;
 
-constexpr Range CHORDS[] = {
-  {GLFW_KEY_A, GLFW_KEY_Z},
-  {GLFW_KEY_COMMA, GLFW_KEY_COMMA},
-  {GLFW_KEY_1, GLFW_KEY_9}};
+auto named(int key) -> Whole {
+  if (glfwGetKeyScancode(key) < 0) return 0;
+  const char *name = glfwGetKeyName(key, 0);
+  if (name == nullptr || *name == '\0') return 0;
+  Whole index = 0;
+  return UNICODE::decode(name, index);
+}
+
+auto board() -> Vector<Key> {
+  Vector<Key> keys;
+  for (int key = FIRST; key <= LAST; key += 1)
+    keys.push_back({static_cast<Whole>(key), ::named(key)});
+  return keys;
+}
 
 }  // namespace
 
-auto WINDOW::BACKEND::GLFW::chordable(Key key) -> Flag {
-  for (const ::Range &range : ::CHORDS)
-    if (key >= range.from && key <= range.to) return true;
-  return false;
+auto WINDOW::BACKEND::GLFW::coded(int key) -> Whole {
+  if (key < ::FIRST || key > ::LAST) return 0;
+  return INPUT::CHORD::code({static_cast<Whole>(key), ::named(key)}, ::board());
+}
+
+auto WINDOW::BACKEND::GLFW::read(GLFWwindow *held, int mods) -> INPUT::Chord {
+  const INPUT::Chord said = {
+    (mods & GLFW_MOD_CONTROL) != 0, (mods & GLFW_MOD_SHIFT) != 0,
+    (mods & GLFW_MOD_ALT) != 0};
+  return meant(held, said);
 }
 
 #endif

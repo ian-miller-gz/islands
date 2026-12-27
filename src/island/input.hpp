@@ -21,6 +21,14 @@
 #include <common.hpp>
 #include <island/input.bindings.hpp>
 
+namespace INPUT {
+struct Chord {
+  Flag control = false;
+  Flag shift = false;
+  Flag alt = false;
+};
+}  // namespace INPUT
+
 namespace INPUT::KEYS {
 
 enum Action {
@@ -45,9 +53,15 @@ struct Event {
   Flag control = false;
   Flag shift = false;
   Flag alt = false;
+  Chord chord = {};
+  Flag pad = false;
 };
 
 void push(const Event &event);
+
+void stroke();
+
+void write(Whole codepoint);
 
 auto drain() -> Vector<Event>;
 
@@ -60,6 +74,10 @@ constexpr Whole FUNCTION = 128;
 
 void press(Whole codepoint, Flag down);
 
+void modify(Chord chord);
+
+auto standing() -> Chord;
+
 void claim(Flag owned);
 
 void frame();
@@ -70,12 +88,6 @@ struct Edge {
   Flag on = false;
   Float x = 0;
   Float y = 0;
-};
-
-struct Chord {
-  Flag control = false;
-  Flag shift = false;
-  Flag alt = false;
 };
 
 struct Pointer {
@@ -93,6 +105,7 @@ struct Pointer {
   Flag middle = false;
   Flag right = false;
   Whole window = 0;
+  Flag alt = false;
 };
 
 using Stamp = int64_t;
@@ -142,6 +155,8 @@ auto pointer() -> const INPUT::Pointer &;
 auto stamped() -> INPUT::Stamp;
 auto held(Whole codepoint) -> Flag;
 auto pressed(Whole codepoint) -> Flag;
+
+auto chord() -> INPUT::Chord;
 }  // namespace INPUT::GET
 
 namespace INPUT {
