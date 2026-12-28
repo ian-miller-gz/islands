@@ -64,6 +64,30 @@ auto grown() -> GUI::Handle {
   return document;
 }
 
+auto columned() -> Status {
+  using namespace GUI;
+  constexpr STRING::Hot ROWS[] = {"one", "two", "three"};
+  constexpr Float DEEP = 24.0f;
+  Handle document = create("seatcolumn");
+  NODES::create(document, NODES::ROOT, "panel", "hung");
+  set(document, "hung", Extent{80.0f, 50.0f});
+  NODES::create(document, NODES::ROOT, "column", "rows");
+  set(document, "rows", Extent{120.0f, 200.0f});
+  for (STRING::Hot row : ROWS) {
+    NODES::create(document, "rows", "panel", row);
+    set(document, row, Extent{120.0f, DEEP});
+  }
+  set(document, "hung", Seat{ROWS[2], BELOW, AIR});
+  place(document, WHOLE);
+  ::compile(document);
+  for (STRING::Hot row : ROWS) ::look(document, "column", row);
+  ::look(document, "column", "hung");
+  return check(
+    "the seated row keeps its place",
+    GET::origin(document, "one").y < GET::origin(document, "two").y &&
+      GET::origin(document, "two").y < GET::origin(document, "three").y);
+}
+
 }  // namespace
 
 Status beside() {
@@ -120,5 +144,6 @@ Status beside() {
   status |= check("the seat clears", set(document, "plate", Seat{}) == 0);
   ::compile(document);
   ::look(document, "freed", "plate");
+  status |= ::columned();
   return status;
 }

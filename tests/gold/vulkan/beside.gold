@@ -22,3 +22,8 @@ gui the ring's last edge refuses: PASS
 gui the refused seat left the plate where it was: PASS
 gui the seat clears: PASS
 beside freed: plate at=0,0 box=160x80
+beside column: one at=0,0 box=120x24
+beside column: two at=0,28 box=120x24
+beside column: three at=0,56 box=120x24
+beside column: hung at=0,86 box=80x50
+gui the seated row keeps its place: PASS

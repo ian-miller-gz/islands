@@ -197,7 +197,22 @@ void GUI::BACKEND::NATIVE::emit(Document &entry, Chrome &chrome, Whole index) {
   STATE::writes += kind.quads;
 }
 
+static auto elders(const GUI::Document &entry) -> Vector<Whole> {
+  using namespace GUI::BACKEND::NATIVE;
+  Vector<Whole> elder(entry.nodes.size(), GUI::PARENTLESS);
+  Vector<Whole> youngest(entry.nodes.size(), GUI::PARENTLESS);
+  for (Whole index = 0; index < entry.nodes.size(); index += 1) {
+    if (!entry.nodes[index].live || !stacked(entry, index)) continue;
+    if (referent(entry, index) != GUI::PARENTLESS) continue;
+    Whole &last = youngest[entry.nodes[index].parent];
+    elder[index] = last;
+    last = index;
+  }
+  return elder;
+}
+
 auto GUI::BACKEND::NATIVE::ordering(const Document &entry) -> Vector<Whole> {
+  const Vector<Whole> elder = ::elders(entry);
   Vector<Flag> seen(entry.nodes.size(), false);
   Vector<Whole> sequence;
   sequence.reserve(entry.nodes.size());
@@ -208,6 +223,7 @@ auto GUI::BACKEND::NATIVE::ordering(const Document &entry) -> Vector<Whole> {
       again(entry.nodes[index].parent, again);
     const Whole mate = referent(entry, index);
     if (mate != PARENTLESS) again(mate, again);
+    if (elder[index] != PARENTLESS) again(elder[index], again);
     sequence.push_back(index);
   };
   for (Whole index = 0; index < entry.nodes.size(); index += 1)
