@@ -57,17 +57,27 @@ struct Pipeline {
 
 namespace GFX::PIPELINES {
 auto create(const GFX::Pipeline &description) -> GFX::Handle;
+auto defer(const GFX::Pipeline &description) -> GFX::Handle;
 void write(GFX::Handle pipeline, Whole slot, const void *data);
 void destroy(GFX::Handle pipeline);
 void close();
 }  // namespace GFX::PIPELINES
 
+namespace GFX::PIPELINES::GET {
+auto ready(GFX::Handle pipeline) -> Flag;
+}  // namespace GFX::PIPELINES::GET
+
 namespace GFX::COMPUTE {
 auto create(const GFX::Kernel &kernel) -> GFX::Handle;
+auto defer(const GFX::Kernel &kernel) -> GFX::Handle;
 void write(GFX::Handle kernel, Whole slot, const void *data);
 void destroy(GFX::Handle kernel);
 void close();
 }  // namespace GFX::COMPUTE
+
+namespace GFX::COMPUTE::GET {
+auto ready(GFX::Handle kernel) -> Flag;
+}  // namespace GFX::COMPUTE::GET
 
 namespace GFX {
 struct Pass;

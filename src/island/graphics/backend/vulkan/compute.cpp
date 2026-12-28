@@ -19,17 +19,42 @@
 #include <island.hpp>
 #include <island/graphics/backend/vulkan/compute.hpp>
 #include <island/graphics/backend/vulkan/pipelines.hpp>
+#include <island/graphics/backend/vulkan/pipelines.builds.hpp>
 #include <island/graphics/backend/vulkan/state.hpp>
 #include <cstring>
+#include <deque>
+#include <memory>
 #define LOGGER_CATEGORY "~/island/graphics/vulkan::compute"
 
 #if SR_GFX_BACKEND == SR_VULKAN
 
 using namespace GFX::BACKEND::VULKAN;
 
-static Vector<Kernel> kernels;
+static std::deque<Kernel> kernels;
 
-auto GFX::COMPUTE::create(const GFX::Kernel &description) -> GFX::Handle {
+static auto build(const GFX::Shader &shader, const Kernel &kernel)
+  -> vk::raii::Pipeline {
+  vk::PipelineShaderStageCreateInfo shading{
+    .stage = vk::ShaderStageFlagBits::eCompute,
+    .module = *shader,
+    .pName = "main"};
+  vk::ComputePipelineCreateInfo info{
+    .stage = shading, .layout = *kernel.layout};
+  return vk::raii::Pipeline(GFX::STATE::gpu.logical, nullptr, info);
+}
+
+static void realize(Kernel &kernel, GFX::Shader shader, Flag deferred) {
+  if (!deferred) {
+    kernel.handle = ::build(shader, kernel);
+    return;
+  }
+  auto stage = std::make_shared<GFX::Shader>(std::move(shader));
+  BUILDS::order(
+    [stage, &kernel] { return ::build(*stage, kernel); }, kernel.handle);
+}
+
+static auto enroll(const GFX::Kernel &description, Flag deferred)
+  -> GFX::Handle {
   auto &kernel = kernels.emplace_back();
   kernel.description = description;
   auto shader = load(description.stage);
@@ -40,21 +65,21 @@ auto GFX::COMPUTE::create(const GFX::Kernel &description) -> GFX::Handle {
     .setLayoutCount = static_cast<uint32_t>(handles.size()),
     .pSetLayouts = handles.data()};
   kernel.layout = vk::raii::PipelineLayout(GFX::STATE::gpu.logical, assembly);
-  if (*shader) {
-    vk::PipelineShaderStageCreateInfo shading{
-      .stage = vk::ShaderStageFlagBits::eCompute,
-      .module = *shader,
-      .pName = "main"};
-    vk::ComputePipelineCreateInfo info{
-      .stage = shading, .layout = *kernel.layout};
-    kernel.handle = vk::raii::Pipeline(GFX::STATE::gpu.logical, nullptr, info);
-  }
+  if (*shader) ::realize(kernel, std::move(shader), deferred);
   for (auto size : description.stage.uniforms)
     kernel.uniforms.push_back(UNIFORM::create(size));
   point(kernel);
   LOGGER::get(LOGGER_CATEGORY)
     .debug("Kernel created: %s", description.stage.path.c_str());
   return kernels.size() - 1;
+}
+
+auto GFX::COMPUTE::create(const GFX::Kernel &description) -> GFX::Handle {
+  return ::enroll(description, false);
+}
+
+auto GFX::COMPUTE::defer(const GFX::Kernel &description) -> GFX::Handle {
+  return ::enroll(description, true);
 }
 
 void GFX::COMPUTE::write(GFX::Handle kernel, Whole slot, const void *data) {
@@ -64,13 +89,20 @@ void GFX::COMPUTE::write(GFX::Handle kernel, Whole slot, const void *data) {
 }
 
 void GFX::COMPUTE::destroy(GFX::Handle kernel) {
+  BUILDS::drop(kernels[kernel].handle);
   GFX::STATE::gpu.logical.waitIdle();
   kernels[kernel].close();
 }
 
 void GFX::COMPUTE::close() {
+  BUILDS::close();
   for (auto &kernel : kernels) kernel.close();
   kernels.clear();
+}
+
+auto GFX::COMPUTE::GET::ready(GFX::Handle kernel) -> Flag {
+  BUILDS::advance();
+  return !BUILDS::pending(kernels[kernel].handle);
 }
 
 auto GFX::BACKEND::VULKAN::GET::kernel(GFX::Handle handle) -> Kernel & {
