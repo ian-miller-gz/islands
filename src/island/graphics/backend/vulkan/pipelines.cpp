@@ -19,14 +19,17 @@
 #include <island.hpp>
 #include <island/graphics/backend/vulkan/state.hpp>
 #include <island/graphics/backend/vulkan/pipelines.hpp>
+#include <island/graphics/backend/vulkan/pipelines.builds.hpp>
 #include <cstring>
+#include <deque>
+#include <memory>
 #define LOGGER_CATEGORY "~/island/graphics/vulkan::pipelines"
 
 #if SR_GFX_BACKEND == SR_VULKAN
 
 using namespace GFX::BACKEND::VULKAN;
 
-static Vector<Pipeline> pipelines;
+static std::deque<Pipeline> pipelines;
 
 static auto assemble(const Descriptors &descriptors)
   -> vk::raii::PipelineLayout {
@@ -38,7 +41,27 @@ static auto assemble(const Descriptors &descriptors)
   return vk::raii::PipelineLayout(GFX::STATE::gpu.logical, info);
 }
 
-auto GFX::PIPELINES::create(const GFX::Pipeline &description) -> GFX::Handle {
+static void realize(
+  Pipeline &entry, GFX::Shader vertex, GFX::Shader fragment, Flag deferred) {
+  if (!deferred) {
+    entry.handle = build(vertex, fragment, entry.layout, entry.description);
+    return;
+  }
+  struct Stages {
+    GFX::Shader vertex, fragment;
+  };
+  auto stages =
+    std::make_shared<Stages>(std::move(vertex), std::move(fragment));
+  BUILDS::order(
+    [stages, &entry] {
+      return build(
+        stages->vertex, stages->fragment, entry.layout, entry.description);
+    },
+    entry.handle);
+}
+
+static auto enroll(const GFX::Pipeline &description, Flag deferred)
+  -> GFX::Handle {
   auto &entry = pipelines.emplace_back();
   entry.description = description;
   auto vertex = load(description.vertex);
@@ -46,7 +69,7 @@ auto GFX::PIPELINES::create(const GFX::Pipeline &description) -> GFX::Handle {
   entry.descriptors.initialize(description);
   entry.layout = assemble(entry.descriptors);
   if (*vertex && *fragment)
-    entry.handle = build(vertex, fragment, entry.layout, description);
+    realize(entry, std::move(vertex), std::move(fragment), deferred);
   for (auto size : description.vertex.uniforms)
     entry.uniforms.push_back(UNIFORM::create(size));
   for (auto size : description.fragment.uniforms)
@@ -59,6 +82,14 @@ auto GFX::PIPELINES::create(const GFX::Pipeline &description) -> GFX::Handle {
   return pipelines.size() - 1;
 }
 
+auto GFX::PIPELINES::create(const GFX::Pipeline &description) -> GFX::Handle {
+  return ::enroll(description, false);
+}
+
+auto GFX::PIPELINES::defer(const GFX::Pipeline &description) -> GFX::Handle {
+  return ::enroll(description, true);
+}
+
 void GFX::PIPELINES::write(GFX::Handle pipeline, Whole slot, const void *data) {
   auto &entry = pipelines[pipeline];
   auto &vertex = entry.description.vertex.uniforms;
@@ -69,13 +100,20 @@ void GFX::PIPELINES::write(GFX::Handle pipeline, Whole slot, const void *data) {
 }
 
 void GFX::PIPELINES::destroy(GFX::Handle pipeline) {
+  BUILDS::drop(pipelines[pipeline].handle);
   GFX::STATE::gpu.logical.waitIdle();
   pipelines[pipeline].close();
 }
 
 void GFX::PIPELINES::close() {
+  BUILDS::close();
   for (auto &entry : pipelines) entry.close();
   pipelines.clear();
+}
+
+auto GFX::PIPELINES::GET::ready(GFX::Handle pipeline) -> Flag {
+  BUILDS::advance();
+  return !BUILDS::pending(pipelines[pipeline].handle);
 }
 
 auto GFX::BACKEND::VULKAN::GET::pipeline(GFX::Handle handle) -> Pipeline & {
