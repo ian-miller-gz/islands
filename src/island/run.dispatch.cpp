@@ -1,6 +1,6 @@
 #pragma region COPYRIGHT
 /* ===========================================================================
- *              (C) Copyright 2025 - Islands-Engine - Ian Miller             *
+ * (C) Copyright 2025 - Islands-Engine - Ian Miller, Intermodal Software LLC *
  =============================================================================
  *  This program is free software: you can redistribute it and/or modify     *
  *  it under the terms of the GNU Affero General Public License as           *
@@ -28,6 +28,8 @@
 namespace ISLAND::RUN {
 namespace {
 constexpr STRING::Hot LAUNCHER = "cartridges/.core/launcher";
+constexpr STRING::Hot START = "configs/start.yaml";
+constexpr STRING::Hot CARRIED = "cartridge";
 constexpr STRING::Hot ISLAND = "island";
 constexpr STRING::Hot REEF = "reef";
 
@@ -36,6 +38,15 @@ auto seat(const String &bundle) -> String {
   std::error_code ec;
   if (std::filesystem::exists(bundle + file, ec)) return bundle;
   return COMMON::HOME + "/" + bundle;
+}
+
+auto first() -> String {
+  IO::STREAMS::Input file(COMMON::HOME + "/" + START);
+  String line, key, value;
+  while (std::getline(file, line))
+    if (STRING::pair(line, key, value) && key == CARRIED && !value.empty())
+      return value;
+  return LAUNCHER;
 }
 
 void hand(char **values) {
@@ -47,7 +58,7 @@ void hand(char **values) {
 }  // namespace
 
 auto dispatch(char **values) -> Status {
-  if (CARTRIDGE::path.empty()) CARTRIDGE::path = LAUNCHER;
+  if (CARTRIDGE::path.empty()) CARTRIDGE::path = first();
   if (CARTRIDGE::path == CARTRIDGE::NONE) return 0;
   const String word = CARTRIDGE::MANIFEST::read(seat(CARTRIDGE::path)).host;
   if (word.empty() || word == ISLAND) return 0;

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// (C) Copyright 2026 - Islands-Engine - Ian Miller
+// (C) Copyright 2026 - Islands-Engine - Ian Miller, Intermodal Software LLC
 //
 // The window carry GLFW has no public door for. A Wayland client may not
 // place its own window: the compositor moves it, on the client's ask, for

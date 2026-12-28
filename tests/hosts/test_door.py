@@ -1,4 +1,5 @@
 import os
+import shutil
 import subprocess
 
 import pytest
@@ -42,6 +43,22 @@ def test_no_bundle_runs_the_launcher(tmp_path):
   done = run(tmp_path, '--frames', '1', *QUIET)
   assert f'Loading {LAUNCHER}...' in done.stdout
   assert done.returncode == 0
+
+
+def test_a_start_file_names_the_first_bundle(tmp_path):
+  home = tmp_path / 'home'
+  (home / 'configs').mkdir(parents=True)
+  shutil.copy(ISLAND, home / 'Shore')
+  (home / 'configs' / 'start.yaml').write_text('cartridge: cartridges/shore\n')
+  (home / 'cartridges').mkdir()
+  bundle(home / 'cartridges', 'island')
+  done = subprocess.run(
+    [str(home / 'Shore'), '--frames', '1', *QUIET], cwd=tmp_path,
+    env={**os.environ, 'SDL_AUDIO_DRIVER': 'absent',
+         'XDG_RUNTIME_DIR': str(tmp_path)},
+    capture_output=True, text=True, timeout=120)
+  assert 'Loading cartridges/shore...' in done.stdout
+  assert LAUNCHER not in done.stdout
 
 
 def test_none_runs_bare(tmp_path):
