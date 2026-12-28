@@ -38,6 +38,9 @@ struct Pointer {
   Float dwell = 0.0f;
   INPUT::Chord chord;
   Whole worn = PARENTLESS;
+  Whole wearer = PARENTLESS;
+  Whole grasped = PARENTLESS;
+  Whole grasp = PARENTLESS;
   Flag down = false;
   Flag landed = false;
   Vector<Event> events;

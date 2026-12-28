@@ -49,9 +49,20 @@ auto pulled(const GUI::Document &entry, Whole index) -> Flag {
          entry.nodes[index].row == ::GRIP;
 }
 
+void grasped(GUI::Document &entry) {
+  GUI::Pointer &pointer = entry.pointer;
+  const Whole held =
+    ::pulled(entry, pointer.pressed) ? pointer.pressed : GUI::PARENTLESS;
+  if (held == pointer.grasped) return;
+  pointer.grasped = held;
+  if (held == GUI::PARENTLESS) return;
+  const Flag asked = pointer.worn <= WINDOW::MOVE && pointer.wearer == held;
+  pointer.grasp = asked ? pointer.worn : Whole(::wanted(entry.nodes[held]));
+}
+
 auto wanted(const GUI::Document &entry) -> WINDOW::Shape {
-  const auto pressed = entry.pointer.pressed;
-  if (::pulled(entry, pressed)) return ::wanted(entry.nodes[pressed]);
+  if (entry.pointer.grasped != GUI::PARENTLESS)
+    return static_cast<WINDOW::Shape>(entry.pointer.grasp);
   if (entry.pointer.worn <= WINDOW::MOVE)
     return static_cast<WINDOW::Shape>(entry.pointer.worn);
   const auto hovered = entry.pointer.hovered;
@@ -67,6 +78,7 @@ void GUI::shape() {
   WINDOW::Shape asked = WINDOW::ARROW;
   for (auto &entry : STATE::documents) {
     if (!entry.live || !entry.pointer.placed) continue;
+    ::grasped(entry);
     const auto answer = ::wanted(entry);
     entry.pointer.worn = GUI::PARENTLESS;
     if (answer != WINDOW::ARROW) asked = answer;
@@ -75,8 +87,11 @@ void GUI::shape() {
 }
 
 void GUI::wear(Handle document, Whole shape) {
-  if (document < STATE::documents.size() && STATE::documents[document].live)
-    STATE::documents[document].pointer.worn = shape;
+  if (document >= STATE::documents.size() || !STATE::documents[document].live)
+    return;
+  Pointer &pointer = STATE::documents[document].pointer;
+  pointer.worn = shape;
+  pointer.wearer = pointer.hovered;
 }
 
 void GUI::level(Flag on) { ::level = on; }

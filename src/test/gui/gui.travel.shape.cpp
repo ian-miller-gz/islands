@@ -45,9 +45,22 @@ Status pull(STRING::Hot id, Float x, Float y, WINDOW::Shape held) {
            "rest shape", !released && WINDOW::GET::shape() == WINDOW::ARROW);
 }
 
+Status asked(STRING::Hot over, WINDOW::Shape held) {
+  GUI::hover(deck, over, 0.0f, 0.0f);
+  step(over);
+  GUI::wear(deck, WINDOW::MOVE);
+  return ::pull("rail", 0.0f, -::OFF, held);
+}
+
 }  // namespace
 
 Status shaped() {
   Status status = ::pull("split", ::OFF, 0.0f, WINDOW::DOWN);
-  return status | ::pull("rail", 0.0f, -::OFF, WINDOW::ACROSS);
+  status |= ::pull("rail", 0.0f, -::OFF, WINDOW::ACROSS);
+  status |= ::asked("rail", WINDOW::MOVE);
+  status |= ::asked("split", WINDOW::ACROSS);
+  hold(true);
+  step("lifted");
+  hold(false);
+  return status;
 }

@@ -101,6 +101,27 @@ gui held shape: PASS
 step off: hover=- events=[] rewrites=0
 shape arrow
 gui rest shape: PASS
+step rail: hover=rail events=[] rewrites=5
+step rail: hover=rail events=[] rewrites=5
+shape move
+gui grip shape: PASS
+step held: hover=- events=[] rewrites=5
+shape move
+gui held shape: PASS
+step off: hover=- events=[] rewrites=0
+shape arrow
+gui rest shape: PASS
+step split: hover=split events=[] rewrites=5
+step rail: hover=rail events=[] rewrites=10
+shape across
+gui grip shape: PASS
+step held: hover=- events=[] rewrites=5
+shape across
+gui held shape: PASS
+step off: hover=- events=[] rewrites=0
+shape arrow
+gui rest shape: PASS
+step lifted: hover=- events=[] rewrites=0
 gui unplaced never hovers: PASS
 gui unplaced never clicks: PASS
 gui unplaced sees no events: PASS
