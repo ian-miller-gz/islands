@@ -135,7 +135,11 @@ static void execute(
     GFX::BACKEND::VULKAN::draw(commands, draw);
   }
   METRICS::count("gfx.draws", static_cast<Whole>(pass.draws.size()));
-  if (last) overlay(commands);
+  if (last) {
+    overlay(commands);
+    veil(commands);
+    unbind();
+  }
   commands.endRenderPass();
 }
 

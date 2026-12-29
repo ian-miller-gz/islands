@@ -85,10 +85,16 @@ auto asked() -> Status {
     "the platform is asked after a poll", down && !INPUT::GET::chord().control);
 }
 
+auto menu() -> Status {
+  LIBRARY::key(SDL_SCANCODE_APPLICATION, SDLK_APPLICATION, true);
+  LIBRARY::key(SDL_SCANCODE_APPLICATION, SDLK_APPLICATION, false);
+  return check("the Menu key is told once, at its press", menued({}));
+}
+
 }  // namespace
 
 auto KEYBOARD::apart() -> Status {
-  return ::chords() | ::letters() | ::dead() | ::asked();
+  return ::chords() | ::letters() | ::dead() | ::asked() | ::menu();
 }
 
 #endif

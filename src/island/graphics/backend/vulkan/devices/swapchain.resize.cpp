@@ -29,6 +29,8 @@ auto GFX::BACKEND::VULKAN::Swapchain::resize() -> Flag {
   if (width == 0 || height == 0) return false;
   if (vsync != GFX::VSYNC::throttled()) {
     recreate("vsync toggled");
+  } else if (sheer != veiled()) {
+    recreate("outline changed");
   } else if (width != extent.width || height != extent.height) {
     recreate("window size changed");
   }

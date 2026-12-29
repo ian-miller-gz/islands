@@ -24,6 +24,7 @@
 namespace KEYBOARD {
 
 constexpr INPUT::Chord CONTROL = {true, false, false};
+constexpr INPUT::Chord SHIFT = {false, true, false};
 constexpr INPUT::Chord ALT = {false, false, true};
 constexpr INPUT::Chord BOTH = {true, false, true};
 
@@ -53,6 +54,8 @@ auto heard() -> Vector<INPUT::KEYS::Event>;
 
 auto entered() -> Status;
 auto pointed() -> Status;
+
+auto menued(INPUT::Chord chord) -> Flag;
 
 auto apart() -> Status;
 

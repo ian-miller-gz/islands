@@ -38,10 +38,9 @@ void GFX::SPRITES::flush(Handle batch, GFX::Pass &pass) {
   const auto count = record.count;
   record.count = 0;
   if (!count) return;
-  const auto &atlas = STATE::atlases[record.atlas];
   pass.draws.push_back(
     {.pipeline = record.pipeline,
      .vertex = {.buffers = {record.buffer}},
-     .fragment = {.samplers = {{atlas.texture, STATE::sampler}}},
+     .fragment = {.samplers = {ATLASES::GET::sampling(record.atlas)}},
      .count = count * VERTICES});
 }

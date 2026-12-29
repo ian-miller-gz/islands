@@ -34,6 +34,11 @@ constexpr const wchar_t *SWITCH = L"\" /c ";
 
 constexpr Char WRAP = '"';
 
+auto hidden() -> DWORD {
+  DWORD process = 0;
+  return GetConsoleProcessList(&process, 1) == 0 ? CREATE_NO_WINDOW : 0;
+}
+
 auto interpreter() -> Wide {
   wchar_t named[MAX_PATH];
   const auto length = GetEnvironmentVariableW(L"COMSPEC", named, MAX_PATH);
@@ -68,8 +73,8 @@ auto run(const String &line) -> Status {
   startup.cb = sizeof startup;
   PROCESS_INFORMATION spawned{};
   if (!CreateProcessW(
-        named.c_str(), command.data(), nullptr, nullptr, TRUE, 0, nullptr,
-        nullptr, &startup, &spawned))
+        named.c_str(), command.data(), nullptr, nullptr, TRUE, hidden(),
+        nullptr, nullptr, &startup, &spawned))
     return FAILED;
   CloseHandle(spawned.hThread);
   WaitForSingleObject(spawned.hProcess, INFINITE);

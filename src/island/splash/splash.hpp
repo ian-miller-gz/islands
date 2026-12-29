@@ -28,4 +28,12 @@ void prepare();
 
 void show(Flag on);
 
+enum class Control : Whole { SHADE, SHRINK, SWELL, LEAVE };
+
+void hint(Control control, const String &line);
+
+auto ring(Flag open) -> GUI::Handle;
+
+void forget();
+
 }  // namespace SPLASH

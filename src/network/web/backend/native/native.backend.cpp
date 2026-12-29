@@ -31,10 +31,11 @@ namespace NATIVE = NETWORK::WEB::NATIVE;
 using NETWORK::WEB::Request;
 using NETWORK::WEB::Result;
 using NETWORK::WEB::Url;
+using NETWORK::WEB::Watch;
 
 struct Protocol {
   STRING::Hot scheme;
-  auto (*exchange)(const Request &, const Url &) -> Result;
+  auto (*exchange)(const Request &, const Url &, Watch *) -> Result;
 };
 
 constexpr Protocol PROTOCOLS[]{
@@ -44,10 +45,13 @@ constexpr Protocol PROTOCOLS[]{
 };
 }  // namespace
 
-auto NETWORK::WEB::BACKEND::transfer(const Request &request) -> Result {
+auto NETWORK::WEB::BACKEND::transfer(const Request &request, Watch *watch)
+  -> Result {
   Url target = dissect(request.url);
+  if (watch && watch->stopped) return NATIVE::failed("stopped", request.url);
   for (const Protocol &known : PROTOCOLS)
-    if (target.scheme == known.scheme) return known.exchange(request, target);
+    if (target.scheme == known.scheme)
+      return known.exchange(request, target, watch);
   return NATIVE::failed(
     target.scheme + " is not a scheme this backend reaches", request.url);
 }

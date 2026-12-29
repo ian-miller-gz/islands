@@ -20,6 +20,7 @@
 
 #include <common.hpp>
 #include <island/window/backend/selection.hpp>
+#include <island/window/outline/outline.hpp>
 #include <island/graphics/backend/selection.hpp>
 
 namespace WINDOW::BACKEND::FALLBACK {
@@ -63,7 +64,11 @@ void maximize(Flag on);
 
 void fullscreen(Flag on);
 
+auto outline(const Vector<Area> &areas) -> Flag;
+
 void resize(Whole w, Whole h);
+
+void least(Whole w, Whole h);
 
 void capture(Flag on);
 
@@ -95,6 +100,10 @@ Flag fullscreen();
 Flag worn();
 Flag maximized();
 String clipboard();
+
+auto outline() -> const Vector<Area> &;
+
+auto sheer() -> Flag;
 
 auto shape() -> Shape;
 

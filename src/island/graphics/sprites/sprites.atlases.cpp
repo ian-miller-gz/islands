@@ -79,10 +79,6 @@ auto GFX::SPRITES::ATLASES::GET::extent(Handle atlas) -> Extent {
   return {record.width, record.height};
 }
 
-auto GFX::SPRITES::ATLASES::GET::sampling(Handle atlas) -> GFX::Sampling {
-  return {STATE::atlases[atlas].texture, STATE::sampler};
-}
-
 auto GFX::SPRITES::ATLASES::frame(Handle atlas, Whole column, Whole row)
   -> Frame {
   const auto &record = STATE::atlases[atlas];

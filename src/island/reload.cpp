@@ -20,6 +20,7 @@
 #include <island.hpp>
 #include <island/run.hpp>
 #include <island/splash/splash.hpp>
+#include <island/window/backend.hpp>
 #include <console.hpp>
 #include <logger.hpp>
 #include <network.hpp>
@@ -43,6 +44,8 @@ void ISLAND::reload() {
   GUI::reset();
   GUI::DIALOG::close();
   SPLASH::show(true);
+  SPLASH::forget();
+  if (!WINDOW::GET::outline().empty()) WINDOW::outline({});
   TOPICS::reset();
   METRICS::reset();
   TERMINAL::reset();

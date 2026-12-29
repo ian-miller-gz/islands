@@ -18,6 +18,7 @@
 #pragma endregion
 #include <island/gui/tip.internal.hpp>
 #include <island/gui/events.internal.hpp>
+#include <algorithm>
 
 namespace {
 Map<GUI::Handle, GUI::TIP::Rest> rests;
@@ -27,10 +28,16 @@ auto GUI::TIP::rested(Handle document) -> Rest & {
   Rest &entry = ::rests[document];
   const Whole current = GUI::GET::generation(document);
   if (entry.generation != current) {
-    entry = {};
-    entry.generation = current;
+    entry = {
+      .generation = current, .follows = entry.follows, .side = entry.side};
   }
   return entry;
+}
+
+auto GUI::TIP::pointed() -> Flag {
+  return std::ranges::any_of(::rests, [](const auto &entry) {
+    return live(entry.first) && entry.second.pointed;
+  });
 }
 
 void GUI::TIP::note(Handle document, STRING::Hot id, const String &line) {

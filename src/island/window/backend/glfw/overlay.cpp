@@ -28,7 +28,10 @@ void WINDOW::BACKEND::attach() {
   ImGui_ImplGlfw_InitForVulkan(GLFW::window, true);
 }
 
-void WINDOW::BACKEND::frame() { ImGui_ImplGlfw_NewFrame(); }
+void WINDOW::BACKEND::frame() {
+  ImGui_ImplGlfw_NewFrame();
+  if (GET::sheer()) outline(Vector<Area>(GET::outline()));
+}
 
 void WINDOW::BACKEND::detach() { ImGui_ImplGlfw_Shutdown(); }
 

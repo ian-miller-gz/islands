@@ -19,9 +19,11 @@
 #include <island.hpp>
 #include <cartridge.hpp>
 #include <common.hpp>
+#include <common/platform/console.hpp>
 #include <logger.hpp>
 #include <metrics.hpp>
 #include <csignal>
+#include <cstdlib>
 #include <filesystem>
 #include <format>
 #include <iostream>
@@ -29,6 +31,7 @@ static const String category = "~/island::";
 
 static int initialize();
 static int loop();
+static int failed(LOGGER::Category &);
 static void halt(int);
 
 static void tally(LOGGER::Category &logger) {
@@ -46,9 +49,11 @@ int main(int argc, char **argv) {
   if (ENGINE::stated(argc, argv)) return 0;
   ISLAND::RUN::parse(argc, argv);
   if (ISLAND::RUN::dispatch(argv)) return 2;
+  COMMON::PLATFORM::withdraw();
   int status = initialize();
   std::signal(SIGTERM, halt);
   while (!ISLAND::STATE::terminate && !status) status = loop();
+  if (!status) INSTANCES::leave();
   return status ? status : CARTRIDGE::status;
 }
 
@@ -56,6 +61,7 @@ static void halt(int) { ISLAND::STATE::terminate = true; }
 
 static int initialize() {
   try {
+    LOGGER::SET::name(INSTANCES::log(CARTRIDGE::GET::bundle()));
     LOGGER::initialize();
   } catch (const std::exception &error) {
     std::cout << "Fatal error initializing logger. " << error.what()
@@ -88,8 +94,10 @@ static int loop() {
     ISLAND::initialize();
     logger.info("Initialization successful.");
     logger.info("Processing...");
-    while (!(ISLAND::STATE::restart || ISLAND::STATE::terminate))
+    while (!(ISLAND::STATE::restart || ISLAND::STATE::terminate)) {
       ISLAND::process();
+      if (INSTANCES::asked()) ISLAND::STATE::terminate = true;
+    }
     logger.info("Processing ceased.");
     tally(logger);
     logger.info("Closing process...");
@@ -104,8 +112,18 @@ static int loop() {
     }
   } catch (const std::exception &error) {
     logger.fatal(error.what());
-    ISLAND::join();
-    return 1;
+    return failed(logger);
   }
   return 0;
+}
+
+static int failed(LOGGER::Category &logger) {
+  ISLAND::join();
+  try {
+    ISLAND::unwind();
+  } catch (const std::exception &error) {
+    logger.fatal(error.what());
+    std::_Exit(1);
+  }
+  return 1;
 }

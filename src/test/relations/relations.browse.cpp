@@ -19,6 +19,7 @@
 #include <cartridge.hpp>
 
 #include <cstdlib>
+#include <filesystem>
 #include <iostream>
 
 namespace {
@@ -29,11 +30,39 @@ constexpr STRING::Hot STANDIN = "true";
 constexpr STRING::Hot MISSING = "absent";
 constexpr STRING::Hot SEARCH = "PATH";
 constexpr STRING::Hot EMPTY = "";
+constexpr STRING::Hot DEVICE = "/dev/null";
+constexpr STRING::Hot RELATIVE = ".";
+constexpr STRING::Hot OPENER = "xdg-open";
+constexpr STRING::Hot PROGRAM = "/bin/true";
 constexpr int REPLACE = 1;
 
 auto said(STRING::Hot name, Flag ok) -> Status {
   std::cout << (ok ? "PASS " : "FAIL ") << name << std::endl;
   return ok ? 0 : 1;
+}
+
+auto refused(STRING::Hot folder) -> Flag {
+  return CARTRIDGE::reveal(folder) == CARTRIDGE::BROWSE::FOLDER;
+}
+
+auto revealed() -> Status {
+  namespace fs = std::filesystem;
+  const fs::path own =
+    fs::temp_directory_path() /
+    ("islands-reveal-" + std::to_string(COMMON::PLATFORM::identity()));
+  fs::create_directory(own);
+  const String folder = own.string();
+  setenv(CARTRIDGE::BROWSE::VARIABLE, PROGRAM, REPLACE);
+  setenv(SEARCH, folder.c_str(), REPLACE);
+  Status status = said(
+    "folder without an opener refused, BROWSER not asked",
+    CARTRIDGE::reveal(folder.c_str()) == CARTRIDGE::BROWSE::OPENER);
+  fs::create_symlink(PROGRAM, own / OPENER);
+  status |= said("folder opened", CARTRIDGE::reveal(folder.c_str()) == 0);
+  fs::remove_all(own);
+  status |= said("folder that is gone refused", refused(folder.c_str()));
+  status |= said("file refused", refused(DEVICE));
+  return status | said("relative folder refused", refused(RELATIVE));
 }
 
 }  // namespace
@@ -51,6 +80,7 @@ auto browsed() -> Status {
   status |= said(
     "missing opener refused",
     CARTRIDGE::browse(PAGE) == CARTRIDGE::BROWSE::OPENER);
+  status |= revealed();
   setenv(SEARCH, path.c_str(), REPLACE);
   unsetenv(CARTRIDGE::BROWSE::VARIABLE);
   return status;

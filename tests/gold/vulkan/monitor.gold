@@ -1,5 +1,5 @@
 `` INFO    - Initializing Logger...
-`` INFO    - ``/logs/islands.log
+`` INFO    - ``/logs/``.log
 `` INFO    - ``
 `` INFO  ~/island::main.initialize  - Logger initialized.
 `` INFO  ~/island::main.initialize  - Setting working directory to ``
@@ -14,7 +14,7 @@ Home: ``
 Preferences: overlay=off logs=off threads=off metrics=on web=off vsync=on
 Socket: not listening.
 `` INFO    - Initializing Logger...
-`` INFO    - ``/logs/islands.log
+`` INFO    - ``/logs/``.log
 `` INFO    - ``
 `` INFO  ~/island::main.initialize  - Logger initialized.
 `` INFO  ~/island::main.initialize  - Setting working directory to ``

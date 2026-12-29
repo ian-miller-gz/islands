@@ -72,8 +72,9 @@ void KEYBOARD::LIBRARY::key(
   event.ctrlKey = chord.control;
   event.shiftKey = chord.shift;
   event.altKey = chord.alt;
-  constexpr unsigned RETURN = 13;
+  constexpr unsigned RETURN = 13, MENU = 93;
   if (key == "Enter") event.keyCode = RETURN;
+  if (key == "ContextMenu") event.keyCode = MENU;
   if (code == "NumpadEnter") event.location = DOM_KEY_LOCATION_NUMPAD;
   (down ? state.down : state.up)(0, &event, nullptr);
 }

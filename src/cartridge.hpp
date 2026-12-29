@@ -24,5 +24,6 @@
 #include <cartridge/plugin.hpp>
 #include <cartridge/interface.hpp>
 #include <cartridge/manifest.hpp>
+#include <cartridge/instances.hpp>
 #include <cartridge/relations.hpp>
 #include <cartridge/requirements.hpp>

@@ -28,7 +28,11 @@ constexpr STRING::Hot LAYOUT =
   "graph deck x=20 y=20 w=280 h=180\n"
   "  node osc x=10 y=10 w=80 h=40 text=\"osc\"\n"
   "  list menu x=140 y=10 w=100 h=54 rows=6 pitch=14\n"
-  "button away x=8 y=210 w=60 h=20 text=\"away\"\n";
+  "button away x=8 y=210 w=60 h=20 text=\"away\"\n"
+  "list roll x=80 y=206 w=120 h=30 rows=6 pitch=10 pad=0\n"
+  "button lain x=100 y=210 w=40 h=12 z=1 text=\"lain\"\n"
+  "panel fold x=220 y=206 w=60 h=80\n"
+  "  list kept x=0 y=0 w=60 h=30 rows=6 pitch=10 pad=0\n";
 
 void look(STRING::Hot name) {
   GUI::poll();
@@ -51,6 +55,21 @@ void reach(STRING::Hot id) {
   const auto corner = GUI::GET::origin(::bench, id);
   const auto size = GUI::GET::measured(::bench, id);
   ::over(corner.x + size.w / 2.0f, corner.y + size.h / 2.0f);
+}
+
+void frame(Flag shown) {
+  GUI::poll();
+  GUI::set(::bench, "fold", GUI::Visibility{shown});
+  GFX::Pass pass = {.viewport = WHOLE};
+  GUI::flush(::bench, pass);
+}
+
+auto stays() -> Flag {
+  constexpr STRING::Hot LIST = "kept";
+  constexpr Whole ROW = 2;
+  GUI::set(::bench, LIST, GUI::Scroll{ROW});
+  for (const Flag shown : {false, false, true, true}) ::frame(shown);
+  return GUI::GET::first(::bench, LIST) == ROW;
 }
 
 }  // namespace
@@ -109,5 +128,10 @@ Status spun() {
   status |=
     check("driven row", GUI::wheel(::bench, "menu.0", 1.0f, false) == 0);
   ::look("driven row");
+  status |= check("stage over", GUI::stage(::bench) == 0);
+  status |= check("laid", GUI::wheel(::bench, "lain", -1.0f, false) == 0);
+  status |= check("hovered", GUI::GET::hover(::bench) == "lain");
+  status |= check("scrolled", GUI::GET::first(::bench, "roll") == 3);
+  status |= check("put away, it stays", ::stays());
   return status;
 }

@@ -25,10 +25,13 @@ constexpr STRING::Hot SOURCE = "islands.splash";
 
 constexpr STRING::Hot SHELL = "shell";
 constexpr STRING::Hot BAND = "band";
+constexpr STRING::Hot CONTROLS = "controls";
 constexpr STRING::Hot SHADE = "shade";
 constexpr STRING::Hot SHRINK = "shrink";
 constexpr STRING::Hot SWELL = "swell";
 constexpr STRING::Hot LEAVE = "leave";
+
+void answer(GUI::Handle chrome);
 
 auto compose() -> GUI::Handle;
 

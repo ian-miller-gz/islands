@@ -27,13 +27,6 @@ constexpr STRING::Hot KINDS[] = {"field", "dial", "button"};
 
 constexpr Action HANDED[] = {UP, DOWN, PRIOR, NEXT};
 
-auto shown(const GUI::Document &entry, Whole index) -> Flag {
-  for (Whole at = index; at != GUI::PARENTLESS; at = entry.nodes[at].parent)
-    if (!entry.nodes[at].live || !entry.nodes[at].properties.visible)
-      return false;
-  return true;
-}
-
 auto click(
   GUI::Handle document, GUI::Document &entry, Whole index, const Event &event)
   -> Flag {
@@ -42,12 +35,21 @@ auto click(
     entry.pointer.clicks.push_back(entry.nodes[index].id);
     return true;
   }
-  if (std::ranges::find(::HANDED, event.action) != std::end(::HANDED))
-    GUI::seat(document, GUI::PARENTLESS, false);
+  const Flag handed =
+    std::ranges::find(::HANDED, event.action) != std::end(::HANDED);
+  if (handed && (!entry.ring.stated || GUI::steered(entry) != GUI::PARENTLESS))
+    GUI::part(document);
   return false;
 }
 
 }  // namespace
+
+auto GUI::shown(const Document &entry, Whole index) -> Flag {
+  for (Whole at = index; at != PARENTLESS; at = entry.nodes[at].parent)
+    if (!entry.nodes[at].live || !entry.nodes[at].properties.visible)
+      return false;
+  return true;
+}
 
 auto GUI::reachable(const Node &node) -> Flag {
   return std::find(std::begin(::KINDS), std::end(::KINDS), node.kind) !=
@@ -58,7 +60,7 @@ auto GUI::ring(const Document &entry, Whole index) -> Whole {
   const auto count = entry.nodes.size();
   for (Whole step = 1; step <= count; step += 1) {
     const auto at = (index + step) % count;
-    if (::shown(entry, at) && reachable(entry.nodes[at])) return at;
+    if (shown(entry, at) && reachable(entry.nodes[at])) return at;
   }
   return index;
 }
@@ -66,7 +68,7 @@ auto GUI::ring(const Document &entry, Whole index) -> Whole {
 auto GUI::reach(Handle document, Whole index, const INPUT::KEYS::Event &event)
   -> Flag {
   auto &entry = STATE::documents[document];
-  if (!::shown(entry, index)) {
+  if (!shown(entry, index)) {
     seat(document, PARENTLESS, false);
     return false;
   }

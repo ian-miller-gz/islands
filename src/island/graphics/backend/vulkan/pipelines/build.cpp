@@ -45,13 +45,14 @@ static void wire(Fixed &fixed, const GFX::Pipeline &description) {
 
 auto GFX::BACKEND::VULKAN::build(
   const GFX::Shader &vertex, const GFX::Shader &fragment,
-  const vk::raii::PipelineLayout &layout, const GFX::Pipeline &description)
-  -> vk::raii::Pipeline {
+  const vk::raii::PipelineLayout &layout, const GFX::Pipeline &description,
+  vk::ColorComponentFlags written) -> vk::raii::Pipeline {
   vk::PipelineShaderStageCreateInfo stages[] = {
     stage(vertex, vk::ShaderStageFlagBits::eVertex),
     stage(fragment, vk::ShaderStageFlagBits::eFragment)};
   Fixed fixed;
   wire(fixed, description);
+  fixed.attachment.colorWriteMask = written;
   vk::GraphicsPipelineCreateInfo info{
     .stageCount = 2,
     .pStages = stages,

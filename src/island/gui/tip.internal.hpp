@@ -17,11 +17,17 @@
  ============================================================================*/
 #pragma endregion
 #pragma once
+#include <island/gui/gui.internal.hpp>
 #include <island/gui/tip.hpp>
 #include <functional>
 #include <map>
 
 namespace GUI::TIP {
+
+struct Reach {
+  STRING::Cold topic;
+  Whole since = 0;
+};
 
 struct Rest {
   Whole generation = 0;
@@ -29,6 +35,10 @@ struct Rest {
   Whole since = 0;
   Flag told = false;
   Flag hushed = false;
+  Flag follows = false;
+  Flag pointed = false;
+  Side side = BELOW;
+  Reach reach;
   std::map<String, String, std::less<>> notes;
 };
 
@@ -39,6 +49,15 @@ auto lay(Handle document, const String &line, Float width) -> Extent;
 auto aim(Handle document, const String &id, Float x) -> String;
 
 auto answer(Handle document, const String &id) -> String;
+
+constexpr Float MARGIN = 8.0f;
+
+auto due(Handle document, const Document &entry) -> String;
+
+auto pointed() -> Flag;
+
+auto seat(Handle document, const String &id, Extent box, Extent room)
+  -> Position;
 
 void tend();
 

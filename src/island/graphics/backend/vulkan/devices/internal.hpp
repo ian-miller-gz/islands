@@ -45,6 +45,7 @@ struct Swapchain {
   vk::Extent2D extent;
   vk::PresentModeKHR mode = vk::PresentModeKHR::eFifo;
   Flag vsync = false;
+  Flag sheer = false;
   Integer presented = UNHELD;
   Whole window = 0;
   vk::SurfaceKHR onto;
@@ -59,6 +60,9 @@ struct Swapchain {
     -> vk::Extent2D;
   auto surface() const -> vk::SurfaceKHR;
   auto snapshot() const -> vk::Extent2D;
+  auto veiled() const -> Flag;
+  auto blend(const vk::SurfaceCapabilitiesKHR &capabilities) const
+    -> vk::CompositeAlphaFlagBitsKHR;
   static auto describe(
     const vk::SurfaceCapabilitiesKHR &capabilities,
     const vk::SurfaceFormatKHR &format, const vk::Extent2D &extent,

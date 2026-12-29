@@ -24,3 +24,8 @@ wheel driven: box=0.0 turns=3.0 control=true at=50.0,30.0 first=3 hover=away
 gui stage again: PASS
 gui driven row: PASS
 wheel driven row: box=0.0 turns=0.0 control=false at=0.0,0.0 first=0 hover=away
+gui stage over: PASS
+gui laid: PASS
+gui hovered: PASS
+gui scrolled: PASS
+gui put away, it stays: PASS

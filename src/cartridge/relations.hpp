@@ -28,6 +28,8 @@ auto spawn(const String &host, const String &bundle, const String &input)
 
 auto start(const String &host, const String &bundle) -> Status;
 
+auto launch(const String &host, const String &bundle) -> Whole;
+
 void kill(Whole process);
 
 void join(Whole process);

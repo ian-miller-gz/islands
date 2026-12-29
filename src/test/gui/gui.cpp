@@ -54,6 +54,7 @@ static Status run(int count, char **arguments) {
     if (String(arguments[1]) == "turn") return turn();
     if (String(arguments[1]) == "knob") return knob();
     if (String(arguments[1]) == "ring") return reached();
+    if (String(arguments[1]) == "stated") return circled();
     if (String(arguments[1]) == "scroll") return scrolled();
     if (String(arguments[1]) == "accents") return accents();
     if (String(arguments[1]) == "word") return worded();
@@ -92,6 +93,7 @@ static Status run(int count, char **arguments) {
     if (String(arguments[1]) == "pool") return pooled();
     if (String(arguments[1]) == "browse") return browse();
     if (String(arguments[1]) == "tip") return tip();
+    if (String(arguments[1]) == "follow") return pursued();
     if (String(arguments[1]) == "emit" && count > 2)
       return translate(arguments[2]);
     if (String(arguments[1]) == "rml" && count > 2) return cycle(arguments[2]);

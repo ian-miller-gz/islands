@@ -26,7 +26,6 @@ namespace {
 using namespace KEYBOARD;
 using LIBRARY::state;
 
-constexpr INPUT::Chord SHIFT = {false, true, false};
 constexpr uint32_t SHIFTED = 1, CONTROLLED = 4, ALTERED = 8;
 constexpr Whole FURTHER = 1;
 

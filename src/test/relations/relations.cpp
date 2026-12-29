@@ -79,6 +79,8 @@ auto fed(const String &host, const String &bundle) -> Status {
 auto released(const String &host, const String &bundle) -> Status {
   const Status started = RELATIONS::start(host, bundle);
   Status status = check("start launches a released instance", started == 0);
+  status |= check(
+    "launch answers which process it is", RELATIONS::launch(host, bundle) != 0);
   return status | check(
                     "a released instance is no edge of the graph",
                     RELATIONS::children.empty());
@@ -96,11 +98,13 @@ auto walked(const String &host, const String &bundle) -> Status {
 }  // namespace
 
 auto browsed() -> Status;
+auto listed() -> Status;
 int main() {
   const String named = host();
   const String bundle = BUNDLE;
   std::cout << "relations: " << named << " --cartridge " << bundle << std::endl;
-  Status status = verbs(named, bundle);
+  Status status = listed();
+  status |= verbs(named, bundle);
   status |= sweep(named, bundle);
   status |= fed(named, bundle);
   status |= released(named, bundle);

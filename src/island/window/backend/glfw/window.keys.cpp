@@ -50,13 +50,14 @@ static void navigate(int key, const INPUT::Chord &chord) {
   if (key == GLFW_KEY_DELETE) move(DELETE);
   if (key == GLFW_KEY_PAGE_UP) move(PRIOR);
   if (key == GLFW_KEY_PAGE_DOWN) move(NEXT);
+  if (key == GLFW_KEY_MENU) move(MENU);
   if (key >= GLFW_KEY_F1 && key <= GLFW_KEY_F12)
     move(HOTKEY, static_cast<Whole>(key - GLFW_KEY_F1 + 1));
 }
 
 static void special(int key, const INPUT::Chord &chord) {
   using namespace INPUT::KEYS;
-  if (key == GLFW_KEY_TAB) push({TEXT, TAB});
+  if (key == GLFW_KEY_TAB) push({TEXT, TAB, false, chord.shift});
   if (key == GLFW_KEY_ESCAPE) push({TEXT, ESCAPE});
   if (!chord.control || (chord.alt && WINDOW::BACKEND::GLFW::dead())) return;
   if (const Whole code = WINDOW::BACKEND::GLFW::coded(key))

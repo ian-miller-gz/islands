@@ -44,7 +44,8 @@ enum Action {
   DELETE,
   PRIOR,
   NEXT,
-  HOTKEY
+  HOTKEY,
+  MENU
 };
 
 struct Event {

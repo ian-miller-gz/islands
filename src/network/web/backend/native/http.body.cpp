@@ -39,7 +39,7 @@ auto unchunk(const String &body, String &whole) -> Flag {
     if (!sized(body.substr(mark, end - mark), size)) return false;
     if (!size) return true;
     mark = end + 2;
-    if (mark + size > body.size()) return false;
+    if (size > body.size() - mark) return false;
     whole.append(body, mark, size);
     mark += size + 2;
   }

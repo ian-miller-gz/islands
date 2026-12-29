@@ -112,6 +112,7 @@ void GUI::poll() {
     entry.keyed = {};
     entry.passed = {};
   }
+  lapse();
   navigate();
   const auto owners = GUI::owners(pointer);
   const Flag away =

@@ -49,6 +49,30 @@ auto told() -> Status {
     "a modifier key alone is told", down && !INPUT::GET::chord().control);
 }
 
+auto turned() -> Status {
+  const auto one = [](const INPUT::Chord &chord) {
+    LIBRARY::lean(chord, true);
+    LIBRARY::key(GLFW_KEY_TAB, true, chord, chord);
+    LIBRARY::key(GLFW_KEY_TAB, false, chord, chord);
+    LIBRARY::lean(chord, false);
+    return chorded(INPUT::KEYS::TAB, chord);
+  };
+  return check("Tab alone is Tab", one({})) |
+         check("and under Shift it says so", one(SHIFT));
+}
+
+auto menu() -> Status {
+  const auto one = [](const INPUT::Chord &chord) {
+    LIBRARY::lean(chord, true);
+    LIBRARY::key(GLFW_KEY_MENU, true, chord, chord);
+    LIBRARY::key(GLFW_KEY_MENU, false, chord, chord);
+    LIBRARY::lean(chord, false);
+    return menued(chord);
+  };
+  return check("the Menu key is told once, at its press", one({})) |
+         check("with what is held", one(SHIFT));
+}
+
 auto lost() -> Status {
   LIBRARY::lean(ALT, true);
   state.focus(LIBRARY::window(), GLFW_FALSE);
@@ -61,7 +85,7 @@ auto lost() -> Status {
 }  // namespace
 
 auto KEYBOARD::apart() -> Status {
-  Status status = ::placed() | ::told() | ::lost();
+  Status status = ::placed() | ::told() | ::turned() | ::menu() | ::lost();
 #if SR_PLATFORM == SR_POSIX
   status |= LIBRARY::composed();
 #elif SR_PLATFORM == SR_WINDOWS

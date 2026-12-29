@@ -42,4 +42,8 @@ auto hidden() -> Status;
 
 auto covered() -> Status;
 
+auto hinted() -> Status;
+
+auto ringed() -> Status;
+
 }  // namespace TITLED

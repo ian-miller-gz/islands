@@ -31,7 +31,7 @@ constexpr Handle IDLE = nullptr;
 
 constexpr Whole INSISTED = 1;
 
-constexpr const wchar_t *QUIET = L"\" /q";
+constexpr const wchar_t *QUIET = L"\" /q /k @echo off";
 
 constexpr wchar_t WRAP = L'"';
 

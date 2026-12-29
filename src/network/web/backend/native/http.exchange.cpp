@@ -19,17 +19,35 @@
 #include <network/web/native.http.internal.hpp>
 
 namespace NETWORK::WEB::NATIVE::HTTP {
+namespace {
+auto drained(Connection &channel, String &wire, Watch *watch) -> Flag {
+  if (!watch) return receive(channel, wire);
+  while (wire.size() < CEILING) {
+    const Integer got = read(channel, wire);
+    if (got <= 0) return got == 0;
+    if (!told(wire, *watch)) return false;
+  }
+  return false;
+}
+}  // namespace
 
-auto exchange(const Request &request, const Url &target) -> Result {
-  Connection channel;
-  if (!open(target, channel))
+auto exchange(const Request &request, const Url &target, Watch *watch)
+  -> Result {
+  Connection channel{.watch = watch};
+  const Flag reached = open(target, channel);
+  if (watch && watch->stopped) {
+    close(channel);
+    return failed("stopped", request.url);
+  }
+  if (!reached)
     return failed(
       "could not reach " + target.host + ":" + std::to_string(target.port),
       request.url);
   String wire;
   Flag exchanged =
-    send(channel, compose(request, target)) && receive(channel, wire);
+    send(channel, compose(request, target)) && drained(channel, wire, watch);
   close(channel);
+  if (watch && watch->stopped) return failed("stopped", request.url);
   if (!exchanged) return failed("no answer from " + target.host, request.url);
   Result result{};
   if (!interpret(wire, target, result))

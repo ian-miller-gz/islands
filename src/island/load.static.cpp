@@ -48,8 +48,7 @@ void CARTRIDGE::release() {}
 auto CARTRIDGE::configured() -> Flag { return false; }
 
 auto CARTRIDGE::GET::bundle() -> String {
-  if (!bound) return NONE;
-  if (!bound->manifest) {
+  if (!bound || !bound->manifest) {
 #ifdef SR_CARTRIDGE_BUNDLE
     return SR_CARTRIDGE_BUNDLE;
 #else

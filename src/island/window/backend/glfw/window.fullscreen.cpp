@@ -31,6 +31,7 @@ struct Placement {
 Placement windowed = {
   WINDOW::BACKEND::ORIGIN::X, WINDOW::BACKEND::ORIGIN::Y,
   WINDOW::BACKEND::FALLBACK::WIDTH, WINDOW::BACKEND::FALLBACK::HEIGHT};
+Flag whole = false;
 }  // namespace
 
 auto WINDOW::BACKEND::GET::live() -> Flag { return window != nullptr; }
@@ -45,18 +46,33 @@ void WINDOW::BACKEND::GLFW::keep() {
   glfwGetWindowSize(window, &windowed.width, &windowed.height);
 }
 
+namespace {
+
+void leave() {
+  Placement back = windowed;
+  if (whole && glfwGetPlatform() != GLFW_PLATFORM_X11)
+    glfwGetMonitorWorkarea(
+      glfwGetWindowMonitor(window), &back.x, &back.y, &back.width,
+      &back.height);
+  glfwSetWindowMonitor(
+    window, nullptr, back.x, back.y, back.width, back.height, 0);
+  if (whole) glfwMaximizeWindow(window);
+}
+
+}  // namespace
+
 void WINDOW::BACKEND::fullscreen(Flag on) {
   if (on == GET::fullscreen()) return;
-  if (!on)
-    return glfwSetWindowMonitor(
-      window, nullptr, windowed.x, windowed.y, windowed.width, windowed.height,
-      0);
-  GLFWmonitor *monitor = glfwGetPrimaryMonitor();
+  if (!on) return leave();
+  GLFWmonitor *monitor = GLFW::screen();
   const GLFWvidmode *mode = monitor ? glfwGetVideoMode(monitor) : nullptr;
   if (!mode) return;
+  whole = GET::maximized();
   GLFW::keep();
+  int left = 0, top = 0;
+  glfwGetMonitorPos(monitor, &left, &top);
   glfwSetWindowMonitor(
-    window, monitor, 0, 0, mode->width, mode->height, mode->refreshRate);
+    window, monitor, left, top, mode->width, mode->height, mode->refreshRate);
 }
 
 #endif

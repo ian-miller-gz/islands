@@ -28,13 +28,14 @@ constexpr STRING::Hot LAYOUT =
   "panel shell style=clear anchor=stretch\n"
   "  button band style=veil anchor=left|right x=0 y=0 w=0 h=24 claim=true"
   " yields=true\n"
-  "  button shade style=chrome size=18 text=\"◐\" anchor=northeast x=-144"
+  "  panel controls style=clear anchor=stretch\n"
+  "    button shade style=chrome size=18 text=\"◐\" anchor=northeast x=-144"
   " y=6 w=32 h=28 claim=true\n"
-  "  button shrink style=chrome size=18 text=\"—\" anchor=northeast x=-92"
+  "    button shrink style=chrome size=18 text=\"—\" anchor=northeast x=-92"
   " y=6 w=32 h=28 claim=true\n"
-  "  button swell style=chrome size=18 text=\"□\" anchor=northeast x=-52"
+  "    button swell style=chrome size=18 text=\"□\" anchor=northeast x=-52"
   " y=6 w=32 h=28 claim=true\n"
-  "  button leave style=chrome size=18 text=\"x\" anchor=northeast x=-12"
+  "    button leave style=chrome size=18 text=\"x\" anchor=northeast x=-12"
   " y=6 w=32 h=28 claim=true\n";
 }  // namespace
 

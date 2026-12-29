@@ -28,17 +28,21 @@ using Enum = spdlog::level::level_enum;
 
 namespace {
 auto sinkConsole = std::make_shared<spdlog::sinks::stdout_sink_mt>();
+auto written = std::make_shared<spdlog::sinks::dist_sink_mt>();
 Vector<spdlog::sink_ptr> sinks;
 std::shared_ptr<spdlog::logger> root;
 Map<String, std::shared_ptr<spdlog::logger>> owned;
 
 auto shared() -> Vector<spdlog::sink_ptr> & {
-  if (sinks.empty())
-    sinks = {
-      std::make_shared<spdlog::sinks::basic_file_sink_mt>(
-        LOGGER::GET::path(), LOGGER::BACKEND::TRUNCATE),
-      sinkConsole, LOGGER::BACKEND::tap()};
+  if (sinks.empty()) sinks = {written, sinkConsole, LOGGER::BACKEND::tap()};
   return sinks;
+}
+
+void lay() {
+  if (!written->sinks().empty()) return;
+  written->add_sink(
+    std::make_shared<spdlog::sinks::basic_file_sink_mt>(
+      LOGGER::GET::path(), LOGGER::BACKEND::TRUNCATE));
 }
 
 auto rooted() -> spdlog::logger & {
@@ -65,6 +69,7 @@ auto LOGGER::BACKEND::translate(Level level) -> Enum {
 
 void LOGGER::initialize() {
   std::cout << std::unitbuf;
+  lay();
   for (auto &sink : shared()) sink->set_pattern(BACKEND::FORMAT);
   gate(rooted(), FILTERS::fallback);
 }

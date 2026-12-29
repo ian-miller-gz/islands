@@ -27,7 +27,6 @@ namespace TIP = GUI::TIP;
 
 namespace {
 
-constexpr Float MARGIN = 8.0f;
 constexpr Float LEAD = 14.0f;
 
 void drop(GUI::Handle document) {
@@ -35,15 +34,19 @@ void drop(GUI::Handle document) {
 }
 
 void raise(
-  GUI::Handle document, const String &line, GUI::Extent room, Float x,
-  Float y) {
-  const GUI::Extent box = TIP::lay(document, line, room.w - 2 * MARGIN);
+  GUI::Handle document, const String &line, GUI::Position spot,
+  const String &id = {}) {
+  const GUI::Extent room = GUI::BACKEND::extent(document);
+  const GUI::Extent box = TIP::lay(document, line, room.w - 2 * TIP::MARGIN);
+  const GUI::Position at = id.empty()
+                             ? GUI::Position{spot.x + LEAD, spot.y + LEAD}
+                             : TIP::seat(document, id, box, room);
   GUI::set(document, TIP::PLATE, box);
   GUI::set(
     document, TIP::PLATE,
     GUI::Position{
-      GUI::fit(x + LEAD, box.w, MARGIN, room.w - MARGIN),
-      GUI::fit(y + LEAD, box.h, MARGIN, room.h - MARGIN)});
+      GUI::fit(at.x, box.w, TIP::MARGIN, room.w - TIP::MARGIN),
+      GUI::fit(at.y, box.h, TIP::MARGIN, room.h - TIP::MARGIN)});
   GUI::set(document, TIP::PLATE, GUI::Visibility{true});
 }
 
@@ -67,14 +70,15 @@ void watch(GUI::Handle document, GUI::Document &entry) {
   const String target =
     hovered.empty() ? String() : TIP::aim(document, hovered, pointer.spot.x);
   ::settle(rest, pointer, target);
-  const String line = target.empty() ? String() : TIP::answer(document, target);
-  if (line.empty() || rest.hushed || STATE::polls - rest.since < TIP::REST) {
-    ::drop(document);
-    return;
-  }
-  ::raise(
-    document, line, GUI::BACKEND::extent(document), pointer.spot.x,
-    pointer.spot.y);
+  const Flag quiet =
+    target.empty() || rest.hushed || STATE::polls - rest.since < TIP::REST;
+  const String line = quiet ? String() : TIP::answer(document, target);
+  const String keyed = TIP::due(document, entry);
+  rest.pointed = !line.empty();
+  if (rest.pointed) return ::raise(document, line, pointer.spot);
+  if (!keyed.empty() && !TIP::pointed())
+    return ::raise(document, keyed, {}, rest.reach.topic);
+  ::drop(document);
 }
 
 void scold(GUI::Handle document) {

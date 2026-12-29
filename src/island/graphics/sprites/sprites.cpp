@@ -25,6 +25,7 @@
 Vector<GFX::SPRITES::Batch> GFX::SPRITES::STATE::batches;
 Vector<GFX::SPRITES::Atlas> GFX::SPRITES::STATE::atlases;
 GFX::Handle GFX::SPRITES::STATE::sampler = GFX::NONE;
+GFX::Handle GFX::SPRITES::STATE::linear = GFX::NONE;
 GFX::SPRITES::Handle GFX::SPRITES::STATE::white = GFX::SPRITES::NONE;
 
 namespace STATE = GFX::SPRITES::STATE;
@@ -55,6 +56,7 @@ void GFX::SPRITES::reset() {
   STATE::batches.clear();
   STATE::atlases.clear();
   STATE::sampler = GFX::NONE;
+  STATE::linear = GFX::NONE;
   STATE::white = NONE;
 }
 

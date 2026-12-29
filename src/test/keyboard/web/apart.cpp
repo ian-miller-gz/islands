@@ -46,8 +46,15 @@ auto signs() -> Status {
   return status | check("a dead sign strikes no chord", heard().empty());
 }
 
+auto menu() -> Status {
+  constexpr STRING::Hot KEY = "ContextMenu";
+  LIBRARY::key(KEY, KEY, SHIFT, true);
+  LIBRARY::key(KEY, KEY, SHIFT, false);
+  return check("the Menu key is told once, at its press", menued(SHIFT));
+}
+
 }  // namespace
 
-auto KEYBOARD::apart() -> Status { return ::lettered() | ::signs(); }
+auto KEYBOARD::apart() -> Status { return ::lettered() | ::signs() | ::menu(); }
 
 #endif

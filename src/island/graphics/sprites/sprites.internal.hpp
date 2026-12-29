@@ -44,6 +44,7 @@ struct Atlas {
   Whole height = 0;
   ATLASES::Cell cell;
   Vector<Named> frames;
+  Flag smooth = false;
 };
 
 auto descriptor(STRING::Hot path) -> Handle;
@@ -53,5 +54,6 @@ namespace GFX::SPRITES::STATE {
 extern Vector<Batch> batches;
 extern Vector<Atlas> atlases;
 extern GFX::Handle sampler;
+extern GFX::Handle linear;
 extern Handle white;
 }  // namespace GFX::SPRITES::STATE

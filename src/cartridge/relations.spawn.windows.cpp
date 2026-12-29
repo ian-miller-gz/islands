@@ -90,8 +90,11 @@ auto RELATIONS::start(const String &host, const String &bundle) -> Status {
   static auto &logger = LOGGER::get(LOGGER_CATEGORY);
   logger.debug(
     "Starting %s --cartridge %s, released.", host.c_str(), bundle.c_str());
-  const Whole started = SPAWN::launch(host, bundle, nullptr, false).process;
-  return started == SPAWN::NONE ? SPAWN::REFUSED : 0;
+  return launch(host, bundle) == SPAWN::NONE ? SPAWN::REFUSED : 0;
+}
+
+auto RELATIONS::launch(const String &host, const String &bundle) -> Whole {
+  return SPAWN::launch(host, bundle, nullptr, false).process;
 }
 
 void RELATIONS::SPAWN::end(Whole process) {

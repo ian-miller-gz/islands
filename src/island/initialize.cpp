@@ -32,6 +32,7 @@ void ISLAND::initialize() {
     throw std::runtime_error("Cartridge has no frame hook.");
   ISLAND::RUN::adopt();
   logger.info("Complete!");
+  INSTANCES::enter(CARTRIDGE::GET::title(), CARTRIDGE::GET::bundle());
   REQUIREMENTS::initialize();
   logger.info("Initializing Terminal...");
   TERMINAL::initialize();

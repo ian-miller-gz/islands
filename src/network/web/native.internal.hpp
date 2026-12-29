@@ -26,6 +26,7 @@
 
 namespace NETWORK::WEB::NATIVE {
 constexpr Integer PATIENCE = 10000;
+constexpr Integer GLANCE = 50;
 constexpr Whole CEILING = 32u << 20;
 
 struct Connection {
@@ -33,9 +34,13 @@ struct Connection {
   mbedtls_ssl_context *ssl = nullptr;
   String pending;
   Flag hurried = false;
+  const Watch *watch = nullptr;
 };
 
-auto dial(const String &host, Whole port) -> Descriptor;
+auto awaited(Descriptor descriptor, short events, const Watch *watch) -> Flag;
+
+auto dial(const String &host, Whole port, const Watch *watch = nullptr)
+  -> Descriptor;
 auto secure(Connection &channel, const String &host) -> Flag;
 auto open(const String &host, Whole port, Connection &channel) -> Flag;
 auto open(const Url &target, Connection &channel) -> Flag;

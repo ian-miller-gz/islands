@@ -26,7 +26,8 @@ struct Reply {
   String text;
 };
 
-auto exchange(const Request &request, const Url &target) -> Result;
+auto exchange(const Request &request, const Url &target, Watch *watch)
+  -> Result;
 
 auto enter(Connection &control) -> Flag;
 auto hear(Connection &control) -> Reply;

@@ -144,7 +144,7 @@ tokens:
 directives:
   engine:
     ENGINE_NAME: "Islands"
-    ENGINE_VERSION: "0.4.32"
+    ENGINE_VERSION: "0.4.33"
     BUILD_NAME: "build"
 
 
@@ -394,6 +394,24 @@ builds:
       - src/common
       - src/logger
       - src/network
+  - name: watched
+    path: src/test/watched
+    links:
+      - src/common
+      - src/logger
+      - src/network
+  - name: seal
+    path: src/test/seal
+    links:
+      - src/common
+      - src/logger
+      - src/network
+  - name: fetched
+    path: src/test/fetched
+    links:
+      - src/common
+      - src/logger
+      - src/network
   - name: loopback
     path: src/test/loopback
     links:
@@ -462,6 +480,13 @@ builds:
       - src/logger
       - src/island/input
       - src/island/window
+  - name: least
+    path: src/test/least
+    links:
+      - src/common
+      - src/logger
+      - src/island/input
+      - src/island/window
   - name: keys
     path: src/test/keys
     links:
@@ -504,6 +529,11 @@ builds:
     path: src/test/aabb
     links:
       - src/common
+  - name: outline
+    path: src/test/outline
+    links:
+      - src/common
+      - src/island/window/outline
   - name: view
     path: src/test/view
     links:
@@ -588,11 +618,6 @@ statics:
     bundle: {group: engine, directive: SR_CARTRIDGE_BUNDLE}
     options:
       cartridges/.core/launcher: SR_LAUNCHER
-  - selector: SR_CARTRIDGE
-    host: Reef
-    bundle: {group: engine, directive: SR_REEF_BUNDLE}
-    options:
-      cartridges/.core/launcher/monitor: SR_LAUNCHER
 
 flags:
   - selector: SR_PROFILE
@@ -615,6 +640,9 @@ variants:
       cartridge/relations.spawn.web.cpp: SR_WEB
       cartridge/relations.spawn.windows.cpp: SR_WINDOWS
       cartridge/relations.spawn.windows.launch.cpp: SR_WINDOWS
+      cartridge/instances.posix.cpp: SR_POSIX
+      cartridge/instances.web.cpp: SR_WEB
+      cartridge/instances.windows.cpp: SR_WINDOWS
       cartridge/browse.posix.cpp: SR_POSIX
       cartridge/browse.web.cpp: SR_WEB
       cartridge/browse.windows.cpp: SR_WINDOWS
@@ -640,6 +668,24 @@ variants:
       test/keyboard/glfw/compositor.cpp: SR_POSIX
       test/keyboard/glfw/composed.cpp: SR_POSIX
       test/keyboard/glfw/dead.windows.cpp: SR_WINDOWS
+      cartridges/.core/launcher/monitor/sweep.posix.cpp: SR_POSIX
+      cartridges/.core/launcher/monitor/sweep.windows.cpp: SR_WINDOWS
+      launcher/runs/runs.end.posix.cpp: SR_POSIX
+      launcher/runs/runs.end.windows.cpp: SR_WINDOWS
+      launcher/copied/copied.system.posix.cpp: SR_POSIX
+      launcher/copied/copied.system.windows.cpp: SR_WINDOWS
+      launcher/line/line.stop.posix.cpp: SR_POSIX
+      launcher/line/line.stop.windows.cpp: SR_WINDOWS
+      launcher/store/store.leave.posix.cpp: SR_POSIX
+      launcher/store/store.leave.windows.cpp: SR_WINDOWS
+      launcher/store/store.work.posix.cpp: SR_POSIX
+      launcher/store/store.work.windows.cpp: SR_WINDOWS
+      launcher/store/store.system.posix.cpp: SR_POSIX
+      launcher/store/store.system.windows.cpp: SR_WINDOWS
+      launcher/line/line.system.posix.cpp: SR_POSIX
+      launcher/line/line.system.windows.cpp: SR_WINDOWS
+      launcher/desktop/desktop.system.posix.cpp: SR_POSIX
+      launcher/desktop/desktop.system.windows.cpp: SR_WINDOWS
       island/window/notice/notice.posix.cpp: SR_POSIX
       island/window/notice/notice.posix.bus.cpp: SR_POSIX
       island/window/notice/notice.windows.cpp: SR_WINDOWS
@@ -710,6 +756,8 @@ variants:
   - selector: SR_WEB_BACKEND
     options:
       network/web/backend/native: SR_NATIVE
+      network/seal/backend/native: SR_NATIVE
+      network/seal/backend/none: SR_NONE
   - selector: SR_SERVER
     options:
       network/web/server/: SR_NATIVE
@@ -730,6 +778,3 @@ variants:
       test/durable: [SR_POSIX, SR_WINDOWS]
       test/relations: [SR_POSIX, SR_WINDOWS]
       reef: [SR_POSIX, SR_WINDOWS]
-      cartridges/.core/launcher/monitor/sweep.posix.cpp: [SR_POSIX, SR_WEB]
-      cartridges/.core/launcher/monitor/sweep.windows.cpp: SR_WINDOWS
-      cartridges/.core/launcher/monitor: [SR_POSIX, SR_WEB, SR_WINDOWS]

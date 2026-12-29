@@ -79,6 +79,13 @@ auto KEYBOARD::chorded(Whole code, INPUT::Chord chord) -> Flag {
          same({events[0].control, events[0].shift, events[0].alt}, chord);
 }
 
+auto KEYBOARD::menued(INPUT::Chord chord) -> Flag {
+  const auto events = heard();
+  return events.size() == 1 && events[0].action == INPUT::KEYS::MENU &&
+         events[0].codepoint == 0 &&
+         same({events[0].control, events[0].shift, events[0].alt}, chord);
+}
+
 auto KEYBOARD::typed(Whole sign) -> Flag { return chorded(sign, {}); }
 
 int main() {

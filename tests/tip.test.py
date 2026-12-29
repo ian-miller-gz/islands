@@ -15,3 +15,7 @@ run.Processes.Default.Command = f'{fixture} tip'
 run.Processes.Default.ReturnCode = 0
 run.Processes.Default.Streams.stdout = islands.gold(
   Test.TestDirectory, islands.skin(Test.TestDirectory, config), 'tip.gold')
+
+follow = Test.AddTestRun('follow')
+follow.Processes.Default.Command = f'{fixture} follow'
+follow.Processes.Default.ReturnCode = 0

@@ -34,11 +34,16 @@
 
 namespace ISLAND {
 static inline void close();
-}
+static inline void unwind();
+}  // namespace ISLAND
 
 static inline void ISLAND::close() {
   join();
   CARTRIDGE::close();
+  unwind();
+}
+
+static inline void ISLAND::unwind() {
   INPUT::POINTER::capture(false);
   INPUT::TEXT::focus(false);
   AUDIO::OUTPUT::remove();
