@@ -25,6 +25,7 @@
 #include <network/peers.hpp>
 #include <network/protocols.hpp>
 #include <network/reach.hpp>
+#include <network/seal.hpp>
 #include <network/sessions.hpp>
 #include <network/types.hpp>
 #include <network/wait.hpp>

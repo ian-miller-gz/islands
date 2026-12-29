@@ -31,7 +31,7 @@ Flag PROCESS::running(const Process &process) { return process.child > 0; }
 void PROCESS::spawn(Process &process) {
   if (process.child > 0) return;
   int feed[2], reap[2];
-  if (pipe(feed) < 0 || pipe(reap) < 0) return;
+  if (pipe2(feed, O_CLOEXEC) < 0 || pipe2(reap, O_CLOEXEC) < 0) return;
   process.child = fork();
   if (process.child == 0) {
     dup2(feed[0], STDIN_FILENO);

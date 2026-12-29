@@ -78,6 +78,7 @@ void refresh() {
   GUI::set(
     chrome, SPLASH::SHELL,
     GUI::Visibility{shown && !WINDOW::GET::fullscreen()});
+  SPLASH::answer(chrome);
 }
 
 void graft() {

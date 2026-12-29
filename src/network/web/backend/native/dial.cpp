@@ -20,9 +20,8 @@
 
 namespace NETWORK::WEB::NATIVE {
 namespace {
-auto connected(Descriptor descriptor) -> Flag {
-  pollfd query{.fd = descriptor, .events = POLLOUT, .revents = 0};
-  if (NETWORK::poll(&query, 1, PATIENCE) <= 0) return false;
+auto connected(Descriptor descriptor, const Watch *watch) -> Flag {
+  if (!awaited(descriptor, POLLOUT, watch)) return false;
   int error = 0;
   socklen_t size = sizeof(error);
   getsockopt(
@@ -30,14 +29,14 @@ auto connected(Descriptor descriptor) -> Flag {
   return error == 0;
 }
 
-auto reach(const addrinfo &candidate) -> Descriptor {
+auto reach(const addrinfo &candidate, const Watch *watch) -> Descriptor {
   Descriptor descriptor =
     opened(candidate.ai_family, candidate.ai_socktype, candidate.ai_protocol);
   if (descriptor == CLOSED) return CLOSED;
   Flag settled = connect(
                    descriptor, candidate.ai_addr,
                    static_cast<socklen_t>(candidate.ai_addrlen)) == 0 ||
-                 (failing() == PENDING && connected(descriptor));
+                 (failing() == PENDING && connected(descriptor, watch));
   if (settled && blocking(descriptor) && timeout(descriptor, PATIENCE))
     return descriptor;
   NETWORK::close(descriptor);
@@ -45,7 +44,18 @@ auto reach(const addrinfo &candidate) -> Descriptor {
 }
 }  // namespace
 
-auto dial(const String &host, Whole port) -> Descriptor {
+auto awaited(Descriptor descriptor, short events, const Watch *watch) -> Flag {
+  pollfd query{.fd = descriptor, .events = events, .revents = 0};
+  if (!watch) return NETWORK::poll(&query, 1, PATIENCE) > 0;
+  for (Integer waited = 0; waited < PATIENCE; waited += GLANCE) {
+    if (watch->stopped) return false;
+    const auto stirred = NETWORK::poll(&query, 1, GLANCE);
+    if (stirred != 0) return stirred > 0;
+  }
+  return false;
+}
+
+auto dial(const String &host, Whole port, const Watch *watch) -> Descriptor {
   if (!startup()) return CLOSED;
   addrinfo wanted{};
   wanted.ai_family = AF_UNSPEC;
@@ -58,7 +68,7 @@ auto dial(const String &host, Whole port) -> Descriptor {
   Descriptor descriptor = CLOSED;
   for (const addrinfo *candidate = answers; candidate && descriptor == CLOSED;
        candidate = candidate->ai_next)
-    descriptor = reach(*candidate);
+    descriptor = reach(*candidate, watch);
   freeaddrinfo(answers);
   return descriptor;
 }

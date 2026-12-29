@@ -23,11 +23,24 @@
 namespace {
 
 constexpr STRING::Hot LOCAL = "file:///NUL";
+constexpr STRING::Hot GONE = "C:\\islands.no.such.folder";
+constexpr STRING::Hot RELATIVE = ".";
+
+auto said(STRING::Hot name, Flag ok) -> Status {
+  std::cout << (ok ? "PASS " : "FAIL ") << name << std::endl;
+  return ok ? 0 : 1;
+}
+
+auto refused(STRING::Hot folder) -> Flag {
+  return CARTRIDGE::reveal(folder) == CARTRIDGE::BROWSE::FOLDER;
+}
 
 }  // namespace
 
 auto browsed() -> Status {
-  const Flag ok = CARTRIDGE::browse(LOCAL) == CARTRIDGE::BROWSE::ADDRESS;
-  std::cout << (ok ? "PASS " : "FAIL ") << "file address refused" << std::endl;
-  return ok ? 0 : 1;
+  return said(
+           "file address refused",
+           CARTRIDGE::browse(LOCAL) == CARTRIDGE::BROWSE::ADDRESS) |
+         said("folder that is gone refused", refused(GONE)) |
+         said("relative folder refused", refused(RELATIVE));
 }

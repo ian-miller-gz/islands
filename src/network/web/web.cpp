@@ -36,16 +36,36 @@ auto refuse(const String &url) -> Result {
       url};
 }
 
-auto realize(const Request &request) -> Result {
+auto realize(const Request &request, [[maybe_unused]] Watch *watch) -> Result {
 #if SR_WEB_BACKEND == SR_NONE
   return refuse(request.url);
 #else
-  return BACKEND::transfer(request);
+  return BACKEND::transfer(request, watch);
 #endif
+}
+
+auto carry(const Request &request, Watch *watch) -> Result {
+  Request hop = request;
+  for (Whole step = 0; step <= HOPS; ++step) {
+    if (auto denied = screen(hop.url)) return {false, 0, {}, *denied};
+    Result result = realize(hop, watch);
+    if (result.redirect.empty()) return result;
+    hop.url = result.redirect;
+  }
+  return {
+    false,
+    0,
+    {},
+    "web transfer refused: more than " + std::to_string(HOPS) +
+      " redirects; requested " + request.url};
 }
 }  // namespace
 
 auto get(const String &url) -> Result { return transfer({url, "GET", {}, {}}); }
+
+auto get(const String &url, Watch &watch) -> Result {
+  return carry({url, "GET", {}, {}}, &watch);
+}
 
 auto put(const String &url, const String &body) -> Result {
   return transfer({url, "PUT", {}, body});
@@ -56,19 +76,7 @@ auto post(const String &url, const String &body) -> Result {
 }
 
 auto transfer(const Request &request) -> Result {
-  Request hop = request;
-  for (Whole step = 0; step <= HOPS; ++step) {
-    if (auto denied = screen(hop.url)) return {false, 0, {}, *denied};
-    Result result = realize(hop);
-    if (result.redirect.empty()) return result;
-    hop.url = result.redirect;
-  }
-  return {
-    false,
-    0,
-    {},
-    "web transfer refused: more than " + std::to_string(HOPS) +
-      " redirects; requested " + request.url};
+  return carry(request, nullptr);
 }
 
 }  // namespace NETWORK::WEB

@@ -19,6 +19,7 @@
 #include <island.hpp>
 #include <island/graphics/backend/vulkan/state.hpp>
 #include <island/graphics/backend/vulkan/devices/internal.hpp>
+#include <island/graphics/backend/vulkan/render.internal.hpp>
 #include <island/graphics/backend/pipelines.hpp>
 #include <island/graphics/backend/resources.hpp>
 #include <island/window/backend.hpp>
@@ -42,6 +43,7 @@ void GFX::BACKEND::reset() {
 
 void GFX::BACKEND::close() {
   reset();
+  VULKAN::unveil();
   VULKAN::pass.clear();
   VULKAN::frames.close();
   VULKAN::swapchain.close();

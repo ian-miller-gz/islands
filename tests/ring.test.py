@@ -20,3 +20,7 @@ run.Processes.Default.Command = f'{fixture} ring'
 run.Processes.Default.ReturnCode = 0
 run.Processes.Default.Streams.stdout = islands.gold(
   Test.TestDirectory, islands.skin(Test.TestDirectory, config), 'ring.gold')
+
+stated = Test.AddTestRun('stated')
+stated.Processes.Default.Command = f'{fixture} stated'
+stated.Processes.Default.ReturnCode = 0

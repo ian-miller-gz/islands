@@ -64,7 +64,7 @@ auto converse(const Request &request, const Url &target, Connection &control)
 }
 }  // namespace
 
-auto exchange(const Request &request, const Url &target) -> Result {
+auto exchange(const Request &request, const Url &target, Watch *) -> Result {
   Connection control;
   if (!open(target, control))
     return failed(

@@ -529,6 +529,8 @@ auto claim(Handle document, Flag on) -> Status;
 
 auto edit(Handle document, STRING::Hot id, Flag typing = true) -> Status;
 
+auto ring(Handle document, STRING::Hot within, Flag open) -> Status;
+
 void poll();
 
 void flush(Handle document, GFX::Pass &pass);

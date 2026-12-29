@@ -27,5 +27,7 @@ void unbind();
 void capture(Whole image);
 void drop();
 void overlay(const vk::raii::CommandBuffer &commands);
+void veil(const vk::raii::CommandBuffer &commands);
+void unveil();
 void viewports();
 }  // namespace GFX::BACKEND::VULKAN

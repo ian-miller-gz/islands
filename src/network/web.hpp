@@ -18,6 +18,8 @@
 #pragma endregion
 #pragma once
 
+#include <atomic>
+
 #include <common.hpp>
 
 namespace NETWORK::WEB {
@@ -43,6 +45,14 @@ struct Result {
 };
 
 auto get(const String &url) -> Result;
+
+struct Watch {
+  std::atomic<Whole> received = 0;
+  std::atomic<Whole> expected = 0;
+  std::atomic<Flag> stopped = false;
+};
+
+auto get(const String &url, Watch &watch) -> Result;
 
 auto put(const String &url, const String &body) -> Result;
 

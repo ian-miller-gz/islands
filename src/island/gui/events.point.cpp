@@ -55,6 +55,7 @@ static void squeeze(
   if (down && !pointer.down) {
     pointer.landed = true;
     GUI::leave(document, entry, hit);
+    GUI::strike(document, entry, hit);
     if (hit != GUI::PARENTLESS) {
       pointer.pressed = hit;
       GUI::grab(entry, hit, x, y);

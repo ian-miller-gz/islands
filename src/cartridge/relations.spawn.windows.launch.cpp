@@ -21,6 +21,7 @@
 #include <common/platform/paths.hpp>
 
 #include <filesystem>
+#include <initializer_list>
 #include <string>
 
 #define NOMINMAX
@@ -36,8 +37,9 @@ using Wide = std::wstring;
 const Handle NOTHING = INVALID_HANDLE_VALUE;
 constexpr Whole NONE = 0;
 constexpr const wchar_t *SINK = L"NUL";
-constexpr DWORD HELD = CREATE_SUSPENDED;
-constexpr DWORD RELEASED = CREATE_NEW_PROCESS_GROUP | DETACHED_PROCESS;
+constexpr DWORD HELD = CREATE_SUSPENDED | CREATE_NO_WINDOW;
+constexpr DWORD APART = CREATE_BREAKAWAY_FROM_JOB;
+constexpr DWORD RELEASED = CREATE_NEW_PROCESS_GROUP | DETACHED_PROCESS | APART;
 
 auto worded(const String &host, const String &bundle) -> Wide {
   const std::filesystem::path binary =
@@ -50,10 +52,51 @@ auto bound() -> Handle {
   Handle job = CreateJobObjectW(nullptr, nullptr);
   if (job == nullptr) return nullptr;
   JOBOBJECT_EXTENDED_LIMIT_INFORMATION limits = {};
-  limits.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+  limits.BasicLimitInformation.LimitFlags =
+    JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE | JOB_OBJECT_LIMIT_BREAKAWAY_OK;
   SetInformationJobObject(
     job, JobObjectExtendedLimitInformation, &limits, sizeof(limits));
   return job;
+}
+
+struct Passed {
+  Vector<Handle> handles;
+  Vector<Byte> room;
+
+  explicit Passed(std::initializer_list<Handle> given) {
+    for (Handle one : given)
+      if (one != nullptr && one != NOTHING) handles.push_back(one);
+    SIZE_T size = 0;
+    InitializeProcThreadAttributeList(nullptr, LISTS, 0, &size);
+    room.resize(size);
+    if (!InitializeProcThreadAttributeList(list(), LISTS, 0, &size))
+      room.clear();
+    else if (!handles.empty())
+      UpdateProcThreadAttribute(
+        list(), 0, PROC_THREAD_ATTRIBUTE_HANDLE_LIST, handles.data(),
+        handles.size() * sizeof(Handle), nullptr, nullptr);
+  }
+  ~Passed() {
+    if (!room.empty()) DeleteProcThreadAttributeList(list());
+  }
+  Passed(const Passed &) = delete;
+  auto operator=(const Passed &) -> Passed & = delete;
+
+  static constexpr DWORD LISTS = 1;
+  auto list() -> LPPROC_THREAD_ATTRIBUTE_LIST {
+    return room.empty()
+             ? nullptr
+             : reinterpret_cast<LPPROC_THREAD_ATTRIBUTE_LIST>(room.data());
+  }
+};
+
+auto create(
+  Wide line, DWORD flags, STARTUPINFOEXW &startup, PROCESS_INFORMATION &child)
+  -> Flag {
+  return CreateProcessW(
+           nullptr, line.data(), nullptr, nullptr, TRUE,
+           flags | EXTENDED_STARTUPINFO_PRESENT, nullptr, nullptr,
+           &startup.StartupInfo, &child) != 0;
 }
 
 Flag started(
@@ -62,16 +105,17 @@ Flag started(
   Handle sunk = CreateFileW(
     SINK, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE,
     &shared, OPEN_EXISTING, 0, nullptr);
-  Wide line = command;
-  STARTUPINFOW startup = {};
-  startup.cb = sizeof(startup);
-  startup.dwFlags = STARTF_USESTDHANDLES;
-  startup.hStdInput = input == nullptr ? sunk : static_cast<Handle>(input);
-  startup.hStdOutput = sunk;
-  startup.hStdError = sunk;
-  const Flag ok = CreateProcessW(
-                    nullptr, line.data(), nullptr, nullptr, TRUE, flags,
-                    nullptr, nullptr, &startup, &child) != 0;
+  Passed passed{sunk, input};
+  STARTUPINFOEXW startup = {};
+  startup.StartupInfo.cb = sizeof(startup);
+  startup.StartupInfo.dwFlags = STARTF_USESTDHANDLES;
+  startup.StartupInfo.hStdInput = input == nullptr ? sunk : input;
+  startup.StartupInfo.hStdOutput = sunk;
+  startup.StartupInfo.hStdError = sunk;
+  startup.lpAttributeList = passed.list();
+  Flag ok = create(command, flags, startup, child);
+  if (!ok && (flags & APART) != 0 && GetLastError() == ERROR_ACCESS_DENIED)
+    ok = create(command, flags & ~APART, startup, child);
   if (sunk != NOTHING) CloseHandle(sunk);
   return ok;
 }

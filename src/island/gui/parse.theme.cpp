@@ -24,6 +24,7 @@ static void rebuild(GUI::Handle document) {
   auto &entry = GUI::STATE::documents[document];
   const String source = entry.source;
   const Whole generation = entry.generation;
+  const GUI::Ring ring = entry.ring;
   IO::STREAMS::Input file(source);
   if (!file) {
     GUI::remove(document);
@@ -37,6 +38,7 @@ static void rebuild(GUI::Handle document) {
   GUI::BACKEND::forget(document);
   entry = {};
   entry.source = source;
+  entry.ring = ring;
   entry.live = true;
   entry.generation = generation + 1;
   GUI::PARSE::Cursor cursor{document};

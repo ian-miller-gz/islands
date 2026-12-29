@@ -22,12 +22,16 @@
 
 namespace CARTRIDGE {
 auto browse(STRING::Hot url) -> Status;
+
+auto reveal(STRING::Hot folder) -> Status;
 }  // namespace CARTRIDGE
 
 namespace CARTRIDGE::BROWSE {
 constexpr Status ADDRESS = 1;
 constexpr Status OPENER = 2;
+constexpr Status FOLDER = 3;
 constexpr STRING::Hot VARIABLE = "BROWSER";
 constexpr STRING::Hot SCHEMES[] = {"http://", "https://"};
-constexpr STRING::Hot REFUSALS[] = {"", "wrong scheme", "no opener"};
+constexpr STRING::Hot REFUSALS[] = {
+  "", "wrong scheme", "no opener", "no such folder"};
 }  // namespace CARTRIDGE::BROWSE

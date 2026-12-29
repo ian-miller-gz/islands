@@ -22,18 +22,40 @@
 
 namespace {
 constexpr STRING::Hot DIRECTORY = "logs";
-constexpr STRING::Hot NAME = "islands.log";
+constexpr STRING::Hot ENDING = ".log";
+constexpr STRING::Hot PREVIOUS = ".previous.log";
+constexpr Whole SECOND = 2;
 
-auto located() -> String {
-  const std::filesystem::path directory =
-    std::filesystem::path(COMMON::STATE) / DIRECTORY;
+String named = "islands";
+
+auto directory() -> std::filesystem::path {
+  return std::filesystem::path(COMMON::STATE) / DIRECTORY;
+}
+
+auto cleared(const String &stem) -> Flag {
   std::error_code slip;
-  std::filesystem::create_directories(directory, slip);
-  return (directory / NAME).string();
+  const String own = LOGGER::file(stem);
+  std::filesystem::rename(own, directory() / (stem + PREVIOUS), slip);
+  return !slip || !std::filesystem::exists(own, slip);
+}
+
+auto opened() -> String {
+  std::error_code slip;
+  std::filesystem::create_directories(directory(), slip);
+  String stem = named;
+  for (Whole at = SECOND; !cleared(stem); at += 1)
+    stem = named + "." + std::to_string(at);
+  return LOGGER::file(stem);
 }
 }  // namespace
 
-auto LOGGER::GET::path() -> const String& {
-  static const String file = located();
+auto LOGGER::file(const String &name) -> String {
+  return (directory() / (name + ENDING)).string();
+}
+
+void LOGGER::SET::name(const String &name) { named = name; }
+
+auto LOGGER::GET::path() -> const String & {
+  static const String file = opened();
   return file;
 }

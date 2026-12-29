@@ -168,6 +168,8 @@ Status wrapped();
 
 Status hushed();
 
+Status pursued();
+
 extern GUI::Handle deck;
 extern GUI::Handle spare;
 constexpr GFX::Viewport WHOLE = {0.0f, 0.0f, 640.0f, 480.0f};
@@ -195,7 +197,20 @@ void stepped();
 
 Status reached();
 
+Status circled();
+
 namespace RING {
+auto load(STRING::Hot name, STRING::Hot layout) -> Status;
+auto adopt(GUI::Handle document) -> Flag;
+auto sheet() -> GUI::Handle;
+void press(const INPUT::KEYS::Event &event);
+void click(GUI::Position at);
+auto tab(const String &id, Flag back = false) -> Flag;
+auto ended(Flag back) -> Flag;
+auto at(const String &id) -> Flag;
+auto rimmed(STRING::Hot id) -> Flag;
+auto fenced() -> Status;
+
 void look(GUI::Handle document, STRING::Hot leg);
 }  // namespace RING
 

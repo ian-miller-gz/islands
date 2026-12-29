@@ -36,6 +36,14 @@ void follow();
 
 auto carried() -> Flag;
 
+auto entered() -> GLFWmonitor *;
+
+auto cut(const int *areas, int count) -> int;
+
+void whole();
+
+auto screen() -> GLFWmonitor *;
+
 void stir();
 
 void keep();

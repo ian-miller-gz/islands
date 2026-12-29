@@ -30,6 +30,8 @@ auto RELATIONS::start(const String &, const String &) -> Status {
   return REFUSED;
 }
 
+auto RELATIONS::launch(const String &, const String &) -> Whole { return 0; }
+
 void RELATIONS::SPAWN::end(Whole) {}
 
 void RELATIONS::SPAWN::reap(Whole) {}

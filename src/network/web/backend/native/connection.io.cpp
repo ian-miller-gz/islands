@@ -41,6 +41,10 @@ auto send(Connection &channel, const String &bytes) -> Flag {
 
 auto read(Connection &channel, String &bytes) -> Integer {
   unsigned char page[PAGE];
+  if (
+    channel.watch && !channel.ssl &&
+    !awaited(channel.descriptor, POLLIN, channel.watch))
+    return -1;
   auto read =
     channel.ssl
       ? mbedtls_ssl_read(channel.ssl, page, PAGE)

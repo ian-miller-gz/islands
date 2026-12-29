@@ -57,6 +57,7 @@ constexpr Stroke STROKES[] = {
   {"end", INPUT::KEYS::END},
   {"prior", INPUT::KEYS::PRIOR},
   {"next", INPUT::KEYS::NEXT},
+  {"menu", INPUT::KEYS::MENU},
   {"tab", INPUT::KEYS::TEXT, INPUT::KEYS::TAB},
   {"escape", INPUT::KEYS::TEXT, INPUT::KEYS::ESCAPE},
   {"space", INPUT::KEYS::TEXT, SPACE}};

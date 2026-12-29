@@ -116,6 +116,8 @@ auto create(STRING::Hot path) -> Handle;
 
 auto white() -> Handle;
 
+auto smooth(Handle atlas) -> Status;
+
 auto frame(Handle atlas, Whole column, Whole row) -> Frame;
 
 auto frame(Handle atlas, STRING::Hot name) -> Frame;

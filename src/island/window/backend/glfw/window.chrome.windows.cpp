@@ -38,4 +38,12 @@ auto WINDOW::BACKEND::GET::parent() -> Native {
 
 auto WINDOW::BACKEND::GLFW::carried() -> Flag { return false; }
 
+auto WINDOW::BACKEND::GLFW::entered() -> GLFWmonitor * { return nullptr; }
+
+extern "C" int islandsOutlineWindow(GLFWwindow *, const int *, int);
+
+auto WINDOW::BACKEND::GLFW::cut(const int *areas, int count) -> int {
+  return islandsOutlineWindow(window, areas, count);
+}
+
 #endif

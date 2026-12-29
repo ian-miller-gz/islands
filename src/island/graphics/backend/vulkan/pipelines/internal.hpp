@@ -43,9 +43,7 @@ struct Fixed {
     .srcAlphaBlendFactor = vk::BlendFactor::eSrcAlpha,
     .dstAlphaBlendFactor = vk::BlendFactor::eOneMinusSrcAlpha,
     .alphaBlendOp = vk::BlendOp::eAdd,
-    .colorWriteMask =
-      vk::ColorComponentFlagBits::eR | vk::ColorComponentFlagBits::eG |
-      vk::ColorComponentFlagBits::eB | vk::ColorComponentFlagBits::eA};
+    .colorWriteMask = EVERY};
   vk::PipelineColorBlendStateCreateInfo blending{.attachmentCount = 1};
   vk::PipelineDepthStencilStateCreateInfo depth{
     .depthCompareOp = vk::CompareOp::eLess};

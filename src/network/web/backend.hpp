@@ -23,7 +23,7 @@
 
 namespace NETWORK::WEB::BACKEND {
 
-auto transfer(const Request &request) -> Result;
+auto transfer(const Request &request, Watch *watch) -> Result;
 
 }  // namespace NETWORK::WEB::BACKEND
 

@@ -65,6 +65,17 @@ auto relocated(Whole status) -> Flag {
 }
 }  // namespace
 
+auto told(const String &wire, Watch &watch) -> Flag {
+  const auto split = wire.find(String(BREAK) + BREAK);
+  if (split != String::npos) {
+    Vector<Header> headers;
+    fields(wire.substr(0, split), headers);
+    watch.expected = number(valued(headers, "content-length"));
+    watch.received = wire.size() - split - 4;
+  }
+  return !watch.stopped;
+}
+
 auto interpret(const String &wire, const Url &target, Result &result) -> Flag {
   auto split = wire.find(String(BREAK) + BREAK);
   if (split == String::npos) return false;
@@ -78,6 +89,7 @@ auto interpret(const String &wire, const Url &target, Result &result) -> Flag {
   if (folded(valued(headers, "transfer-encoding")).contains("chunked")) {
     if (!unchunk(body, result.body)) return false;
   } else if (auto length = number(valued(headers, "content-length")); length) {
+    if (body.size() < length) return false;
     result.body = body.substr(0, length);
   } else {
     result.body = body;

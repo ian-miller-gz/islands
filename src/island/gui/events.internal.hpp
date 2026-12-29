@@ -65,6 +65,24 @@ void leave(Handle document, Document &entry, Whole hit);
 
 auto ring(const Document &entry, Whole index) -> Whole;
 
+auto shown(const Document &entry, Whole index) -> Flag;
+
+auto steered(const Document &entry) -> Whole;
+
+auto inside(const Document &entry, Whole index) -> Flag;
+
+auto stop(const Document &entry, Whole index) -> Flag;
+
+void lapse(Handle document);
+void lapse();
+
+void strike(Handle document, Document &entry, Whole hit);
+
+auto tab(Handle document, const INPUT::KEYS::Event &event) -> Flag;
+
+auto meant(const Document &entry, const INPUT::KEYS::Event &event)
+  -> INPUT::KEYS::Event;
+
 auto reach(Handle document, Whole index, const INPUT::KEYS::Event &event)
   -> Flag;
 

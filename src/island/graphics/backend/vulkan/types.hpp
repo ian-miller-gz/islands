@@ -57,6 +57,12 @@ using Sampler = vk::raii::Sampler;
 
 }  // namespace GFX
 
+namespace GFX::BACKEND::VULKAN {
+constexpr vk::ColorComponentFlags EVERY =
+  vk::ColorComponentFlagBits::eR | vk::ColorComponentFlagBits::eG |
+  vk::ColorComponentFlagBits::eB | vk::ColorComponentFlagBits::eA;
+}  // namespace GFX::BACKEND::VULKAN
+
 namespace GFX::BACKEND::VULKAN::DEPTH {
 constexpr auto FORMAT = vk::Format::eD32Sfloat;
 }  // namespace GFX::BACKEND::VULKAN::DEPTH

@@ -23,7 +23,9 @@
 #include <logger/backend/selection.hpp>
 #include <logger/logger.hpp>
 
+#define SPDLOG_PREVENT_CHILD_FD
 #include <spdlog/sinks/basic_file_sink.h>
+#include <spdlog/sinks/dist_sink.h>
 #include <spdlog/sinks/stdout_sinks.h>
 #include <spdlog/spdlog.h>
 

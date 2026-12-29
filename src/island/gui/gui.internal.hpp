@@ -44,6 +44,13 @@ struct Node {
   const String *whole = nullptr;
 };
 
+struct Ring {
+  Flag stated = false;
+  Flag open = false;
+  String within;
+  String last;
+};
+
 struct Document {
   String source;
   Flag live = false;
@@ -58,6 +65,7 @@ struct Document {
   Flag restructured = false;
   Whole editing = PARENTLESS;
   Flag seated = false;
+  Ring ring;
   Pointer pointer;
   Echo echo;
   Flag echoed = false;
@@ -82,6 +90,8 @@ void wear(Node &node, const String &style);
 void seat(Handle document, Whole index, Flag seated);
 
 auto reachable(const Node &node) -> Flag;
+
+void part(Handle document);
 
 namespace FIELD {
 auto boundary(const String &run, Whole at) -> Whole;

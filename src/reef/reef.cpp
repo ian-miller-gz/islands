@@ -75,6 +75,7 @@ static auto parse(int count, char **values) -> Status {
 
 static auto initialize() -> Status {
   try {
+    LOGGER::SET::name(INSTANCES::log(CARTRIDGE::GET::bundle()));
     LOGGER::initialize();
     auto &logger = LOGGER::get(category + "main.initialize");
     logger.info("Logger initialized.");

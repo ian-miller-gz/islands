@@ -57,3 +57,15 @@ namespace LOGGER::GET {
 auto path() -> const String &;
 
 }  // namespace LOGGER::GET
+
+namespace LOGGER {
+
+auto file(const String &name) -> String;
+
+}  // namespace LOGGER
+
+namespace LOGGER::SET {
+
+void name(const String &name);
+
+}  // namespace LOGGER::SET

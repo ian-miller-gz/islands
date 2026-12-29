@@ -45,13 +45,6 @@ auto GUI::focus(Handle document, Flag on) -> Status {
   return 0;
 }
 
-static auto shown(const GUI::Document &entry, Whole index) -> Flag {
-  for (Whole at = index; at != GUI::PARENTLESS; at = entry.nodes[at].parent)
-    if (!entry.nodes[at].live || !entry.nodes[at].properties.visible)
-      return false;
-  return true;
-}
-
 static auto standing(const GUI::Document &entry, Whole index) -> Float {
   Float z = 0.0f;
   for (Whole at = index; at != GUI::PARENTLESS; at = entry.nodes[at].parent)
@@ -59,14 +52,15 @@ static auto standing(const GUI::Document &entry, Whole index) -> Float {
   return z;
 }
 
-static auto steered(const GUI::Document &entry) -> Whole {
-  Whole found = GUI::PARENTLESS;
+auto GUI::steered(const Document &entry) -> Whole {
+  Whole found = PARENTLESS;
   Float raised = 0.0f;
   for (Whole index = 0; index < entry.nodes.size(); index += 1) {
     const auto &node = entry.nodes[index];
-    if (!node.live || node.row != ::LIST || !::shown(entry, index)) continue;
+    if (!node.live || node.row != ::LIST || !shown(entry, index)) continue;
+    if (entry.ring.stated && !stop(entry, index)) continue;
     const Float z = ::standing(entry, index);
-    if (found != GUI::PARENTLESS && z <= raised) continue;
+    if (found != PARENTLESS && z <= raised) continue;
     found = index;
     raised = z;
   }
@@ -130,6 +124,19 @@ static auto steer(
   return true;
 }
 
+static auto tabbed(const INPUT::KEYS::Event &event) -> Flag {
+  return event.action == INPUT::KEYS::TEXT &&
+         event.codepoint == INPUT::KEYS::TAB;
+}
+
+static auto answered(
+  GUI::Handle document, Whole cell, const INPUT::KEYS::Event &event) -> Flag {
+  const auto &entry = STATE::documents[document];
+  if (entry.seated) return GUI::type(document, cell, event);
+  if (entry.nodes[cell].row == ::LIST) return ::steer(document, cell, event);
+  return GUI::reach(document, cell, event);
+}
+
 auto GUI::key(Handle document, const INPUT::KEYS::Event &event) -> Status {
   if (!live(document)) return 1;
   auto &entry = STATE::documents[document];
@@ -138,13 +145,17 @@ auto GUI::key(Handle document, const INPUT::KEYS::Event &event) -> Status {
     record(entry, event);
     return 0;
   }
-  const auto cell = entry.editing;
-  if (cell != PARENTLESS && entry.nodes[cell].live) {
-    const Flag took =
-      entry.seated ? type(document, cell, event) : reach(document, cell, event);
-    if (took) return 0;
+  lapse(document);
+  if (entry.ring.stated && ::tabbed(event)) {
+    if (!tab(document, event)) record(entry, event);
+    return 0;
   }
-  const auto column = ::steered(entry);
+  const auto cell = entry.editing;
+  if (
+    cell != PARENTLESS && entry.nodes[cell].live &&
+    ::answered(document, cell, meant(entry, event)))
+    return 0;
+  const auto column = steered(entry);
   const auto deck = roaming(document);
   const Flag raised = column != PARENTLESS && deck != PARENTLESS &&
                       ::standing(entry, column) > ::standing(entry, deck);
@@ -228,12 +239,31 @@ static auto listed(const GUI::Document &entry, Whole from) -> Whole {
   return GUI::PARENTLESS;
 }
 
+static auto beneath(
+  GUI::Handle document, const GUI::Document &entry, Whole from) -> Whole {
+  const auto spot = entry.pointer.spot;
+  for (Whole at = from; at != GUI::PARENTLESS; at = entry.nodes[at].parent)
+    for (Whole index = at; index-- > 0;)
+      if (
+        entry.nodes[index].row == ::LIST &&
+        entry.nodes[index].parent == entry.nodes[at].parent &&
+        GUI::covered(document, entry, index, spot.x, spot.y))
+        return index;
+  return GUI::PARENTLESS;
+}
+
 constexpr Float NOTCH = 3.0f;
 
 auto GUI::spin(Handle document, Float wheel) -> Flag {
   if (wheel == 0.0f) return false;
   auto &entry = STATE::documents[document];
-  const auto index = ::listed(entry, entry.pointer.hovered);
+  const auto hovered = entry.pointer.hovered;
+  auto index = ::listed(entry, hovered);
+  if (
+    index == PARENTLESS && hovered != PARENTLESS &&
+    decked(document, entry, entry.pointer.spot.x, entry.pointer.spot.y) ==
+      PARENTLESS)
+    index = ::beneath(document, entry, hovered);
   if (index == PARENTLESS) return false;
   const auto &list = entry.nodes[index];
   const auto moved = static_cast<Float>(list.properties.first) - wheel * NOTCH;

@@ -21,7 +21,7 @@
 namespace NETWORK::WEB::NATIVE {
 
 auto open(const String &host, Whole port, Connection &channel) -> Flag {
-  channel.descriptor = dial(host, port);
+  channel.descriptor = dial(host, port, channel.watch);
   return channel.descriptor != CLOSED;
 }
 

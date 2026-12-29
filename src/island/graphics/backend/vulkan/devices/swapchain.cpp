@@ -20,6 +20,7 @@
 #include <island/graphics/backend/vulkan/devices/internal.hpp>
 #include <island/graphics/backend/vulkan/resources.internal.hpp>
 #include <island/graphics/backend/vulkan/state.hpp>
+#include <island/window/backend.hpp>
 
 #if SR_GFX_BACKEND == SR_VULKAN
 
@@ -36,6 +37,8 @@ void GFX::BACKEND::VULKAN::Swapchain::initialize() {
   vsync = GFX::VSYNC::throttled();
   auto described = describe(capabilities, format, extent, mode);
   described.surface = surface();
+  sheer = veiled();
+  described.compositeAlpha = blend(capabilities);
   handle = vk::raii::SwapchainKHR(gpu.logical, described);
   images = handle.getImages();
   for (auto &image : images) {
@@ -63,6 +66,22 @@ auto GFX::BACKEND::VULKAN::Swapchain::snapshot() const -> vk::Extent2D {
   int width = GFX::WINDOWS::MAIN::width, height = GFX::WINDOWS::MAIN::height;
   if (window != 0) GFX::WINDOWS::STAGES::extent(window, &width, &height);
   return {static_cast<uint32_t>(width), static_cast<uint32_t>(height)};
+}
+
+auto GFX::BACKEND::VULKAN::Swapchain::veiled() const -> Flag {
+  return window == 0 && WINDOW::GET::sheer();
+}
+
+auto GFX::BACKEND::VULKAN::Swapchain::blend(
+  const vk::SurfaceCapabilitiesKHR &capabilities) const
+  -> vk::CompositeAlphaFlagBitsKHR {
+  using enum vk::CompositeAlphaFlagBitsKHR;
+  if (!sheer) return eOpaque;
+  if (capabilities.supportedCompositeAlpha & ePreMultiplied)
+    return ePreMultiplied;
+  LOGGER::get("~/island/graphics/vulkan::swapchain")
+    .warn("The surface is never sheer; the window's outline stays black.");
+  return eOpaque;
 }
 
 void GFX::BACKEND::VULKAN::Swapchain::attach() {

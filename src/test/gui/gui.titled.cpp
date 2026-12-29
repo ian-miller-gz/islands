@@ -157,5 +157,6 @@ Status titled() {
   SPLASH::prepare();
   ::fold();
   return ::left() | ::dragged() | ::twice() | ::buttons() | ::yielded() |
-         TITLED::hidden() | TITLED::covered();
+         TITLED::hidden() | TITLED::covered() | TITLED::hinted() |
+         TITLED::ringed();
 }

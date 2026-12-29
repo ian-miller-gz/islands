@@ -39,11 +39,25 @@ auto WINDOW::BACKEND::GET::parent() -> Native {
 #if SR_LIBRARIES == SR_VENDORED
 extern "C" int islandsCarryWindow(GLFWwindow *);
 
+extern "C" GLFWmonitor *islandsWindowMonitor(GLFWwindow *);
+
+extern "C" int islandsOutlineWindow(GLFWwindow *, const int *, int);
+
 auto WINDOW::BACKEND::GLFW::carried() -> Flag {
   return islandsCarryWindow(window) != 0;
 }
+
+auto WINDOW::BACKEND::GLFW::entered() -> GLFWmonitor * {
+  return islandsWindowMonitor(window);
+}
+
+auto WINDOW::BACKEND::GLFW::cut(const int *areas, int count) -> int {
+  return islandsOutlineWindow(window, areas, count);
+}
 #else
 auto WINDOW::BACKEND::GLFW::carried() -> Flag { return false; }
+auto WINDOW::BACKEND::GLFW::entered() -> GLFWmonitor * { return nullptr; }
+auto WINDOW::BACKEND::GLFW::cut(const int *, int) -> int { return 0; }
 #endif
 
 #endif

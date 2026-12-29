@@ -57,6 +57,7 @@ int main() {
                  ENCODE::encode({TEXT, 'a'}, true) == "a");
   status |= check(
     "empty", ENCODE::encode({HOTKEY, 10}).empty() &&
+               ENCODE::encode({MENU}).empty() &&
                ENCODE::encode({TEXT, 0x100}).empty());
   return status;
 }

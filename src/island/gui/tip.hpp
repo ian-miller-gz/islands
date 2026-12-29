@@ -37,6 +37,10 @@ constexpr Whole LINES = 2;
 
 void note(Handle document, STRING::Hot id, const String &line);
 
+void follow(Handle document, Flag on);
+
+void beside(Handle document, Side side);
+
 namespace GET {
 
 auto note(Handle document, STRING::Hot id) -> String;
@@ -47,6 +51,8 @@ auto notes(Handle document, const String &prefix) -> Vector<String>;
 
 #if SR_SAC == SR_NONE
 inline void note(Handle, STRING::Hot, const String &) {}
+inline void follow(Handle, Flag) {}
+inline void beside(Handle, Side) {}
 inline auto GET::note(Handle, STRING::Hot) -> String { return {}; }
 inline auto GET::notes(Handle, const String &) -> Vector<String> { return {}; }
 #endif

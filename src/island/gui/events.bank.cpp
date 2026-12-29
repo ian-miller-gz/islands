@@ -59,7 +59,8 @@ static void dress(
 }
 
 static void tend(GUI::Handle document, Whole index) {
-  ::settle(document, index, GUI::fits(document, index));
+  if (GUI::shown(STATE::documents[document], index))
+    ::settle(document, index, GUI::fits(document, index));
   GUI::conceal(document, index);
   GUI::hoist(document, index);
   const auto id = STATE::documents[document].nodes[index].id;

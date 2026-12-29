@@ -65,12 +65,13 @@ auto GUI::edit(Handle document, STRING::Hot id, Flag typing) -> Status {
   if (!live(document)) return 1;
   auto &entry = STATE::documents[document];
   if (*id == '\0') {
-    seat(document, PARENTLESS, false);
+    part(document);
     return 0;
   }
   Whole node = PARENTLESS;
   if (find(document, id, node) != 0) return 1;
-  if (!reachable(entry.nodes[node])) return 1;
+  const Flag listed = entry.ring.stated && entry.nodes[node].kind == "list";
+  if (!listed && !reachable(entry.nodes[node])) return 1;
   const auto &kind = entry.nodes[node].kind;
   seat(document, node, kind == "field" || (typing && kind == "dial"));
   return 0;

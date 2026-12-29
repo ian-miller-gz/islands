@@ -114,6 +114,7 @@ void WINDOW::BACKEND::destroy() {
     window = nullptr;
   }
   GLFW::release();
+  GLFW::whole();
   glfwTerminate();
 }
 

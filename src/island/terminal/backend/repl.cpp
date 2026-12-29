@@ -20,6 +20,7 @@
 #include <island/terminal/backend/repl.hpp>
 #include <island/terminal/clear.hpp>
 #include <shell/engine/engine.hpp>
+#include <cstdio>
 #include <iostream>
 #include <logger.hpp>
 #define LOGGER_CATEGORY "~/island/terminal::repl"
@@ -47,6 +48,7 @@ static void respond(const String &line) {
 void TERMINAL::BACKEND::REPL::initialize() {
   active = on;
   if (!active) return;
+  std::setvbuf(stdin, nullptr, _IONBF, 0);
   tty = attached();
   LOGGER::get(LOGGER_CATEGORY).debug("Reading commands from stdin.");
   process();
