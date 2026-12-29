@@ -144,7 +144,7 @@ tokens:
 directives:
   engine:
     ENGINE_NAME: "Islands"
-    ENGINE_VERSION: "0.4.66"
+    ENGINE_VERSION: "0.4.67"
     BUILD_NAME: "build"
 
 
@@ -324,6 +324,10 @@ libraries:
     path: cartridges/.core/launcher
     output_destinations:
       - "cartridges/.core/launcher"
+  - name: monitor
+    path: cartridges/.core/launcher/monitor
+    output_destinations:
+      - "cartridges/.core/launcher/monitor"
   - name: cgltf
     path: libs/cgltf
 builds:
@@ -664,6 +668,8 @@ variants:
       test/keyboard/glfw/compositor.cpp: SR_POSIX
       test/keyboard/glfw/composed.cpp: SR_POSIX
       test/keyboard/glfw/dead.windows.cpp: SR_WINDOWS
+      cartridges/.core/launcher/monitor/sweep.posix.cpp: SR_POSIX
+      cartridges/.core/launcher/monitor/sweep.windows.cpp: SR_WINDOWS
       launcher/runs/runs.end.posix.cpp: SR_POSIX
       launcher/runs/runs.end.windows.cpp: SR_WINDOWS
       launcher/copied/copied.system.posix.cpp: SR_POSIX
