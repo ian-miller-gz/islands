@@ -47,6 +47,7 @@ struct Swapchain {
   Flag vsync = false;
   Flag sheer = false;
   Integer presented = UNHELD;
+  Flag stale = false;
   Whole window = 0;
   vk::SurfaceKHR onto;
 
@@ -69,6 +70,7 @@ struct Swapchain {
     vk::PresentModeKHR mode) -> vk::SwapchainCreateInfoKHR;
 
   void initialize();
+  void initialize(const vk::SurfaceCapabilitiesKHR &capabilities);
   void attach();
   auto resize() -> Flag;
   void recreate(STRING::Hot reason);

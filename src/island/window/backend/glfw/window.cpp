@@ -61,6 +61,7 @@ void WINDOW::BACKEND::create(STRING::Hot title, int width, int height) {
   }
   glfwSetWindowPos(window, ORIGIN::X, ORIGIN::Y);
   if (visible) glfwShowWindow(window);
+  if (glfwGetWindowAttrib(window, GLFW_ICONIFIED)) glfwRestoreWindow(window);
   GLFW::wire(window);
   GLFW::track(window);
   GLFW::receive(window);

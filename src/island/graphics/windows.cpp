@@ -29,6 +29,7 @@ THREADS::Shared<Flag> latched = false;
 GFX::WINDOWS::Mode GFX::WINDOWS::MAIN::mode = GFX::WINDOWS::Mode::FULL;
 int GFX::WINDOWS::MAIN::width = 0;
 int GFX::WINDOWS::MAIN::height = 0;
+Flag GFX::WINDOWS::MAIN::shrunk = false;
 
 auto GFX::WINDOWS::MAIN::viewport() -> GFX::Viewport {
   return {0.0f, 0.0f, static_cast<Float>(width), static_cast<Float>(height)};

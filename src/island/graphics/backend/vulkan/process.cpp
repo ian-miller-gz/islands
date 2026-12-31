@@ -27,8 +27,14 @@ Flag GFX::BACKEND::poll() {
     ISLAND::STATE::terminate = true;
     return false;
   }
-  WINDOW::GET::size(&GFX::WINDOWS::MAIN::width, &GFX::WINDOWS::MAIN::height);
-  return GFX::WINDOWS::MAIN::width != 0 && GFX::WINDOWS::MAIN::height != 0;
+  int width = 0, height = 0;
+  WINDOW::GET::size(&width, &height);
+  GFX::WINDOWS::MAIN::shrunk = width == 0 || height == 0;
+  if (!GFX::WINDOWS::MAIN::shrunk) {
+    GFX::WINDOWS::MAIN::width = width;
+    GFX::WINDOWS::MAIN::height = height;
+  }
+  return true;
 }
 
 #endif
