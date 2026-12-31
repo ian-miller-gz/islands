@@ -24,24 +24,36 @@
 
 #if SR_GFX_BACKEND == SR_VULKAN
 
+void GFX::BACKEND::VULKAN::Swapchain::initialize() {
+  initialize(GFX::STATE::gpu.physical.getSurfaceCapabilitiesKHR(surface()));
+}
+
 auto GFX::BACKEND::VULKAN::Swapchain::resize() -> Flag {
+  if (window == 0 && GFX::WINDOWS::MAIN::shrunk) return false;
   const auto [width, height] = snapshot();
   if (width == 0 || height == 0) return false;
-  if (vsync != GFX::VSYNC::throttled()) {
+  if (stale) {
+    recreate("window back");
+  } else if (vsync != GFX::VSYNC::throttled()) {
     recreate("vsync toggled");
   } else if (sheer != veiled()) {
     recreate("outline changed");
   } else if (width != extent.width || height != extent.height) {
     recreate("window size changed");
   }
-  return true;
+  return !stale;
 }
 
 void GFX::BACKEND::VULKAN::Swapchain::recreate(STRING::Hot reason) {
+  auto &gpu = GFX::STATE::gpu;
+  const auto capabilities = gpu.physical.getSurfaceCapabilitiesKHR(surface());
+  const auto offered = measure(capabilities, snapshot());
+  stale = offered.width == 0 || offered.height == 0;
+  if (stale) return;
   auto previous = extent;
-  GFX::STATE::gpu.logical.waitIdle();
+  gpu.logical.waitIdle();
   close();
-  initialize();
+  initialize(capabilities);
   attach();
   if (window == 0)
     VULKAN::drop();

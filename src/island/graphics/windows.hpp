@@ -30,6 +30,8 @@ extern Mode mode;
 extern int width;
 extern int height;
 
+extern Flag shrunk;
+
 auto viewport() -> GFX::Viewport;
 
 void hold(Flag on);

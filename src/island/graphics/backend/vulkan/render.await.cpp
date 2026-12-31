@@ -56,6 +56,7 @@ static auto acquire(Frame &frame) -> Integer {
 void GFX::BACKEND::await() {
   auto &frame = frames.ring[frames.index];
   if (frame.image != UNHELD) return;
+  if (swapchain.stale) return;
   wait(frame);
   RETIRED::free();
   frame.image = acquire(frame);

@@ -26,9 +26,9 @@
 
 using namespace GFX::BACKEND::VULKAN;
 
-void GFX::BACKEND::VULKAN::Swapchain::initialize() {
+void GFX::BACKEND::VULKAN::Swapchain::initialize(
+  const vk::SurfaceCapabilitiesKHR &capabilities) {
   auto &gpu = GFX::STATE::gpu;
-  auto capabilities = gpu.physical.getSurfaceCapabilitiesKHR(surface());
   format = select(gpu.physical.getSurfaceFormatsKHR(surface()));
   extent = measure(capabilities, snapshot());
   mode = select(

@@ -23,6 +23,8 @@
 
 namespace {
 
+constexpr Float UNSEEN = 60;
+
 auto attended() -> Flag {
   if (WINDOW::GET::focused()) return true;
   for (Whole window = 1; window <= GFX::WINDOWS::STAGES::count(); ++window)
@@ -33,7 +35,8 @@ auto attended() -> Flag {
 }  // namespace
 
 void ISLAND::rest() {
-  if (RUN::unfocused <= 0 || RUN::frames || !WINDOW::visible) return;
-  if (::attended()) return;
-  WINDOW::wait(1 / RUN::unfocused);
+  if (RUN::frames || !WINDOW::visible) return;
+  if (RUN::unfocused > 0 && !::attended())
+    return WINDOW::wait(1 / RUN::unfocused);
+  if (GFX::WINDOWS::MAIN::shrunk) WINDOW::wait(1 / UNSEEN);
 }
