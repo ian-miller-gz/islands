@@ -130,6 +130,10 @@ auto create(
   Whole rate, Whole channels, const String &device, Push push, void *listener)
   -> Handle;
 
+auto create(
+  Whole rate, Whole channels, const String &device, Whole first, Push push,
+  void *listener) -> Handle;
+
 auto read(Handle stream, Vector<Sample> &into) -> Whole;
 
 void stop(Handle stream);

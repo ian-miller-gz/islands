@@ -55,8 +55,7 @@ auto AUDIO::INPUT::GET::devices() -> Vector<AUDIO::INPUT::Device> {
     if (name == nullptr || !SDL_GetAudioDeviceFormat(ids[at], &spec, &frames))
       continue;
     found.push_back(
-      {String(name), static_cast<Whole>(spec.channels),
-       static_cast<Whole>(spec.freq)});
+      {String(name), BACKEND::native(ids[at]), static_cast<Whole>(spec.freq)});
   }
   SDL_free(ids);
   return found;

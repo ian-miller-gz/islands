@@ -281,7 +281,55 @@
          }
      }
  
-@@ -990,16 +1046,20 @@
+@@ -868,6 +924,47 @@
+ 
+ #define COPY_CHANNEL_MAP(c) SDL_memcpy(info->position, PIPEWIRE_channel_map_##c, sizeof(PIPEWIRE_channel_map_##c))
+ 
++// SDL's streams take eight channels and no more. An interface with more inputs is read at its full width, every channel
++//  by its number and none mixed into another, and the device takes its channels from the input this hint names, 0 the first.
++#define HINT_RECORDING_FIRST "ISLANDS_AUDIO_RECORDING_FIRST"
++#define MAX_RECORDING_LANES  32
++
++struct RecordingData
++{
++    struct SDL_PrivateAudioData base; // first: device->hidden points here
++    int lanes;                        // what the system delivers in a frame
++    int first;                        // the lane that becomes the device's first channel
++};
++
++static void ChooseRecordingLanes(SDL_AudioDevice *device)
++{
++    struct RecordingData *data = (struct RecordingData *)device->hidden;
++    data->lanes = device->spec.channels;
++    data->first = 0;
++    if (device->recording && device->default_spec.channels > device->spec.channels) {
++        const char *hint = SDL_GetHint(HINT_RECORDING_FIRST);
++        data->lanes = SDL_min(device->default_spec.channels, MAX_RECORDING_LANES);
++        data->first = SDL_clamp(hint ? SDL_atoi(hint) : 0, 0, data->lanes - 1);
++    }
++}
++
++// Copies whole frames; returns the bytes written, and in *taken the bytes read.
++static int PickRecordingLanes(const SDL_AudioDevice *device, Uint8 *dst, int dstlen, const Uint8 *src, int srclen, int *taken)
++{
++    const struct RecordingData *data = (const struct RecordingData *)device->hidden;
++    const int channels = device->spec.channels;
++    const int size = SDL_AUDIO_BYTESIZE(device->spec.format);
++    const int there = SDL_min(channels, data->lanes - data->first) * size;
++    const int from = data->lanes * size, to = channels * size;
++    const int frames = SDL_min(dstlen / to, srclen / from);
++    for (int i = 0; i < frames; i++) {
++        SDL_memcpy(dst + i * to, src + i * from + data->first * size, there);
++        SDL_memset(dst + i * to + there, device->silence_value, to - there);
++    }
++    *taken = frames * from;
++    return frames * to;
++}
++
+ static void initialize_spa_info(const SDL_AudioSpec *spec, struct spa_audio_info_raw *info)
+ {
+     info->channels = spec->channels;
+@@ -990,16 +1087,20 @@
  static void PIPEWIRE_FlushRecording(SDL_AudioDevice *device)
  {
      struct pw_stream *stream = device->hidden->stream;
@@ -304,7 +352,7 @@
      if (!pw_buf) {
          return 0;
      }
-@@ -1010,15 +1070,20 @@
+@@ -1010,15 +1111,20 @@
          return 0;
      }
  
@@ -312,17 +360,20 @@
      const Uint8 *src = (const Uint8 *)spa_buf->datas[0].data;
 -    const Uint32 offset = SPA_MIN(spa_buf->datas[0].chunk->offset, spa_buf->datas[0].maxsize);
 -    const Uint32 size = SPA_MIN(spa_buf->datas[0].chunk->size, spa_buf->datas[0].maxsize - offset);
-+    const Uint32 offset = SPA_MIN(chunk->offset, spa_buf->datas[0].maxsize);
-+    const Uint32 size = SPA_MIN(chunk->size, spa_buf->datas[0].maxsize - offset);
-     const int cpy = SDL_min(buflen, (int) size);
- 
+-    const int cpy = SDL_min(buflen, (int) size);
+-
 -    SDL_assert(size <= buflen);  // We'll have to reengineer some stuff if this turns out to not be true.
 -
-     SDL_memcpy(buffer, src + offset, cpy);
+-    SDL_memcpy(buffer, src + offset, cpy);
 -    PIPEWIRE_pw_stream_queue_buffer(stream, pw_buf);
-+    if (cpy < (int) size) {
-+        chunk->offset = offset + cpy;
-+        chunk->size = size - cpy;
++    const Uint32 offset = SPA_MIN(chunk->offset, spa_buf->datas[0].maxsize);
++    const Uint32 size = SPA_MIN(chunk->size, spa_buf->datas[0].maxsize - offset);
++    int taken = 0;
++    const int cpy = PickRecordingLanes(device, (Uint8 *)buffer, buflen, src + offset, (int) size, &taken);
++
++    if (cpy > 0 && taken < (int) size) {
++        chunk->offset = offset + taken;
++        chunk->size = size - taken;
 +        device->hidden->pw_buf = pw_buf;
 +    } else {
 +        PIPEWIRE_pw_stream_queue_buffer(stream, pw_buf);
@@ -330,7 +381,7 @@
  
      return cpy;
  }
-@@ -1034,7 +1099,9 @@
+@@ -1034,7 +1140,9 @@
          return;
      }
  
@@ -341,7 +392,7 @@
  }
  
  static void stream_add_buffer_callback(void *data, struct pw_buffer *buffer)
-@@ -1061,6 +1128,12 @@
+@@ -1061,6 +1169,12 @@
      SDL_AudioDevice *device = (SDL_AudioDevice *) data;
  
      if (state == PW_STREAM_STATE_STREAMING) {
@@ -354,7 +405,7 @@
          device->hidden->stream_init_status |= PW_READY_FLAG_STREAM_READY;
      }
  
-@@ -1097,7 +1170,7 @@
+@@ -1097,7 +1211,7 @@
      struct SDL_PrivateAudioData *priv;
      struct pw_properties *props;
      const char *app_name, *icon_name, *app_id, *stream_name, *stream_role, *error;
@@ -363,7 +414,42 @@
      const bool recording = device->recording;
      int res;
  
-@@ -1198,13 +1271,23 @@
+@@ -1135,19 +1249,27 @@
+         stream_role = "Game";
+     }
+ 
++    priv = SDL_calloc(1, sizeof(struct RecordingData));
++    device->hidden = priv;
++    if (!priv) {
++        return false;
++    }
++    ChooseRecordingLanes(device);
++
+     // Initialize the Pipewire stream info from the SDL audio spec
+-    initialize_spa_info(&device->spec, &spa_info);
++    SDL_AudioSpec carried = device->spec;
++    carried.channels = ((struct RecordingData *)priv)->lanes;
++    initialize_spa_info(&carried, &spa_info);
++    if (recording && carried.channels > 2) {
++        for (int i = 0; i < carried.channels; i++) {
++            spa_info.position[i] = SPA_AUDIO_CHANNEL_AUX0 + i;
++        }
++    }
+     params = spa_format_audio_raw_build(&b, SPA_PARAM_EnumFormat, &spa_info);
+     if (!params) {
+         return SDL_SetError("Pipewire: Failed to set audio format parameters");
+     }
+ 
+-    priv = SDL_calloc(1, sizeof(struct SDL_PrivateAudioData));
+-    device->hidden = priv;
+-    if (!priv) {
+-        return false;
+-    }
+-
+     // Size of a single audio frame in bytes
+     priv->stride = SDL_AUDIO_FRAMESIZE(device->spec);
+ 
+@@ -1198,13 +1320,23 @@
      //  for now. We might revisit later.
      //PIPEWIRE_pw_properties_set(props, PW_KEY_NODE_DONT_RECONNECT, "true");  // Requesting a specific device, don't migrate to new default hardware.
  
@@ -391,7 +477,7 @@
      }
  
      // Create the new stream
-@@ -1226,11 +1309,17 @@
+@@ -1226,11 +1358,17 @@
          return SDL_SetError("Pipewire: Failed to start stream loop");
      }
  
@@ -411,7 +497,7 @@
      }
      priv->stream_init_status |= PW_READY_FLAG_OPEN_COMPLETE;
      PIPEWIRE_pw_thread_loop_unlock(priv->loop);
-@@ -1294,6 +1383,7 @@
+@@ -1294,6 +1432,7 @@
          }
  
          pipewire_initialized = true;
@@ -419,7 +505,7 @@
  
          if (!hotplug_loop_init()) {
              PIPEWIRE_Deinitialize();
-@@ -1317,13 +1407,10 @@
+@@ -1317,13 +1456,10 @@
      return true;
  }
  
@@ -436,7 +522,7 @@
      PIPEWIRE_pw_thread_loop_lock(hotplug_loop);
  
      // Wait until the initial registry enumeration is complete
-@@ -1331,11 +1418,27 @@
+@@ -1331,11 +1467,27 @@
          PIPEWIRE_pw_thread_loop_wait(hotplug_loop);
      }
  
@@ -466,7 +552,7 @@
          PIPEWIRE_Deinitialize();
          return false;
      }
-@@ -1345,7 +1448,19 @@
+@@ -1345,7 +1497,19 @@
  
  static bool PIPEWIRE_Init(SDL_AudioDriverImpl *impl)
  {

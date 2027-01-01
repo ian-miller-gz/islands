@@ -23,6 +23,7 @@
 #include <island/audio/audio.internal.hpp>
 #include <common.hpp>
 #include <logger.hpp>
+#include <string>
 static const String category = "~/island/audio::";
 
 AUDIO::BACKEND::Device AUDIO::BACKEND::playback = AUDIO::BACKEND::SILENT;
@@ -42,6 +43,23 @@ void AUDIO::initialize() {
   }
   BACKEND::open();
   BACKEND::wake();
+}
+
+static constexpr STRING::Hot FIRST = "ISLANDS_AUDIO_RECORDING_FIRST";
+
+auto AUDIO::BACKEND::shifts() -> Flag {
+  return runs("pipewire") || runs("pulseaudio");
+}
+
+void AUDIO::BACKEND::begin(Whole first) {
+  SDL_SetHint(::FIRST, std::to_string(first).c_str());
+}
+
+auto AUDIO::BACKEND::lanes(Device device) -> Whole {
+  SDL_AudioSpec spec = {};
+  return SDL_GetAudioDeviceFormat(device, &spec, nullptr)
+           ? static_cast<Whole>(spec.channels)
+           : 0;
 }
 
 auto AUDIO::BACKEND::open(Device want, const char *purpose)

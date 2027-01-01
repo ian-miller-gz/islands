@@ -1,6 +1,116 @@
 --- a/src/audio/pulseaudio/SDL_pulseaudio.c
 +++ b/src/audio/pulseaudio/SDL_pulseaudio.c
-@@ -779,6 +779,12 @@
+@@ -481,6 +481,47 @@
+     PULSEAUDIO_pa_threaded_mainloop_signal(pulseaudio_threaded_mainloop, 0);  // the recording code queries what it needs, we just need to signal to end any wait
+ }
+ 
++// SDL's streams take eight channels and no more. An interface with more inputs is read at its full width, every channel
++//  by its number and none mixed into another, and the device takes its channels from the input this hint names, 0 the first.
++#define HINT_RECORDING_FIRST "ISLANDS_AUDIO_RECORDING_FIRST"
++#define MAX_RECORDING_LANES  32
++
++struct RecordingData
++{
++    struct SDL_PrivateAudioData base; // first: device->hidden points here
++    int lanes;                        // what the system delivers in a frame
++    int first;                        // the lane that becomes the device's first channel
++};
++
++static void ChooseRecordingLanes(SDL_AudioDevice *device)
++{
++    struct RecordingData *data = (struct RecordingData *)device->hidden;
++    data->lanes = device->spec.channels;
++    data->first = 0;
++    if (device->recording && device->default_spec.channels > device->spec.channels) {
++        const char *hint = SDL_GetHint(HINT_RECORDING_FIRST);
++        data->lanes = SDL_min(device->default_spec.channels, MAX_RECORDING_LANES);
++        data->first = SDL_clamp(hint ? SDL_atoi(hint) : 0, 0, data->lanes - 1);
++    }
++}
++
++// Copies whole frames; returns the bytes written, and in *taken the bytes read.
++static int PickRecordingLanes(const SDL_AudioDevice *device, Uint8 *dst, int dstlen, const Uint8 *src, int srclen, int *taken)
++{
++    const struct RecordingData *data = (const struct RecordingData *)device->hidden;
++    const int channels = device->spec.channels;
++    const int size = SDL_AUDIO_BYTESIZE(device->spec.format);
++    const int there = SDL_min(channels, data->lanes - data->first) * size;
++    const int from = data->lanes * size, to = channels * size;
++    const int frames = SDL_min(dstlen / to, srclen / from);
++    for (int i = 0; i < frames; i++) {
++        SDL_memcpy(dst + i * to, src + i * from + data->first * size, there);
++        SDL_memset(dst + i * to + there, device->silence_value, to - there);
++    }
++    *taken = frames * from;
++    return frames * to;
++}
++
+ static bool PULSEAUDIO_WaitRecordingDevice(SDL_AudioDevice *device)
+ {
+     struct SDL_PrivateAudioData *h = device->hidden;
+@@ -527,14 +568,12 @@
+     struct SDL_PrivateAudioData *h = device->hidden;
+ 
+     if (h->recordingbuf) {
+-        const int cpy = SDL_min(buflen, h->recordinglen);
+-        if (cpy > 0) {
+-            //SDL_Log("PULSEAUDIO: fed %d recorded bytes", cpy);
+-            SDL_memcpy(buffer, h->recordingbuf, cpy);
+-            h->recordingbuf += cpy;
+-            h->recordinglen -= cpy;
+-        }
+-        if (h->recordinglen == 0) {
++        int taken = 0;
++        const int cpy = PickRecordingLanes(device, (Uint8 *)buffer, buflen, h->recordingbuf, h->recordinglen, &taken);
++        h->recordingbuf += taken;
++        h->recordinglen -= taken;
++        if (h->recordinglen == 0 || cpy == 0) {
++            h->recordinglen = 0;
+             h->recordingbuf = NULL;
+             PULSEAUDIO_pa_threaded_mainloop_lock(pulseaudio_threaded_mainloop);  // don't know if you _have_ to lock for this, but just in case.
+             PULSEAUDIO_pa_stream_drop(h->stream); // done with this fragment.
+@@ -684,7 +723,7 @@
+     SDL_assert(pulseaudio_context != NULL);
+ 
+     // Initialize all variables that we clean on shutdown
+-    h = device->hidden = (struct SDL_PrivateAudioData *)SDL_calloc(1, sizeof(*device->hidden));
++    h = device->hidden = (struct SDL_PrivateAudioData *)SDL_calloc(1, sizeof(struct RecordingData));
+     if (!device->hidden) {
+         return false;
+     }
+@@ -740,12 +779,14 @@
+         SDL_memset(h->mixbuf, device->silence_value, device->buffer_size);
+     }
+ 
+-    paspec.channels = device->spec.channels;
++    ChooseRecordingLanes(device);
++    const int lanes = ((struct RecordingData *)h)->lanes;
++    paspec.channels = lanes;
+     paspec.rate = device->spec.freq;
+ 
+     // Reduced prebuffering compared to the defaults.
+ 
+-    paattr.fragsize = device->buffer_size * 2;   // despite the name, this is only used for recording devices, according to PulseAudio docs!  (times 2 because we want _more_ than our buffer size sent from the server at a time, which helps some drivers).
++    paattr.fragsize = device->buffer_size / device->spec.channels * lanes * 2;   // despite the name, this is only used for recording devices, according to PulseAudio docs!  (times 2 because we want _more_ than our buffer size sent from the server at a time, which helps some drivers).
+     paattr.tlength = device->buffer_size;
+     paattr.prebuf = -1;
+     paattr.maxlength = -1;
+@@ -756,7 +797,13 @@
+ 
+     const char *name = SDL_GetHint(SDL_HINT_AUDIO_DEVICE_STREAM_NAME);
+ 
+-    PulseCreateChannelMap(&pacmap, device->spec.channels);
++    PulseCreateChannelMap(&pacmap, lanes);
++    if (recording && lanes > 2) {
++        for (int i = 0; i < lanes; i++) {
++            pacmap.map[i] = PA_CHANNEL_POSITION_AUX0 + i;
++        }
++        flags |= PA_STREAM_NO_REMIX_CHANNELS | PA_STREAM_NO_REMAP_CHANNELS;
++    }
+ 
+     h->stream = PULSEAUDIO_pa_stream_new(
+         pulseaudio_context,
+@@ -779,6 +826,12 @@
          //flags |= PA_STREAM_DONT_MOVE;
  
          const char *device_path = ((PulseDeviceHandle *) device->handle)->device_path;
@@ -13,7 +123,7 @@
          if (recording) {
              PULSEAUDIO_pa_stream_set_read_callback(h->stream, ReadCallback, h);
              rc = PULSEAUDIO_pa_stream_connect_record(h->stream, device_path, &paattr, flags);
-@@ -791,12 +797,17 @@
+@@ -791,12 +844,17 @@
              result = SDL_SetError("Could not connect PulseAudio stream");
          } else {
              int state = PULSEAUDIO_pa_stream_get_state(h->stream);
@@ -34,7 +144,7 @@
                  result = SDL_SetError("Could not connect PulseAudio stream");
              } else {
                  const pa_buffer_attr *actual_bufattr = PULSEAUDIO_pa_stream_get_buffer_attr(h->stream);
-@@ -903,11 +914,19 @@
+@@ -903,11 +961,19 @@
      PULSEAUDIO_pa_threaded_mainloop_signal(pulseaudio_threaded_mainloop, 0);
  }
  
@@ -56,7 +166,7 @@
  }
  
  static bool FindAudioDeviceByPath(SDL_AudioDevice *device, void *userdata)
-@@ -941,7 +960,7 @@
+@@ -941,7 +1007,7 @@
              PULSEAUDIO_pa_operation_unref(PULSEAUDIO_pa_context_get_source_info_by_index(pulseaudio_context, idx, SourceInfoCallback, NULL));
          } else if (removed && (sink || source)) {
              // removes we can handle just with the device index.

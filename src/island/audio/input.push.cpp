@@ -26,15 +26,12 @@ static const String category = "~/island/audio::";
 static void SDLCALL source(void *seat, SDL_AudioStream *, int, int) {
   AUDIO::BACKEND::leash();
   auto *live = static_cast<AUDIO::INPUT::Stream *>(seat);
-  const Whole stride = sizeof(AUDIO::Sample) * live->channels;
-  const int chunk = static_cast<int>(AUDIO::BACKEND::CHUNK * stride);
   for (;;) {
-    const int took =
-      SDL_GetAudioStreamData(live->sdl, live->scratch.data(), chunk);
-    if (took <= 0) break;
-    live->push(
-      live->scratch.data(), static_cast<Whole>(took) / stride, live->listener);
-    if (took < chunk) break;
+    const Whole took =
+      AUDIO::INPUT::take(*live, live->scratch.data(), AUDIO::BACKEND::CHUNK);
+    if (took == 0) break;
+    live->push(live->scratch.data(), took, live->listener);
+    if (took < AUDIO::BACKEND::CHUNK) break;
   }
 }
 
@@ -46,18 +43,19 @@ auto AUDIO::INPUT::create(Whole rate, Whole channels, Push push, void *listener)
 auto AUDIO::INPUT::create(
   Whole rate, Whole channels, const String &device, Push push, void *listener)
   -> Handle {
+  return create(rate, channels, device, 0, push, listener);
+}
+
+auto AUDIO::INPUT::create(
+  Whole rate, Whole channels, const String &device, Whole first, Push push,
+  void *listener) -> Handle {
   if (!push || refused(rate, channels)) return NONE;
-  const auto onto = opened(device);
+  const auto onto = opened(device, first);
   if (onto == BACKEND::SILENT) return NONE;
-  auto *sdl = BACKEND::bind(rate, channels, onto);
-  if (!sdl) {
-    LOGGER::get(category + "create")
-      .error("Stream refused: %s", SDL_GetError());
-    return NONE;
-  }
-  const Handle stream = seat(
-    {sdl, channels, push, listener, Vector<Sample>(BACKEND::CHUNK * channels),
-     device});
-  SDL_SetAudioStreamPutCallback(sdl, source, at(stream));
+  Stream made{nullptr, channels, push, listener};
+  made.device = device, made.first = first;
+  if (!bound(made, rate, onto)) return released(device), NONE;
+  const Handle stream = seat(std::move(made));
+  SDL_SetAudioStreamPutCallback(at(stream)->sdl, source, at(stream));
   return stream;
 }

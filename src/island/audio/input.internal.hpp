@@ -32,13 +32,20 @@ struct Stream {
   void *listener = nullptr;
   Vector<Sample> scratch;
   String device;
+  Whole first = 0;
+  Whole lanes = 0;
+  Whole skip = 0;
 };
 
 auto refused(Whole rate, Whole channels) -> Flag;
-auto opened(const String &device) -> BACKEND::Device;
+auto opened(const String &device, Whole first) -> BACKEND::Device;
 void released(const String &device);
 
 auto seat(Stream stream) -> Handle;
 auto at(Handle stream) -> Stream *;
+
+auto bound(Stream &stream, Whole rate, BACKEND::Device onto) -> Flag;
+
+auto take(Stream &stream, Sample *into, Whole frames) -> Whole;
 
 }  // namespace AUDIO::INPUT

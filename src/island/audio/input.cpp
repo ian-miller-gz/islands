@@ -39,8 +39,9 @@ auto AUDIO::INPUT::refused(Whole rate, Whole channels) -> Flag {
   return true;
 }
 
-auto AUDIO::INPUT::opened(const String &device) -> BACKEND::Device {
-  const auto onto = BACKEND::listening(device);
+auto AUDIO::INPUT::opened(const String &device, Whole first)
+  -> BACKEND::Device {
+  const auto onto = BACKEND::listening(device, first);
   if (onto == BACKEND::SILENT)
     LOGGER::get(category + "create")
       .error("Stream refused: no recording device");
@@ -59,17 +60,13 @@ auto AUDIO::INPUT::create(Whole rate, Whole channels) -> Handle {
 auto AUDIO::INPUT::create(Whole rate, Whole channels, const String &device)
   -> Handle {
   if (refused(rate, channels)) return NONE;
-  const auto onto = opened(device);
+  const auto onto = opened(device, 0);
   if (onto == BACKEND::SILENT) return NONE;
-  auto *sdl = BACKEND::bind(rate, channels, onto);
-  if (!sdl) {
-    LOGGER::get(category + "create")
-      .error("Stream refused: %s", SDL_GetError());
-    return NONE;
-  }
-  Stream stream{sdl, channels};
+  Stream stream{nullptr, channels};
   stream.device = device;
-  return seat(std::move(stream));
+  if (bound(stream, rate, onto)) return seat(std::move(stream));
+  released(device);
+  return NONE;
 }
 
 void AUDIO::INPUT::released(const String &device) {
@@ -81,7 +78,7 @@ void AUDIO::INPUT::released(const String &device) {
 auto AUDIO::INPUT::rebind() -> Status {
   Status status = 0;
   for (auto &[id, live] : streams) {
-    const auto onto = BACKEND::listening(live.device);
+    const auto onto = BACKEND::listening(live.device, live.first);
     if (onto != BACKEND::SILENT && SDL_GetAudioStreamDevice(live.sdl) == onto)
       continue;
     SDL_UnbindAudioStream(live.sdl);
@@ -92,13 +89,17 @@ auto AUDIO::INPUT::rebind() -> Status {
 }
 
 auto AUDIO::INPUT::read(Handle stream, Vector<Sample> &into) -> Whole {
-  const auto *live = at(stream);
-  if (!live || into.empty()) return 0;
-  const int took = SDL_GetAudioStreamData(
-    live->sdl, into.data(), static_cast<int>(into.size() * sizeof(Sample)));
-  if (took <= 0) return 0;
-  return static_cast<Whole>(took) /
-         static_cast<Whole>(sizeof(Sample) * live->channels);
+  auto *live = at(stream);
+  if (!live) return 0;
+  const Whole room = into.size() / live->channels;
+  Whole read = 0;
+  while (read < room) {
+    const Whole took =
+      take(*live, into.data() + read * live->channels, room - read);
+    if (took == 0) break;
+    read += took;
+  }
+  return read;
 }
 
 void AUDIO::INPUT::stop(Handle stream) {
@@ -127,5 +128,5 @@ auto AUDIO::GET::arrived(Handle stream) -> Whole {
   const auto bytes = SDL_GetAudioStreamAvailable(live->sdl);
   if (bytes <= 0) return 0;
   return static_cast<Whole>(bytes) /
-         static_cast<Whole>(sizeof(Sample) * live->channels);
+         static_cast<Whole>(sizeof(Sample) * live->lanes);
 }

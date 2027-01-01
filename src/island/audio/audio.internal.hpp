@@ -62,7 +62,17 @@ constexpr Whole CHUNK = 1024;
 
 auto listening() -> Device;
 
-auto listening(const String &name) -> Device;
+auto listening(const String &name, Whole first = 0) -> Device;
+
+auto from(const String &name) -> Whole;
+
+auto shifts() -> Flag;
+
+void begin(Whole first);
+
+auto native(Device device) -> Whole;
+
+auto lanes(Device device) -> Whole;
 
 auto recorders() -> Whole;
 
