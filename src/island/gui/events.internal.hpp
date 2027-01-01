@@ -49,6 +49,10 @@ void compose(Handle document, Whole list, const String &row);
 
 void hoist(Handle document, Whole list);
 
+auto haul(Handle document, Document &entry, Whole hit, Float x, Float y)
+  -> Flag;
+void haul(Handle document, Document &entry, Float y);
+
 auto type(Handle document, Whole index, const INPUT::KEYS::Event &event)
   -> Flag;
 void seat(Handle document, Document &entry, Whole hit);

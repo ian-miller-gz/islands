@@ -23,11 +23,11 @@
 #include <island/audio/audio.internal.hpp>
 #include <common.hpp>
 #include <logger.hpp>
+#include <string>
 static const String category = "~/island/audio::";
 
 static Map<String, AUDIO::BACKEND::Device> heard;
 static Map<String, AUDIO::BACKEND::Device> origins;
-static Map<String, Whole> firsts;
 static Map<AUDIO::BACKEND::Device, Whole> widths;
 
 static auto resolved(const String &name) -> AUDIO::BACKEND::Device {
@@ -55,12 +55,18 @@ auto AUDIO::BACKEND::native(Device device) -> Whole {
   return most = std::max(most, now);
 }
 
-auto AUDIO::BACKEND::from(const String &name) -> Whole {
-  const auto standing = ::firsts.find(name);
-  return standing == ::firsts.end() ? 0 : standing->second;
+static constexpr Char MARK = '\x1f';
+
+auto AUDIO::BACKEND::banked(const String &name, Whole first) -> String {
+  if (first < LANES) return name;
+  return name + ::MARK + std::to_string(first - first % LANES + 1);
 }
 
-auto AUDIO::BACKEND::listening(const String &name, Whole first) -> Device {
+auto AUDIO::BACKEND::further(const String &name) -> Flag {
+  return name.contains(::MARK);
+}
+
+auto AUDIO::BACKEND::listening(const String &name) -> Device {
   const auto standing = ::heard.find(name);
   if (standing != ::heard.end()) return standing->second;
   auto &logger = LOGGER::get(category + "listening");
@@ -70,11 +76,8 @@ auto AUDIO::BACKEND::listening(const String &name, Whole first) -> Device {
     logger.warn("No recording device named %s", name.c_str());
     return SILENT;
   }
-  const Whole wide = native(want);
-  const Whole begun = shifts() && wide > LANES ? first : 0;
-  begin(begun);
+  native(want);
   const Device stood = open(want, "listening");
-  begin(0);
   if (stood == SILENT) {
     logger.warn("Failed to open recording device: %s", SDL_GetError());
     if (!name.empty()) owe();
@@ -82,7 +85,6 @@ auto AUDIO::BACKEND::listening(const String &name, Whole first) -> Device {
   }
   ::heard[name] = stood;
   ::origins[name] = want;
-  ::firsts[name] = begun;
   return stood;
 }
 

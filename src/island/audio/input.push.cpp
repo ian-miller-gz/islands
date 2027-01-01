@@ -50,11 +50,11 @@ auto AUDIO::INPUT::create(
   Whole rate, Whole channels, const String &device, Whole first, Push push,
   void *listener) -> Handle {
   if (!push || refused(rate, channels)) return NONE;
-  const auto onto = opened(device, first);
-  if (onto == BACKEND::SILENT) return NONE;
   Stream made{nullptr, channels, push, listener};
-  made.device = device, made.first = first;
-  if (!bound(made, rate, onto)) return released(device), NONE;
+  made.device = BACKEND::banked(device, first), made.first = first % LANES;
+  const auto onto = opened(made.device);
+  if (onto == BACKEND::SILENT) return NONE;
+  if (!bound(made, rate, onto)) return released(made.device), NONE;
   const Handle stream = seat(std::move(made));
   SDL_SetAudioStreamPutCallback(at(stream)->sdl, source, at(stream));
   return stream;

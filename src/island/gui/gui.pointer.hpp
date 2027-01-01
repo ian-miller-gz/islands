@@ -46,6 +46,9 @@ struct Pointer {
   Vector<Event> events;
   Whole armed = PARENTLESS;
   Whole struck = 0;
+  Whole listened = PARENTLESS;
+  Whole hauling = PARENTLESS;
+  Float hauled = 0.0f;
   Float stamp = 0.0f;
   Float tapped = 0.0f;
   Whole caret = 0;

@@ -39,9 +39,8 @@ auto AUDIO::INPUT::refused(Whole rate, Whole channels) -> Flag {
   return true;
 }
 
-auto AUDIO::INPUT::opened(const String &device, Whole first)
-  -> BACKEND::Device {
-  const auto onto = BACKEND::listening(device, first);
+auto AUDIO::INPUT::opened(const String &device) -> BACKEND::Device {
+  const auto onto = BACKEND::listening(device);
   if (onto == BACKEND::SILENT)
     LOGGER::get(category + "create")
       .error("Stream refused: no recording device");
@@ -59,13 +58,18 @@ auto AUDIO::INPUT::create(Whole rate, Whole channels) -> Handle {
 
 auto AUDIO::INPUT::create(Whole rate, Whole channels, const String &device)
   -> Handle {
+  return create(rate, channels, device, 0);
+}
+
+auto AUDIO::INPUT::create(
+  Whole rate, Whole channels, const String &device, Whole first) -> Handle {
   if (refused(rate, channels)) return NONE;
-  const auto onto = opened(device, 0);
+  Stream made{nullptr, channels};
+  made.device = BACKEND::banked(device, first), made.first = first % LANES;
+  const auto onto = opened(made.device);
   if (onto == BACKEND::SILENT) return NONE;
-  Stream stream{nullptr, channels};
-  stream.device = device;
-  if (bound(stream, rate, onto)) return seat(std::move(stream));
-  released(device);
+  if (bound(made, rate, onto)) return seat(std::move(made));
+  released(made.device);
   return NONE;
 }
 
@@ -78,7 +82,7 @@ void AUDIO::INPUT::released(const String &device) {
 auto AUDIO::INPUT::rebind() -> Status {
   Status status = 0;
   for (auto &[id, live] : streams) {
-    const auto onto = BACKEND::listening(live.device, live.first);
+    const auto onto = BACKEND::listening(live.device);
     if (onto != BACKEND::SILENT && SDL_GetAudioStreamDevice(live.sdl) == onto)
       continue;
     SDL_UnbindAudioStream(live.sdl);

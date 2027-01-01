@@ -62,13 +62,11 @@ constexpr Whole CHUNK = 1024;
 
 auto listening() -> Device;
 
-auto listening(const String &name, Whole first = 0) -> Device;
+auto listening(const String &name) -> Device;
 
-auto from(const String &name) -> Whole;
+auto banked(const String &name, Whole first) -> String;
 
-auto shifts() -> Flag;
-
-void begin(Whole first);
+auto further(const String &name) -> Flag;
 
 auto native(Device device) -> Whole;
 

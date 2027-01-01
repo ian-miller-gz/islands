@@ -56,6 +56,7 @@ static void squeeze(
     pointer.landed = true;
     GUI::leave(document, entry, hit);
     GUI::strike(document, entry, hit);
+    if (GUI::haul(document, entry, hit, x, y)) return;
     if (hit != GUI::PARENTLESS) {
       pointer.pressed = hit;
       GUI::grab(entry, hit, x, y);
@@ -63,6 +64,10 @@ static void squeeze(
     }
     GUI::hitch(document, entry, hit, x, y);
     GUI::stamp(document, entry, hit, x, y);
+  }
+  if (pointer.hauling != GUI::PARENTLESS) {
+    if (down) return GUI::haul(document, entry, y);
+    pointer.hauling = GUI::PARENTLESS;
   }
   if (down) {
     GUI::drag(document, entry, x, y);
@@ -122,9 +127,10 @@ void GUI::point(Handle document, Float x, Float y, Flag inside, Flag down) {
   const Flag captured =
     down && pointer.dragged && pointer.pressed != PARENTLESS &&
     entry.nodes[pointer.pressed].live && pointer.wiring == PARENTLESS;
-  const auto pick = !inside    ? PARENTLESS
-                    : captured ? pointer.pressed
-                               : BACKEND::pick(document, {x, y});
+  const Flag hauled = down && pointer.hauling != PARENTLESS;
+  const auto pick = !inside || hauled ? PARENTLESS
+                    : captured        ? pointer.pressed
+                                      : BACKEND::pick(document, {x, y});
   const auto hit = captured || !veiled(entry, pick) ? pick : PARENTLESS;
   if (hit != pointer.hovered) {
     if (pointer.hovered != PARENTLESS && entry.nodes[pointer.hovered].live)

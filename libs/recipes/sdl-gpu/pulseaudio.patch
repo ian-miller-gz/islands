@@ -1,14 +1,27 @@
 --- a/src/audio/pulseaudio/SDL_pulseaudio.c
 +++ b/src/audio/pulseaudio/SDL_pulseaudio.c
-@@ -481,6 +481,47 @@
+@@ -43,8 +43,17 @@
+ {
+     char *device_path;
+     uint32_t device_index;
++    int bank;  // which eight of a wide interface's inputs, 0 the first
+ } PulseDeviceHandle;
+ 
++// SDL's streams take eight channels and no more. An interface with more inputs is read at its full width, every channel
++//  by its number and none mixed into another. Each further eight is a recording device of its own, open beside the first:
++//  its name is the interface's, this mark, and the number of its first input.
++#define BANK_MARK           "\x1f"
++#define BANK_LANES          8
++#define MAX_BANKS           4
++#define MAX_RECORDING_LANES (BANK_LANES * MAX_BANKS)
++
+ // should we include monitors in the device list? Set at SDL_Init time
+ static bool include_monitors = false;
+ 
+@@ -481,6 +490,41 @@
      PULSEAUDIO_pa_threaded_mainloop_signal(pulseaudio_threaded_mainloop, 0);  // the recording code queries what it needs, we just need to signal to end any wait
  }
  
-+// SDL's streams take eight channels and no more. An interface with more inputs is read at its full width, every channel
-+//  by its number and none mixed into another, and the device takes its channels from the input this hint names, 0 the first.
-+#define HINT_RECORDING_FIRST "ISLANDS_AUDIO_RECORDING_FIRST"
-+#define MAX_RECORDING_LANES  32
-+
 +struct RecordingData
 +{
 +    struct SDL_PrivateAudioData base; // first: device->hidden points here
@@ -16,15 +29,14 @@
 +    int first;                        // the lane that becomes the device's first channel
 +};
 +
-+static void ChooseRecordingLanes(SDL_AudioDevice *device)
++static void ChooseRecordingLanes(SDL_AudioDevice *device, int bank)
 +{
 +    struct RecordingData *data = (struct RecordingData *)device->hidden;
 +    data->lanes = device->spec.channels;
 +    data->first = 0;
 +    if (device->recording && device->default_spec.channels > device->spec.channels) {
-+        const char *hint = SDL_GetHint(HINT_RECORDING_FIRST);
 +        data->lanes = SDL_min(device->default_spec.channels, MAX_RECORDING_LANES);
-+        data->first = SDL_clamp(hint ? SDL_atoi(hint) : 0, 0, data->lanes - 1);
++        data->first = SDL_min(bank * BANK_LANES, data->lanes - 1);
 +    }
 +}
 +
@@ -48,7 +60,7 @@
  static bool PULSEAUDIO_WaitRecordingDevice(SDL_AudioDevice *device)
  {
      struct SDL_PrivateAudioData *h = device->hidden;
-@@ -527,14 +568,12 @@
+@@ -527,14 +571,12 @@
      struct SDL_PrivateAudioData *h = device->hidden;
  
      if (h->recordingbuf) {
@@ -69,7 +81,7 @@
              h->recordingbuf = NULL;
              PULSEAUDIO_pa_threaded_mainloop_lock(pulseaudio_threaded_mainloop);  // don't know if you _have_ to lock for this, but just in case.
              PULSEAUDIO_pa_stream_drop(h->stream); // done with this fragment.
-@@ -684,7 +723,7 @@
+@@ -684,7 +726,7 @@
      SDL_assert(pulseaudio_context != NULL);
  
      // Initialize all variables that we clean on shutdown
@@ -78,12 +90,12 @@
      if (!device->hidden) {
          return false;
      }
-@@ -740,12 +779,14 @@
+@@ -740,12 +782,14 @@
          SDL_memset(h->mixbuf, device->silence_value, device->buffer_size);
      }
  
 -    paspec.channels = device->spec.channels;
-+    ChooseRecordingLanes(device);
++    ChooseRecordingLanes(device, ((PulseDeviceHandle *) device->handle)->bank);
 +    const int lanes = ((struct RecordingData *)h)->lanes;
 +    paspec.channels = lanes;
      paspec.rate = device->spec.freq;
@@ -95,7 +107,7 @@
      paattr.tlength = device->buffer_size;
      paattr.prebuf = -1;
      paattr.maxlength = -1;
-@@ -756,7 +797,13 @@
+@@ -756,7 +800,13 @@
  
      const char *name = SDL_GetHint(SDL_HINT_AUDIO_DEVICE_STREAM_NAME);
  
@@ -110,7 +122,7 @@
  
      h->stream = PULSEAUDIO_pa_stream_new(
          pulseaudio_context,
-@@ -779,6 +826,12 @@
+@@ -779,6 +829,12 @@
          //flags |= PA_STREAM_DONT_MOVE;
  
          const char *device_path = ((PulseDeviceHandle *) device->handle)->device_path;
@@ -123,7 +135,7 @@
          if (recording) {
              PULSEAUDIO_pa_stream_set_read_callback(h->stream, ReadCallback, h);
              rc = PULSEAUDIO_pa_stream_connect_record(h->stream, device_path, &paattr, flags);
-@@ -791,12 +844,17 @@
+@@ -791,12 +847,17 @@
              result = SDL_SetError("Could not connect PulseAudio stream");
          } else {
              int state = PULSEAUDIO_pa_stream_get_state(h->stream);
@@ -144,34 +156,88 @@
                  result = SDL_SetError("Could not connect PulseAudio stream");
              } else {
                  const pa_buffer_attr *actual_bufattr = PULSEAUDIO_pa_stream_get_buffer_attr(h->stream);
-@@ -903,11 +961,19 @@
+@@ -840,7 +901,7 @@
+     }
+ }
+ 
+-static void AddPulseAudioDevice(const bool recording, const char *description, const char *name, const uint32_t index, const pa_sample_spec *sample_spec)
++static void AddPulseAudioBank(const bool recording, const char *description, const char *name, const uint32_t index, const pa_sample_spec *sample_spec, const int bank)
+ {
+     SDL_AudioSpec spec;
+     SDL_zero(spec);
+@@ -854,11 +915,22 @@
+             SDL_free(handle);
+         } else {
+             handle->device_index = index;
++            handle->bank = bank;
+             SDL_AddAudioDevice(recording, description, &spec, handle);
+         }
+     }
+ }
+ 
++static void AddPulseAudioDevice(const bool recording, const char *description, const char *name, const uint32_t index, const pa_sample_spec *sample_spec)
++{
++    AddPulseAudioBank(recording, description, name, index, sample_spec, 0);
++    for (int bank = 1; recording && bank < MAX_BANKS && bank * BANK_LANES < sample_spec->channels; bank++) {
++        char further[256];
++        SDL_snprintf(further, sizeof(further), "%s" BANK_MARK "%d", description, bank * BANK_LANES + 1);
++        AddPulseAudioBank(recording, further, name, index, sample_spec, bank);
++    }
++}
++
+ // This is called when PulseAudio adds an playback ("sink") device.
+ static void SinkInfoCallback(pa_context *c, const pa_sink_info *i, int is_last, void *data)
+ {
+@@ -903,18 +975,32 @@
      PULSEAUDIO_pa_threaded_mainloop_signal(pulseaudio_threaded_mainloop, 0);
  }
  
 -static bool FindAudioDeviceByIndex(SDL_AudioDevice *device, void *userdata)
 +// Sinks and sources are counted apart, and Pipewire's server gives a sink and its monitor one index.
 +static bool FindSinkByIndex(SDL_AudioDevice *device, void *userdata)
-+{
-+    const uint32_t idx = (uint32_t) (uintptr_t) userdata;
-+    const PulseDeviceHandle *handle = (const PulseDeviceHandle *) device->handle;
-+    return !device->recording && (handle->device_index == idx);
-+}
-+
-+static bool FindSourceByIndex(SDL_AudioDevice *device, void *userdata)
  {
      const uint32_t idx = (uint32_t) (uintptr_t) userdata;
      const PulseDeviceHandle *handle = (const PulseDeviceHandle *) device->handle;
 -    return (handle->device_index == idx);
-+    return device->recording && (handle->device_index == idx);
++    return !device->recording && (handle->device_index == idx);
++}
++
++typedef struct SourceBank
++{
++    uint32_t index;
++    int bank;
++} SourceBank;
++
++static bool FindSourceBank(SDL_AudioDevice *device, void *userdata)
++{
++    const SourceBank *wanted = (const SourceBank *) userdata;
++    const PulseDeviceHandle *handle = (const PulseDeviceHandle *) device->handle;
++    return device->recording && (handle->device_index == wanted->index) && (handle->bank == wanted->bank);
  }
  
  static bool FindAudioDeviceByPath(SDL_AudioDevice *device, void *userdata)
-@@ -941,7 +1007,7 @@
+ {
+     const char *path = (const char *) userdata;
+     const PulseDeviceHandle *handle = (const PulseDeviceHandle *) device->handle;
+-    return (SDL_strcmp(handle->device_path, path) == 0);
++    return (handle->bank == 0) && (SDL_strcmp(handle->device_path, path) == 0);
+ }
+ 
+ // This is called when PulseAudio has a device connected/removed/changed.
+@@ -939,9 +1025,14 @@
+             PULSEAUDIO_pa_operation_unref(PULSEAUDIO_pa_context_get_sink_info_by_index(pulseaudio_context, idx, SinkInfoCallback, NULL));
+         } else if (added && source) {
              PULSEAUDIO_pa_operation_unref(PULSEAUDIO_pa_context_get_source_info_by_index(pulseaudio_context, idx, SourceInfoCallback, NULL));
-         } else if (removed && (sink || source)) {
+-        } else if (removed && (sink || source)) {
++        } else if (removed && sink) {
              // removes we can handle just with the device index.
 -            SDL_AudioDeviceDisconnected(SDL_FindPhysicalAudioDeviceByCallback(FindAudioDeviceByIndex, (void *)(uintptr_t)idx));
-+            SDL_AudioDeviceDisconnected(SDL_FindPhysicalAudioDeviceByCallback(sink ? FindSinkByIndex : FindSourceByIndex, (void *)(uintptr_t)idx));
++            SDL_AudioDeviceDisconnected(SDL_FindPhysicalAudioDeviceByCallback(FindSinkByIndex, (void *)(uintptr_t)idx));
++        } else if (removed && source) {
++            for (int bank = 0; bank < MAX_BANKS; bank++) {
++                SourceBank gone = { idx, bank };
++                SDL_AudioDeviceDisconnected(SDL_FindPhysicalAudioDeviceByCallback(FindSourceBank, &gone));
++            }
          }
      }
      PULSEAUDIO_pa_threaded_mainloop_signal(pulseaudio_threaded_mainloop, 0);

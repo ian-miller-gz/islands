@@ -34,11 +34,10 @@ struct Stream {
   String device;
   Whole first = 0;
   Whole lanes = 0;
-  Whole skip = 0;
 };
 
 auto refused(Whole rate, Whole channels) -> Flag;
-auto opened(const String &device, Whole first) -> BACKEND::Device;
+auto opened(const String &device) -> BACKEND::Device;
 void released(const String &device);
 
 auto seat(Stream stream) -> Handle;

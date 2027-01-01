@@ -26,18 +26,13 @@ static const String category = "~/island/audio::";
 
 auto AUDIO::INPUT::bound(Stream &stream, Whole rate, BACKEND::Device onto)
   -> Flag {
-  const Whole there = BACKEND::lanes(onto), from = BACKEND::from(stream.device);
+  const Whole there = BACKEND::lanes(onto);
   auto &logger = LOGGER::get(category + "create");
-  if (
-    stream.first < from ||
-    (stream.first > from && stream.first >= from + there)) {
-    logger.error(
-      "Stream refused: the device stands open from input %zu, asked %zu",
-      from + 1, stream.first + 1);
+  if (stream.first != 0 && stream.first >= there) {
+    logger.error("Stream refused: the device has no such lane");
     return false;
   }
-  stream.skip = stream.first - from;
-  const Flag picks = there > stream.channels || stream.skip != 0;
+  const Flag picks = there > stream.channels || stream.first != 0;
   stream.lanes = picks ? there : stream.channels;
   stream.scratch.resize(BACKEND::CHUNK * stream.lanes);
   stream.sdl = BACKEND::bind(rate, stream.lanes, onto);
@@ -57,6 +52,6 @@ auto AUDIO::INPUT::take(Stream &stream, Sample *into, Whole frames) -> Whole {
     for (Whole channel = 0; channel < stream.channels; ++channel)
       into[frame * stream.channels + channel] = held
         [frame * stream.lanes +
-         std::min(stream.skip + channel, stream.lanes - 1)];
+         std::min(stream.first + channel, stream.lanes - 1)];
   return came;
 }

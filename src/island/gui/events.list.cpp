@@ -64,7 +64,13 @@ auto GUI::steered(const Document &entry) -> Whole {
     found = index;
     raised = z;
   }
-  return found;
+  const auto pressed = entry.pointer.listened;
+  if (found == PARENTLESS || pressed == PARENTLESS) return found;
+  const auto &node = entry.nodes[pressed];
+  const Flag stands = node.live && node.row == ::LIST &&
+                      shown(entry, pressed) &&
+                      (!entry.ring.stated || stop(entry, pressed));
+  return stands && ::standing(entry, pressed) >= raised ? pressed : found;
 }
 
 static auto steers(INPUT::KEYS::Action action) -> Flag {

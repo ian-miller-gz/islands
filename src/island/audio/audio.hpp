@@ -122,6 +122,9 @@ auto create(Whole rate, Whole channels) -> Handle;
 
 auto create(Whole rate, Whole channels, const String &device) -> Handle;
 
+auto create(Whole rate, Whole channels, const String &device, Whole first)
+  -> Handle;
+
 using Push = void (*)(const Sample *from, Whole frames, void *listener);
 
 auto create(Whole rate, Whole channels, Push push, void *listener) -> Handle;
